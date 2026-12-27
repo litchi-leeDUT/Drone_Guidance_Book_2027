@@ -1,0 +1,190 @@
+% !TeX root = ../../main.tex
+\label{sec:blades}
+\begingroup
+
+飞机悬停时，桨叶每转一圈都回到原处，为什么还能持续托住飞机？
+
+\subsection{桨叶的形状与运动}
+电机带动整副\textbf{螺旋桨}（propeller）旋转。图~\ref{fig:bladecut} 中，中央连接转轴的部分叫\textbf{桨毂}（hub），从桨毂伸出的每一片叫\textbf{桨叶}（blade）。桨叶靠近桨毂的一端是桨根，最外端是桨尖。
+
+\motfig{螺旋桨的结构与桨叶截面\label{fig:bladecut}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-3.78,0)}]
+\draw[Grid,dashed] (0,-1.94)--(0,2);
+\draw[Iron,fill=Iron!13](-.87,-.43)--(-.87,-1.41)arc(180:360:.87 and .24)--(.87,-.43)--cycle;
+\foreach \x in {-.58,-.36,-.14,.08,.30,.52}\draw[Iron!35,very thick] (\x,-.7)--(\x,-1.32);
+\draw[Iron,fill=Alloy](0,-.43)ellipse(.87 and .24);
+\draw[Iron,fill=Iron!35](-.098,-.42)rectangle(.098,.73);
+\draw[Iron,dashed](0,.76)ellipse(3.13 and .91);
+\draw[Change,curve,->] (55:3.13 and .91)++(0,.76)arc(55:135:3.13 and .91);
+\foreach \a in {0,180}{
+\begin{scope}[shift={(0,.76)},rotate=\a]
+\path[draw=Base,fill=Base!19] (0,-.08)..controls(1.35,-.09)and(2.41,-.07)..(3.13,.11)
+..controls(3.21,.29)and(2.5,.35)..(1.71,.32)..controls(1.02,.28)and(.61,.06)..(0,.09)--cycle;
+\end{scope}}
+\draw[Iron,fill=Alloy](0,.72)ellipse(.34 and .165);
+\draw[Iron,fill=white](0,.79)ellipse(.13 and .06);
+\draw[lead](-2.96,.66)--(-3.12,-.3)node[below]{桨尖};
+\draw[lead](-.16,.89)--(-.74,2.04)node[above]{桨毂};
+\draw[lead](.55,.86)--(1.18,1.94)node[above]{桨根};
+\draw[lead](.88,-1.08)--(1.46,-1.08)node[right]{电机};
+\draw[lead](-.1,.25)--(-1.29,-.44)node[below]{转轴};
+\draw[Change,line width=1pt,dashed](2.24,.26)--(2.24,1.53)node[above]{剖切处};
+\node at (0,-2.25){（a）桨与电机};
+\end{scope}
+\begin{scope}[shift={(3.63,.52)}]
+\draw[Iron,dashed] (-3.05,-.84)--(3.13,-.84)node[below left]{旋转平面};
+\begin{scope}[shift={(-2.29,-.84)},rotate=21]
+\path[fill=Base!17,draw=Base,thick](0,0)..controls(1.56,.39)and(2.97,.78)..(4.48,.34)..controls(5.08,.13)and(5,-.29)..(4.32,-.22)..controls(2.32,-.02)and(1.54,-.085)..(0,0);
+\draw[Base,dashed](0,0)--(4.89,0);\draw[lead] (2.55,0)--(2.02,.94)node[above,font=\footnotesize]{弦线};
+\fill[Base](0,0)circle(1.6pt)node[below=3pt]{后缘};
+\fill[Base](4.89,0)circle(1.6pt)node[above right]{前缘};
+\end{scope}
+\draw[Change,->,thick] (-.94,-.84)arc(0:21:1.35);
+\node[Change] at (-.54,-.55){$\beta$};
+\draw[->,Change,curve] (-1.85,1.73)--(1.53,1.73)node[midway,above]{桨叶运动方向};
+\node at (0,-2.77){（b）桨叶截面};
+\end{scope}
+\end{tikzpicture}}
+
+沿橙色虚线剖开桨叶，便能看到图~\ref{fig:bladecut}（b）中的翼型。迎着运动方向的一边叫\textbf{前缘}（leading edge），另一边叫\textbf{后缘}（trailing edge）。连接前、后缘的直线叫\textbf{弦线}（chord line）。弦线与旋转平面的夹角 $\beta$ 称为\textbf{桨叶角}（blade angle）。\textbf{定距桨}（fixed-pitch propeller）各处的桨叶角在制造时已确定，飞行中不能主动调节。\cmotor{20}
+
+图~\ref{fig:blade} 中，$P$、$Q$ 两点到转轴的距离分别为 $r$ 和 $2r$。转一圈，$P$ 走过 $2\pi r$，$Q$ 走过 $4\pi r$。若每分钟转 $n$ 圈，则每秒转数 $\nu=n/60$，角速度 $\omega=2\pi\nu$，半径 $r$ 处的切向速率 $v_{\mathrm t}=\omega r$。
+
+\motfig{桨叶上两点的切向速度\label{fig:blade}}{
+\begin{tikzpicture}[eng]
+\foreach \r in {2,4}{
+\draw[Grid,thick] (\r,0) arc(0:39:\r);
+\draw[Grid,dashed] (0,0)--(39:\r);}
+\foreach \ang in {0,180}{
+\begin{scope}[rotate=\ang]
+\path[draw=Base,fill=Base!13] (0,0) .. controls (1.1,.28) and (1.58,.69) .. (3.24,.42) .. controls (4.6,.27) and (4.77,.17) .. (4.88,.06) .. controls (4.94,-.29) and (2.4,-.34) .. (1.54,-.23) --cycle;
+\end{scope}}
+\draw[Iron,dashed] (-5.1,0)--(5.1,0);
+\draw[fill=white,draw=Iron,thick] (0,0) circle (.38) (0,0) circle(.135);
+\draw[->,Base,curve] (-.45,.62) arc(126:215:.78);
+\node[Base] at (-1.11,.72){$\omega$};
+\foreach \x/\v/\y/\p in {2/v/1.36/P,4/2v/2.72/Q}{
+\draw[->,Measured,curve] (\x,0)--(\x,\y) node[right]{$\v$};
+\fill[Measured] (\x,0) circle(2pt) node[below=2pt]{$\p$};}
+\foreach \x in {0,2,4}\draw[Iron,thin] (\x,-.59)--(\x,-1.1);
+\draw[dim] (0,-.93)--(2,-.93) node[midway,fill=white]{$r$};
+\draw[dim] (2,-.93)--(4,-.93) node[midway,fill=white]{$r$};
+\end{tikzpicture}}
+
+两点的角速度 $\omega$ 相同，$Q$ 的切向速率却是 $P$ 的两倍。例如，桨每分钟转 $6\,000$ 圈，在距轴心 $5\,\mathrm{cm}$ 和 $10\,\mathrm{cm}$ 处，切向速率分别约为 $31.4\,\mathrm{m/s}$ 和 $62.8\,\mathrm{m/s}$。
+
+\minor{怎样读懂桨的规格}
+桨尖绕轴一周画出的圆的直径叫\textbf{桨径}（diameter），记作 $D$。常见的“1045”标记表示桨径为 $10\,\mathrm{in}$，标称\textbf{螺距}（pitch）为 $4.5\,\mathrm{in}$，换算后分别是 $254\,\mathrm{mm}$ 和 $114.3\,\mathrm{mm}$。\cmotor{15} 桨径可以直接量出来，螺距又该怎样从桨叶的形状看出来呢？
+
+
+\minor{桨叶为什么带有扭转}
+沿着螺钉上的单线螺纹走一圈，沿轴线前进的距离就是螺距。类似地，以桨轴为轴线，想象一个半径为 $r$ 的圆柱。沿截面弦线的方向在柱面上画一条螺旋线，绕一圈后沿轴线前进的距离 $H$ 就是该截面的几何螺距。
+
+展开圆柱面，螺旋线变成直线。由图~\ref{fig:pitchspread} 的直角三角形可得
+\[
+  \tan\beta=\frac{H}{2\pi r},\qquad H=2\pi r\tan\beta .
+\]
+\motfig{等螺距桨叶在两个半径处的螺旋线展开图\label{fig:pitchspread}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\w/\ang/\lab/\base in {-6.4/3.35/20/P/2,-.95/6.7/10.3/Q/4}{
+ \begin{scope}[shift={(\x,0)}]
+ \path[fill=Base!7] (0,0)--(\w,0)--(\w,1.219)--cycle;
+ \draw[Iron] (0,0)--(\w,0) node[midway,below]{$\base\pi r$};
+ \draw[Measured,curve] (\w,0)--(\w,1.219) node[midway,right]{$H$};
+ \draw[Base,curve] (0,0)--(\w,1.219);
+ \draw[Change,thick] (1.34,0) arc(0:\ang:1.34);
+ \node[Change] at ({.72*\w},{.72*\w*tan(\ang/2)}) {$\beta_{\lab}$};
+ \node at (.5*\w,-.91){$\lab$ 点所在截面};
+ \end{scope}}
+\end{tikzpicture}}
+\exampletitle{同一副桨上的两个桨叶角}
+把前面介绍的 1045 桨简化为各截面几何螺距均为 $114.3\,\mathrm{mm}$ 的桨。取 $r=50\,\mathrm{mm}$，代入上式，得到
+\[
+ \beta_P=\arctan\frac{114.3}{2\pi\times50}\approx20.0^\circ,\qquad
+ \beta_Q=\arctan\frac{114.3}{2\pi\times100}\approx10.3^\circ .
+\]
+从桨根到桨尖，弦线逐渐放平，这就是桨叶的\textbf{扭转}（twist）。实物各处的几何螺距可以不同。螺距描述的是几何形状，悬停时桨每转一圈，飞机上升的距离仍为零。
+
+\minor{桨叶遇到的气流}
+悬停时，桨叶推动空气向下流动。忽略气流的旋转，从向右运动的桨叶截面看，空气既以 $v_{\mathrm t}$ 向左掠过，又以 $v_i$ 向下流动。两者合成了相对来流。
+
+\motfig{悬停时桨叶截面的相对来流与受力\label{fig:bladeflow}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-6.2,.45)}]
+\draw[Iron,->,thick] (4.8,0)--(0,0) node[midway,above]{$v_{\mathrm t}$};
+\draw[Measured,->,thick] (0,0)--(0,-1.2)node[midway,left]{$v_i$};
+\draw[Base,->,curve] (4.8,0)--(0,-1.2)node[pos=.5,below=3pt] {相对来流};
+\draw[Change,thick] (3.2,0)arc(180:194.04:1.6);
+\node[Change] at (2.81,-.245){$\varphi$};
+\node at (2.4,-2){（a）速度的合成};
+\end{scope}
+\begin{scope}[shift={(3.78,0)}]
+\draw[Iron,dashed] (-3.3,0)--(3.3,0);
+\draw[Base,->,curve] (3.22,.805)--(1.53,.3825);
+\begin{scope}[rotate=30]
+\path[draw=Iron,fill=Alloy,fill opacity=.85](-2.05,0)..controls(-.6,.24)and(1.21,.52)..(1.4,0)..controls(1.39,-.28)and(.52,-.12)..(-2.05,0);
+\draw[Iron,thick](-2.05,0)--(2.68,0)node[right]{弦线};
+\end{scope}
+\draw[Base,dashed] (0,0)--(2.8,.7);
+\draw[Change,thick] (2.15,0)arc(0:30:2.15);
+\node[Change] at (7:2.49){$\varphi$};
+\node[Change] at (22:2.5){$\alpha$};
+\draw[Measured,curve,->](0,0)--(-.43,1.72)node[left]{升力};
+\draw[Change,curve,->](0,0)--(-1.86,-.465)node[left]{阻力};
+\fill[Iron](0,0)circle(1.5pt);
+\node at (0,-1.55){（b）截面所受的气动力};
+\end{scope}
+\end{tikzpicture}}
+相对来流与旋转平面的夹角为\textbf{入流角}（inflow angle）$\varphi$，弦线与相对来流的夹角为\textbf{迎角}（angle of attack）$\alpha$。按图~\ref{fig:bladeflow} 的方向，有
+\[
+ \varphi=\arctan\frac{v_i}{\omega r},\qquad \alpha=\beta-\varphi .
+\]
+取 $v_i=6.0\,\mathrm{m/s}$，则 $Q$ 点的入流角为 $\arctan(6.0/62.8)\approx5.5^\circ$。若沿用 $P$ 点的桨叶角，$Q$ 点的迎角约为 $14.5^\circ$。桨叶扭转后，该处的迎角降到约 $4.8^\circ$。
+
+截面所受的\textbf{升力}（lift）垂直于来流，\textbf{阻力}（drag）顺着来流。把各段气动力沿桨轴的分量相加，就得到整副桨的\textbf{拉力}（thrust）。\cmotor{20}
+
+
+\subsection{桨保与桨尖间隙}
+桨尖轨迹围成的圆盘叫\textbf{桨盘}（rotor disk）。图~\ref{fig:guard} 中的\textbf{桨叶保护罩}（propeller guard，简称桨保）固定在机架上。桨在圈内转动，护圈不随桨转动。
+
+\motfig{环形桨保的覆盖范围\label{fig:guard}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-3.62,0)}]
+\fill[Base!4] (0,0)circle(1.79);
+\foreach \i in {45,135,225,315}{\draw[Iron!54,line width=2pt](0,0)--(\i:2.22);}
+\draw[Change,line width=3pt](0,0)circle(2.22);
+\draw[Base,dashed](0,0)circle(1.79);
+\draw[lead](65:1.79)--(1.35,2.25) node[right,font=\footnotesize]{桨尖轨迹};
+\foreach \a in {0,180}{\path[rotate=\a,draw=Base,fill=Base!21](0,.08)..controls(.61,.15)and(1.24,.43)..(1.79,0)..controls(1.44,-.16)and(.68,-.18)..(0,-.08)--cycle;}
+\draw[Iron,fill=white](0,0)circle(.19);
+\draw[lead](130:2.23)--(-2.02,2.23)node[left]{桨保};
+\draw[lead](-135:1.37)--(-2.12,-1.37)node[left]{支撑臂};
+\draw[dim] (1.79,0)--(2.16,0);
+\draw[lead](1.98,.08)--(2.43,.95)node[right]{$c$};
+\node at (0,-2.85){（a）俯视};
+\end{scope}
+\begin{scope}[shift={(3.54,0)}]
+\draw[Iron,line width=2.5pt](-2.46,0)--(-1.47,-.89)--(1.47,-.89)--(2.46,0);
+\draw[Iron,fill=Alloy](-.37,-.86)rectangle(.37,-.13);
+\draw[Iron,thick](0,-.13)--(0,0);
+\draw[Base,fill=Base!23] (0,0)ellipse(2 and .09);
+\foreach \x in {-2.46,2.46}\draw[Change,fill=Change!35](\x-.07,-.35)rectangle(\x+.07,.35);
+\foreach \x in {-1,0,1}\draw[->,Measured,thick](\x,1.63)--(\x,.52);
+\node[Measured] at (0,2){上方敞开};
+\draw[lead](2.49,-.34)--(2.66,-1.41)node[below]{护圈};
+\draw[dim](2,.12)--(2.39,.12)node[midway,above]{$c$};
+\node at (0,-2.85){（b）沿直径剖开};
+\end{scope}
+\end{tikzpicture}}
+
+从上方看，护圈围住了整个桨盘。沿直径剖开就能看出，它只能遮挡侧面，上、下方仍然敞开。护圈受力内弯时，桨尖到内壁的距离也会减小。
+
+设圆形护圈内径为 $D_g$，桨径为 $D$。两圆同心时，直径差包含左右两侧的空隙，每侧的\textbf{桨尖间隙}（tip clearance）为 $c=(D_g-D)/2$。例如，$D_g=270\,\mathrm{mm}$，$D=254\,\mathrm{mm}$，则每侧间隙为 $8\,\mathrm{mm}$。若桨轴偏离圆心 $3\,\mathrm{mm}$，近侧就只剩 $5\,\mathrm{mm}$。这只是静态尺寸，尚未计入桨叶和护圈的变形。
+
+\subsection{四旋翼的拉力与运动}
+图~\ref{fig:fourthrusts} 中，相邻的桨旋向相反，为什么都能向上拉？把图~\ref{fig:bladeflow}（b）连同箭头一起左右翻转。桨叶运动方向反了，前缘也换到了另一侧，升力仍斜向上方。因此，旋向相反的桨可以做成互为镜像的一对。\cmotor{22}
+
+\input{parts/engineering/intro}
+
+\endgroup

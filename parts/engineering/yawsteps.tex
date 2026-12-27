@@ -1,0 +1,34 @@
+% 竖直单位向量先投影到前轴和未横滚的下轴，再投到当前机体轴
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-3.72,1.37)}]
+\draw[Iron!48,dashed](-2.48,0)--(2.65,0);
+\draw[axis](210:2.03)--(30:2.05) node[right]{前轴};
+\draw[axis] (0,0)--(-60:3.68)node[right]{$z'$};
+\draw[Change,thick,->](.81,0)arc(0:30:.81);
+\node[Change]at(15:1.12){$\theta$};
+\draw[Measured,curve,->](0,0)--(0,-3.32)node[below left]{$\boldsymbol e_D$};
+\draw[Measured,thick,->](0,0)--(210:1.66)node[midway,above left,inner sep=1pt]{$-\sin\theta$};
+\draw[Measured,thick,->](0,0)--(-60:2.875)node[midway,right,inner sep=3pt]{$\cos\theta$};
+\draw[Measured,dashed](210:1.66)--(0,-3.32)--(-60:2.875);
+\draw[Iron,thin](210:.17)--++(-60:.17)--++(30:.17);
+\draw[Measured,thick](0,-1.38)arc(-90:-60:1.38);
+\node[Measured]at(-75:1.84){$\theta$};
+\fill[Iron](0,0)circle(1.3pt);
+\end{scope}
+\begin{scope}[shift={(2.86,1.37)}]
+\draw[axis](-.67,0)--(3.18,0)node[right]{右轴};
+\draw[axis](0,.11)--(0,-3.47)node[left]{下轴};
+\draw[Measured!70,dashed](0,0)--(-60:3.72)node[right]{$z'$};
+\draw[Measured,curve,->](0,0)--(-60:2.875);
+\draw[Base,thick,->](0,0)--(1.4375,0)node[midway,above,inner sep=3pt]{$\sin\phi\cos\theta$};
+\draw[Measured,thick,->](0,0)--(0,-2.49)node[midway,left]{$\cos\phi\cos\theta$};
+\draw[Iron,dashed](1.4375,0)--(-60:2.875)--(0,-2.49);
+\node[Measured,anchor=west,inner sep=1pt]at(1.59,-1.10){$\cos\theta$};
+\draw[Measured,thin](.64,-1.11)--(1.56,-1.11);
+\draw[Change,thick](0,-1.13)arc(-90:-60:1.13);
+\node[Change]at(-75:1.60){$\phi$};
+\fill[Iron](0,0)circle(1.3pt);
+\end{scope}
+\node at(-3.84,-2.74){（a）侧视，先分出前轴分量};
+\node at(3.83,-2.74){（b）从机尾看，再分到右轴和下轴};
+\end{tikzpicture}

@@ -1,0 +1,118 @@
+% !TeX root = ../../main.tex
+% 备选整机图，正文中不加载。配合 layout.tex 与 rotor-symbols.tex 使用。
+% 固定座与机身板共用深度方向 (-.68,.30)。四组保护圈均表示围护关系。
+\begin{tikzpicture}[eng,line join=round,line cap=round]
+\colorlet{rail}{Iron!82!black}
+\colorlet{case}{Alloy!40}
+\colorlet{pcb}{Measured!80!black}
+\colorlet{guard}{orange!70!red}
+\def\lensbase{%
+ % 固定座的前、后棱与机架平行，侧棱沿同一条深度方向。
+ \path[draw=Iron,fill=Iron!36](-.84,.90)--++(-.544,.24)--++(1.96,0)--++(.544,-.24)--cycle;
+ \path[draw=rail,fill=case](-.84,.90)rectangle(1.12,.69);
+ \path[draw=Iron,fill=Iron!24](-.84,.69)--++(-.544,.24)--++(0,.21)--++(.544,-.24)--cycle;
+ \foreach \a in {-.78,.51}{
+   \draw[Iron,fill=Iron!65] (\a,1.014)ellipse(.086 and .036);
+   \draw[Alloy,line width=.4pt](\a-.043,1.014)--(\a+.043,1.014);}
+ \path[draw=rail,fill=rail!75](-.85,.69)rectangle(.65,-.14);
+ \draw[rail,line width=2.1pt](-1.14,.04)--(1.1,.04);
+ \path[draw=Iron,fill=case,rounded corners=1.6pt](-1.07,.7)--(-.79,.7)--(-.79,-.18)--(-1.07,-.18)--cycle;
+ \path[draw=Iron,fill=case,rounded corners=1.6pt](.52,.7)--(.82,.7)--(.82,-.18)--(.52,-.18)--cycle;
+ \draw[Change,line width=1pt](-.53,.25)..controls(-.46,-.31)and(-.03,.3)..(-.11,-.69);
+ \draw[Measured,line width=1pt](-.36,.28)..controls(-.26,-.28)and(.12,.31)..(.04,-.69);
+ % 横轴两侧的摇臂以及随轴转动的托板
+ \foreach \a in {-1.09,.82}{
+  \path[draw=Iron,fill=Alloy!70,rounded corners=1.3pt](\a,.31)--++(.24,0)--++(0,-.48)--++(.39,-.51)--++(-.27,0)--++(-.36,.45)--cycle;
+  \draw[Iron,fill=Iron!30](\a+.12,.04)circle(.109);
+  \fill[Iron](\a+.12,.04)circle(.048);}
+ \path[draw=Iron,fill=case](-.98,-.69)--(1.46,-.69)--(.916,-.45)--(-1.524,-.45)--cycle;
+ \path[draw=Iron,fill=Iron!29](-.98,-.69)rectangle(1.46,-.81);
+ \path[draw=Iron,fill=Iron!40](-.98,-.81)--(-1.524,-.57)--(-1.524,-.45)--(-.98,-.69)--cycle;
+ \foreach \a in {-.82,1.16}{
+ \draw[Iron,fill=Iron!26](\a,-.56)ellipse(.075 and .034);
+ \filldraw[fill=orange!72,draw=Change](\a-.055,-.81)rectangle(\a+.055,-1.17);}
+ \path[draw=pcb,fill=Measured!52](-.92,-1.18)--(1.38,-1.18)--(.972,-1.00)--(-1.328,-1.00)--cycle;
+ \path[draw=pcb,fill=pcb](-.92,-1.18)rectangle(1.38,-1.28);
+ \foreach \a in {-.5,-.38,-.26,-.14,.62,.74,.86,.98}\fill[orange!82](\a,-1.17)rectangle++(.057,-.083);
+ \path[draw=rail,fill=Iron!76](-.39,-1.28)--(.76,-1.28)--(.58,-1.53)--(-.24,-1.53)--cycle;
+ \path[draw=rail,fill=rail](-.24,-1.47)rectangle(.58,-1.76);
+ \draw[Iron,fill=Iron!65!black](.17,-1.76)ellipse(.41 and .14);
+ \fill[Measured!68!blue](.17,-1.76)ellipse(.245 and .088);
+ \fill[Alloy](.10,-1.78)ellipse(.09 and .031);
+}
+\begin{scope}[shift={(-3.94,.24)}]
+% 后方电机与桨保
+\def\motorunit#1#2#3#4#5{%
+\begin{scope}[shift={(#1,#2)}]
+ % 在桨平面外留出径向间隙。下方支架和后弧先画，前弧最后画。
+ \begin{scope}[xscale=#4]
+  \foreach \q in {38,142,218,322}{
+   \draw[#5,line width=.91pt] (0,-.045)--({.87*cos(\q)},{.18*sin(\q)-.095})--({1.14*cos(\q)},{.236*sin(\q)+.21});
+   \draw[#5,line width=1.1pt]({1.14*cos(\q)},{.236*sin(\q)+.21})--++(0,.36);}
+  \draw[#5,line width=.88pt](1.14,.21)arc(0:180:1.14 and .236);
+  \draw[#5,line width=1.26pt](1.14,.57)arc(0:180:1.14 and .236);
+  \foreach \x in {-1.14,1.14}{\draw[#5,line width=.96pt](\x,.21)--(\x,.57);}
+ \end{scope}
+ \path[draw=rail,fill=rail](-.24,-.05)--(-.24,.38)--(.24,.38)--(.24,-.05)arc(0:-180:.24 and .076)--cycle;
+ \fill[Iron!62](0,.38)ellipse(.24 and .075);
+ \foreach \y in {.07,.15,.23}{\draw[Iron!56,line width=.46pt](-.22,\y)--(.22,\y);}
+ \begin{scope}[shift={(0,.54)},yscale=.207]
+ \UavDisk{0}{0}{1.00}{#3}{1.55}
+ \end{scope}
+ \path[draw=rail,fill=Iron!80!black](-.105,.51)--(-.065,.77)--(.03,.77)--(.105,.51)--cycle;
+ \begin{scope}[xscale=#4]
+ \draw[#5,line width=.88pt](-1.14,.21)arc(180:360:1.14 and .236);
+ \draw[#5,line width=1.26pt](-1.14,.57)arc(180:360:1.14 and .236);
+ \foreach \q in {218,322}{\draw[#5,line width=1.05pt]({1.14*cos(\q)},{.236*sin(\q)+.21})--++(0,.36);}
+ \end{scope}
+\end{scope}}
+\draw[rail,line width=3.7pt](-2.38,.83)--(.3,.45)--(1.22,1.05);
+\motorunit{-2.38}{.83}{34}{-1}{guard}
+\motorunit{1.22}{1.05}{-8}{1}{rail}
+% 机腹框架与下层电池
+\foreach \x/\y in {-1.44/-.02,-.77/-.42,1.16/-.40,.74/-.10}{
+ \draw[rail,line width=2.35pt](\x,.56)--(\x,-1.77+\y);
+ \draw[rail,fill=Iron!65!black](\x,-1.86+\y)ellipse(.265 and .25);
+ \draw[Magnet,fill=guard,line width=1pt](\x+.09,-1.9+\y)ellipse(.14 and .185);
+ \fill[rail](\x+.11,-1.9+\y)ellipse(.069 and .11);}
+\draw[rail,line width=2.8pt](-1.44,-1.71)--(-.77,-2.10) (1.16,-2.08)--(.74,-1.79);
+\path[draw=Iron,fill=Iron!32](-1.42,-.84)--(-.84,-1.13)--(1.02,-1.13)--(.45,-.84)--cycle;
+\path[draw=rail,fill=Iron!74](-1.42,-.84)--(-.84,-1.13)--(-.84,-1.59)--(-1.42,-1.31)--cycle;
+\path[draw=Iron,fill=Alloy,rounded corners=1pt](-.84,-1.13)rectangle(1.02,-1.59);
+\path[fill=rail,rounded corners=2pt](-.68,-1.23)rectangle(.79,-1.5);
+\draw[rail,line width=2pt](-.89,-1.62)--(1.13,-1.62) (-.85,-1.62)--(-1.46,-1.31);
+\foreach \x in {-.75,1.08}{\draw[Magnet,line width=1.8pt](\x,-1.57)--(\x,.55);}
+% 机身板，撑柱，布线
+\foreach \x/\y in {-1.34/0,-.68/-.27,1.07/-.27,.44/0}{\draw[guard,line width=1.48pt](\x,\y+.36)--(\x,\y+.99);}
+\foreach \a/\c in {0/rail,.27/pcb,.54/rail}{
+ \path[fill=\c,draw=rail](-1.39,.52+\a)--(-.71,.22+\a)--(1.15,.22+\a)--(.47,.52+\a)--cycle;
+ \draw[Iron,line width=1.5pt](-.71,.20+\a)--(1.14,.20+\a);}
+\foreach \x in {-.52,.38}{\fill[Iron!30](\x,.91)ellipse(.21 and .042);}
+\draw[orange,line width=1pt](-.45,.48)..controls(.04,.65)and(.28,.33)..(.35,.02);
+\draw[Base,line width=1pt](.09,.47)..controls(.94,.66)and(.37,.14)..(.86,.05);
+\draw[rail,line width=4pt](-1.73,.12)--(-.51,.28)--(.67,.3)--(2.52,.38);
+\draw[Iron!55,thick](-1.73,.16)--(-.51,.32)--(.67,.34)--(2.52,.42);
+\motorunit{-1.73}{.12}{-20}{-1}{rail}
+\motorunit{2.52}{.38}{19}{1}{guard}
+\begin{scope}[shift={(.27,-.228)},scale=.413]\lensbase\end{scope}
+\draw[Change,dashed,rounded corners=2pt](-.40,.28)rectangle(.99,-1.12);
+\draw[lead](-1.86,.24)--(-2.89,-.46)--(-3.59,-.46)node[below right]{电机};
+\draw[lead](-.9,-1.4)--(-1.89,-1.13)--(-2.67,-1.13)node[below right]{电池};
+\draw[lead](.9,-.68)--(2.17,-1.05)--(2.92,-1.05)node[below left,Change]{俯仰云台};
+\draw[lead](1.15,-1.71)--(2.32,-2.04)node[right]{起落架};
+\draw[lead](-3.51,1.42)--(-3.85,1.91)--(-3.24,1.91)node[right]{桨保};
+\node at(.02,-3.19){（a）机身前下方的安装位置};
+\end{scope}
+\begin{scope}[shift={(3.21,.32)},scale=1.16]
+\lensbase
+\draw[Change,thick,dashed](-1.94,.04)--(1.85,.04);
+\draw[Change,->,curve](-1.41,.40)arc(143:256:.48);
+\draw[lead](-.33,1.04)--(-1.26,1.65)node[left]{固定座};
+\draw[lead](.94,.08)--(1.86,.52)node[right,Change]{俯仰轴};
+\draw[lead](1.37,-.67)--(1.9,-.54)node[right]{托板};
+\draw[lead](-.78,-1.16)--(-1.41,-1.53)node[left]{相机板};
+\draw[lead](.54,-1.67)--(1.47,-1.93)node[right]{镜头};
+\draw[Measured,curve,->](.17,-1.9)--(.17,-2.39)node[right]{光轴};
+\node at(.23,-2.82){（b）支架与相机的局部放大};
+\end{scope}
+\end{tikzpicture}

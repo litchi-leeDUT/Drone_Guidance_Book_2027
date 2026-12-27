@@ -1,0 +1,8 @@
+% 在主教材根目录运行 lualatex -output-directory=figures/robot -jobname=gcs-scene figures/robot/gcs-standalone.tex
+\documentclass[border=0pt]{standalone}
+\usepackage[UTF8,fontset=fandol]{ctex}
+\usepackage{tikz,graphicx}
+\input{figures/robot/robot.tex}
+\begin{document}
+\input{figures/robot/gcs-scene.tex}
+\end{document}

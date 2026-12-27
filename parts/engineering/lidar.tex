@@ -1,0 +1,333 @@
+% !TeX root = ../../main.tex
+\label{sec:lidar}
+\begingroup
+许多扫描式\textbf{激光雷达}（light detection and ranging，LiDAR）的外壳上有一圈深色的窗口。它怎样隔着窗口量出一面墙的形状？以一种机械旋转式脉冲雷达为例，先看光从哪里发出、回到哪里，再看每次测量留下哪些数据。
+
+\subsection{旋转头里的发射、接收与计时}
+图~\ref{fig:lidhead} 左侧的底座固定在机架上，电机带动测量头绕轴旋转。底座与旋转头之间装有\textbf{角度编码器}（angular encoder），用来记录发射瞬间光束朝向哪一边。外壳上的透光窗让工作波长的光进出，并保护内部光学元件。这里用一对收发通道说明原理，其他结构也可以用转镜改变光束方向。\cmotor{46}
+
+\motfig{旋转式激光雷达的机械结构与收发光路\label{fig:lidhead}}{
+\begin{tikzpicture}[eng,line join=round,line cap=round,font=\footnotesize]
+\begin{scope}[shift={(1.42,0)}]
+\draw[Iron,fill=Alloy](-1.32,.55)--(-1.32,.21)arc[start angle=180,end angle=360,x radius=1.32,y radius=.32]--(1.32,.55);
+\draw[Iron,fill=Alloy!60](0,.55)ellipse(1.32 and .32);
+\draw[Iron,fill=Iron!75](-.64,.99)--(-.64,.63)arc[start angle=180,end angle=360,x radius=.64,y radius=.16]--(.64,.99);
+\draw[Change,fill=Copper!40](0,.96)ellipse(.93 and .23);
+\foreach \a in {190,202,...,350}{\draw[Change]({.74*cos(\a)},{.96+.18*sin(\a)})--({.93*cos(\a)},{.96+.23*sin(\a)});}
+\draw[Iron,fill=Alloy](-.2,.98)--(-.2,1.56)--(.2,1.56)--(.2,.98)arc[start angle=0,end angle=-180,x radius=.2,y radius=.06];
+\draw[Iron,fill=Iron](-1.27,3.27)--(-1.27,1.7)arc[start angle=180,end angle=360,x radius=1.27,y radius=.33]--(1.27,3.27);
+\draw[Iron,fill=Base!57!black](-1.27,3)arc[start angle=180,end angle=360,x radius=1.27,y radius=.33]--(1.27,1.96)arc[start angle=0,end angle=-180,x radius=1.27,y radius=.33]--cycle;
+\fill[Base!70!white](-1.11,2.8)--(-.88,2.73)--(-.88,1.8)--(-1.11,1.87)--cycle;
+\draw[Iron,fill=Alloy](0,3.27)ellipse(1.27 and .33);
+\draw[Iron,fill=Grid](0,3.27)ellipse(.32 and .09);
+\draw[Iron,dashed](0,3.33)--(0,4.18);
+\draw[->,Change,thick](.85,3.85)arc[start angle=0,end angle=294,x radius=.85,y radius=.21];
+\foreach \y/\c in {2.46/Change,2.02/Measured}{
+ \draw[\c,fill=\c!14](.48,\y)ellipse(.17 and .15);
+ \fill[\c](.48,\y)circle(1.7pt);}
+\foreach \x/\y/\yy/\t in {1.04/3.25/3.5/旋转头,1.08/2.4/2.51/透光窗,.79/.92/1.37/编码器,.48/.57/.8/电机,1/.17/.14/底座}{
+ \draw[Iron](\x,\y)--(1.65,\yy)--(1.83,\yy)node[right,black]{\t};}
+\node at(.64,-.52){（a）沿转轴分开看};
+\end{scope}
+\begin{scope}[shift={(5.53,0)}]
+\draw[Iron,fill=Alloy!40,rounded corners=3pt](0,.26)rectangle(4.42,3.76);
+\draw[Iron,fill=Alloy](.23,.59)rectangle(1.13,3.43);
+\node[align=center,Iron]at(.68,2){触发\\与\\计时};
+\draw[Base,fill=Base!14](4.27,.78)rectangle(4.55,3.24);
+\node[Base]at(4.08,3.51){窗};
+\draw[Iron,fill=Grid](6.65,.43)rectangle(6.91,3.53);
+\foreach \y in {.52,.8,...,3.3}{\draw[Iron!60](6.65,\y)--(6.91,\y+.2);}
+\node at(6.78,3.83){墙面};
+\draw[Change,->](1.13,2.81)--(1.63,2.81);
+\draw[Change,fill=Change!16](1.65,2.59)rectangle(2.29,3.03);
+\node at(1.96,3.31){激光器};
+\draw[Measured,<-](1.13,1.24)--(1.63,1.24);
+\draw[Measured,fill=Measured!16](1.65,1.02)rectangle(2.29,1.46);
+\node at(1.96,.68){探测器};
+\foreach \y in {1.24,2.81}{\draw[Base,fill=Base!14](3.31,\y)ellipse(.125 and .4);}
+\node at(3.3,2.08){透镜};
+\fill[Change!13](2.29,2.81)--(3.31,3.01)--(6.65,3.01)--(6.65,2.61)--(3.31,2.61)--cycle;
+\fill[Measured!14](6.65,2.81)--(3.31,1.58)--(2.29,1.24)--(3.31,.90)--cycle;
+\foreach \d in {-.2,.2}{\draw[Change!75](2.29,2.81)--(3.31,{2.81+\d})--(6.65,{2.81+\d});}
+\foreach \d in {-.34,.34}{\draw[Measured!70](6.65,2.81)--(3.31,{1.24+\d})--(2.29,1.24);}
+\foreach \y in {1.24,2.81}{\draw[Base](3.31,\y)ellipse(.125 and .4);}
+\draw[->,thick,Change](2.29,2.81)--(6.56,2.81);
+\draw[->,thick,Measured](6.65,2.81)--(3.31,1.24)--(2.29,1.24);
+\fill[Change](6.65,2.81)circle(1.8pt);
+\node[Change]at(5.53,3.28){发射};
+\node[Measured]at(5.53,1.51){回波};
+\node at(3.45,-.52){（b）沿一束光追踪信号};
+\end{scope}
+\end{tikzpicture}}
+
+计时电路触发激光器发出一个很短的光脉冲。发射透镜把发散的光束收窄，墙面将入射光向多个方向散射，只有一小部分返回接收透镜。接收透镜把这部分光汇聚到光电探测器上。探测器把光信号转成微弱电流，电路将其放大并转换成电压，再从电压波形中确定\textbf{回波}（echo）到达的时刻。\cmotor{46}
+
+\minor{为什么只取往返路程的一半}
+这种利用光往返所需时间测距的方法叫作\textbf{直接飞行时间法}（direct time of flight，dToF）。设触发时刻为 $t_{\mathrm s}$，检测到回波的时刻为 $t_{\mathrm r}$。触发到出光、回光到检出的过程也要花时间，把经标定得到的固定延迟记为 $\tau_0$。若空气中的光速为 $c_{\mathrm a}$，则
+\[
+ t_{\mathrm r}-t_{\mathrm s}
+ =\tau_0+\frac{r_{\text{去}}}{c_{\mathrm a}}+\frac{r_{\text{回}}}{c_{\mathrm a}} .
+\]
+图中为看清光路把两个透镜分开画。收发间距远小于目标距离、测量期间相对位移可忽略时，可把两段路程都近似为 $r$。令 $\Delta t=t_{\mathrm r}-t_{\mathrm s}$，移项后得到
+\begin{equation}
+ c_{\mathrm a}(\Delta t-\tau_0)\simeq 2r,\qquad
+ r\simeq\frac{c_{\mathrm a}}{2}(\Delta t-\tau_0).
+ \label{eq:lidtof}
+\end{equation}
+
+\motfig{一次测距中的计时起点、固定延迟与光的往返时间\label{fig:lidpulse}}{
+\begin{tikzpicture}[eng,x=.34cm,y=1cm]
+\draw[axis](-1,0)--(34,0)node[right]{$t/\mathrm{ns}$};
+\foreach \x/\v in {0/0,2/2,28.67/28.67}{
+ \draw[Iron,dashed](\x,0)node[below]{$\v$}--(\x,2.52);}
+\draw[Change,curve](-1,1.46)--(-.3,1.46)--(0,2.17)--(.33,1.46)--(32,1.46);
+\draw[Measured,curve](-1,.32)--(27.6,.32)..controls(28.15,.32)and(28.21,1.01)..(28.67,1.01)..controls(29.25,1.01)and(29.34,.32)..(30,.32)--(32,.32);
+\draw[<->,Iron](0,2.49)--(2,2.49)node[midway,above]{$\tau_0$};
+\draw[<->,Base](2,2.49)--(28.67,2.49)node[midway,above]{光的往返时间 $\Delta t-\tau_0$};
+\node[Change,anchor=west]at(2.9,1.91){触发脉冲};
+\node[Measured,anchor=east]at(26.8,.86){接收信号};
+\draw[<->,Iron](0,-.65)--(28.67,-.65)node[midway,below]{测得的时间差 $\Delta t$};
+\end{tikzpicture}}
+
+图~\ref{fig:lidpulse} 把固定延迟合并画在起点一侧。取 $c_{\mathrm a}\approx0.30\,\mathrm{m/ns}$，测得 $28.67\,\mathrm{ns}$，扣除 $2.00\,\mathrm{ns}$ 的固定延迟，光往返走了约 $8\,\mathrm m$，墙距雷达约 $4\,\mathrm m$。若回波时刻判晚 $1\,\mathrm{ns}$，计算的距离就偏大约 $0.15\,\mathrm m$。这说明了计时误差对测距的影响，实际精度还受信号强弱与标定误差影响。
+
+\FloatBarrier
+\subsection{从一帧扫描数据读出墙的轮廓}
+测出距离后，还要把它与发射时刻的转角配对。把一段连续扫描的数据放在一起，称为一\textbf{帧}（frame）。取雷达的测量原点 $L$ 为原点，$x$ 轴向前，$y$ 轴向右，$z$ 轴向下。从上向下看，光束从前方转向右侧的角度记为\textbf{方位角}（azimuth）$\alpha$，向右为正。雷达的轴是否与FRD系平行，取决于安装方式。
+
+以等角度、等时间间隔的水平扫描为例。第一束编号为 $0$，起始角为 $\gamma_0$，发射时刻为 $t_0$。第 $i$ 束比第一束多转了 $i$ 个角度间隔，也晚了 $i$ 个采样间隔。若接口给出角增量 $\Delta\gamma$、时间增量 $\Delta t_{\mathrm s}$ 以及距离数组，则
+\[
+ \gamma_i=\gamma_0+i\Delta\gamma,\qquad
+ t_i=t_0+i\Delta t_{\mathrm s},\qquad
+ r_i=\texttt{ranges}[i].
+\]
+这里的 $\Delta t_{\mathrm s}$ 是两次发射的间隔，与单次测距中的往返时间不同。若采样不均匀，就要逐点读取相应的角度和时间。读取时先保留每束光的原编号，再剔除无效值和量程外的读数。否则少一条读数，后面的光束就可能全配错角度。\cmotor{40}
+
+\minor{把接口角度换成本节的方向}
+例如，ROS 的 \texttt{LaserScan} 在前、左、上的坐标约定下，从前方往左转为正。若两套前轴对齐，就有 $\alpha_i=-\gamma_i$。接口用弧度，这里换成度来读。假设起始角为 $-30^\circ$，每次增加 $15^\circ$，则编号为 $1$ 的光束指向 $-30^\circ+15^\circ=-15^\circ$，即本节的右前方 $\alpha_1=15^\circ$。它量得 $4.14\,\mathrm m$，而正前方只量得 $4.00\,\mathrm m$。这两点有可能在同一面直墙上吗？\cmotor{40}
+
+\motfig{同一面直墙的距离曲线与俯视轮廓\label{fig:lidwall}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x=.058cm,y=1.46cm]
+\foreach \y in {4,5,6}{\draw[Grid](-45,\y)node[left,Iron]{$\y$}--(45,\y);}
+\draw[axis](-45,3.65)--(51,3.65)node[right]{$\alpha$};
+\draw[axis](-45,3.65)--(-45,6.37)node[above]{$r/\mathrm m$};
+\foreach \a in {-45,-30,0,30,45}{\draw[Iron](\a,3.65)--(\a,3.59)node[below]{\footnotesize$\a^\circ$};}
+\draw[Base,curve]plot[domain=-45:45,samples=65](\x,{4/cos(\x)});
+\foreach \a in {-45,-30,-15,0,15,30,45}{\fill[Base](\a,{4/cos(\a)})circle(1.7pt);}
+\fill[Change](36.87,5)circle(2.3pt);
+\node[Change] at (9,5.46){$r=5\,\mathrm m$};
+\draw[Change](24,5.39)--(36.87,5);
+\node at (0,2.86){（a）按角度排列的斜距};
+\end{scope}
+\begin{scope}[shift={(8.17,5.33)},scale=.79]
+\fill[Alloy](-4.38,4)rectangle(4.38,4.25);
+\draw[Iron,thick](-4.38,4)--(4.38,4)node[above left]{墙};
+\foreach \a in {-45,-30,-15,0,15,30,45}{
+ \draw[Base!48](0,0)--({4*tan(\a)},4);
+ \fill[Base]({4*tan(\a)},4)circle(2.1pt);}
+\draw[axis](-4.24,0)--(4.64,0)node[right]{$y$};
+\draw[axis](0,-.15)--(0,4.89)node[above]{$x$};
+\draw[Change,curve](0,0)--(3,4)node[midway,right]{$5$};
+\draw[Measured,dashed](3,4)--(3,0)node[below]{$3$};
+\draw[Change](0,1.34)arc(90:53.13:1.34);
+\node[Change] at(.58,1.71){$\alpha$};
+\fill[Change](3,4)circle(2.6pt)node[above]{$P$};
+\node[below left]at(0,0){$L$};
+\node[left]at(0,3.63){$4$};
+\node at(0,-1.45){（b）换成直角坐标，单位为米};
+\end{scope}
+\end{tikzpicture}}
+
+把雷达放在正对墙面、距墙 $4\,\mathrm m$ 的位置。在图~\ref{fig:lidwall}（b）的直角三角形中，斜距 $r$ 是斜边，前向距离和右向距离分别为邻边和对边。因此
+\begin{equation}
+ x=r\cos\alpha,\qquad y=r\sin\alpha .
+ \label{eq:lidxy}
+\end{equation}
+代入 $1$ 号光束的读数，$x=4.14\cos15^\circ\,\mathrm m\approx4.00\,\mathrm m$。它和正前方的点到雷达的斜距不同，前向距离却相同。对墙上的每一个点都有 $x=4\,\mathrm m$，所以 $r=4\,\mathrm m/\cos\alpha$。越往两侧扫，斜距越长。图（a）横轴是角度，纵轴是斜距，曲线的形状并不直接表示墙的轮廓。以橙色点 $P$ 为例，若 $r=5\,\mathrm m$，$\alpha=\arctan(3/4)\approx36.87^\circ$，则 $x=5\times4/5=4\,\mathrm m$，$y=5\times3/5=3\,\mathrm m$，它仍在墙上。
+
+\minor{两束光之间会漏掉什么}
+设相邻光束的夹角为 $\Delta\alpha$，半径为 $r$ 时，弦长为 $2r\sin(\Delta\alpha/2)$。将等腰三角形沿角平分线对折即可得到这个式子。当夹角很小时，用弧度表示的 $\Delta\alpha$ 满足
+\[
+ \ell=2r\sin\frac{\Delta\alpha}{2}\approx r\Delta\alpha .
+\]
+例如，$\Delta\alpha=1^\circ=\pi/180\,\mathrm{rad}$，在 $2\,\mathrm m$ 处间距约为 $3.5\,\mathrm{cm}$，在 $10\,\mathrm m$ 处已约为 $17.5\,\mathrm{cm}$。细杆可能恰好落在两束光之间。若光束斜射到墙上，墙面上的采样间距还会改变。由式~\eqref{eq:lidxy} 可得 $y=(4\,\mathrm m)\tan\alpha$，所以即使按相同角度间隔扫描，墙面两侧的点也比中央稀疏。
+
+\subsection{从扫描线到三维点云}
+一束水平扫描线只能得到物体在某一高度的截面。改变光束的上下倾角，便能量到不同高度的物点。设每一束光的方向已经标定，暂把各束光看作从同一点发出。约定光束与水平面的夹角为 $\beta$，向下为正。它描述光束相对雷达自身 $xy$ 平面的方向，与飞机的俯仰角含义不同。\cmotor{40}
+
+\motfig{空间光束的两次投影与三个坐标分量\label{fig:lidproj}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x={(.60cm,.40cm)},y={(.78cm,-.50cm)},z={(0cm,-.79cm)}]
+\coordinate (L) at(0,0,0);\coordinate (H) at (4,3,0);\coordinate (P) at(4,3,2);
+\filldraw[draw=Grid,fill=Alloy!54](0,0,0)--(4.95,0,0)--(4.95,3.8,0)--(0,3.8,0)--cycle;
+\foreach \i in {1,2,3}{\draw[Grid](\i,0,0)--(\i,3.8,0) (0,\i,0)--(4.95,\i,0);}
+\draw[axis](L)--(5.55,0,0)node[above]{$x$ 前};
+\draw[axis](L)--(0,4.06,0)node[below right]{$y$ 右};
+\draw[axis](L)--(0,0,2.76)node[below]{$z$ 下};
+\fill[Base!11,opacity=.72](L)--(H)--(P)--cycle;
+\draw[Base,dashed](4,0,0)--(H)--(0,3,0);
+\draw[Base,curve](L)--(H)node[midway,above]{$\rho$};
+\draw[Measured,curve](H)--(P)node[midway,right]{$z$};
+\draw[Change,curve](L)--(P)node[pos=.77,below]{$r$};
+\foreach \a/\b/\d in {L/L/left,H/H/above right,P/P/below}{\fill[Iron](\a)circle(1.7pt)node[\d]{$\b$};}
+\end{scope}
+\begin{scope}[shift={(7.55,1.16)},scale=.79]
+\draw[Base,curve](0,0)node[left]{$L$}--(4,0)node[right]{$H$}node[midway,above]{$\rho$};
+\draw[Measured,curve](4,0)--(4,-1.6)node[right]{$P$}node[midway,right]{$z$};
+\draw[Change,curve](0,0)--(4,-1.6)node[midway,below]{$r$};
+\draw[Iron](1.1,0)arc(0:-21.8:1.1);\node at(1.49,-.28){$\beta$};
+\draw[Iron](3.81,0)--(3.81,-.19)--(4,-.19);
+\node[right,align=left]at(4.85,-.7){$\rho=r\cos\beta$\\$z=r\sin\beta$};
+\begin{scope}[shift={(0,-5.1)}]
+\draw[Iron,thick](0,0)node[left]{$L$}--(0,2.56)node[midway,left]{$x$}--(1.92,2.56)node[midway,above]{$y$};
+\draw[Base,curve](0,0)--(1.92,2.56)node[right]{$H$}node[midway,below right]{$\rho$};
+\draw[Iron](0,.82)arc(90:53.13:.82);\node at(.38,1.18){$\alpha$};
+\draw[Iron](.19,2.56)--(.19,2.37)--(0,2.37);
+\node[right,align=left]at(4.85,1.18){$x=\rho\cos\alpha$\\$y=\rho\sin\alpha$};
+\end{scope}
+\end{scope}
+\node at (2.3,-3.77){（a）光束与水平投影};
+\node at (10.45,-3.77){（b）先分出高度，再分前、右};
+\end{tikzpicture}}
+
+从点 $P$ 向水平面作垂线，垂足为 $H$。先在竖直截面内把斜距分成水平距离 $\rho$ 与向下分量 $z$。再从上方观察，以 $\rho$ 代替式~\eqref{eq:lidxy} 中的 $r$。于是，雷达系中的位置向量为
+\begin{equation}
+ \boldsymbol p_L=
+ \begin{bmatrix} \rho\cos\alpha\\ \rho\sin\alpha\\r\sin\beta\end{bmatrix}
+ =r\begin{bmatrix}
+ \cos\beta\cos\alpha\\ \cos\beta\sin\alpha\\ \sin\beta
+ \end{bmatrix}.
+ \label{eq:lidxyz}
+\end{equation}
+把三个分量平方后相加，利用 $\cos^2\alpha+\sin^2\alpha=1$，得到 $x^2+y^2+z^2=r^2$。若 $\beta=0$，公式又回到水平扫描的情形。图~\ref{fig:lidproj} 中取 $\rho=5\,\mathrm m$、$z=2\,\mathrm m$，方位角和前例相同，则 $r=\sqrt{29}\,\mathrm m$，$P$ 的坐标为 $(4,3,2)\,\mathrm m$。
+
+把许多这样的空间点放到同一个坐标系中，得到\textbf{点云}（point cloud）。点还可以附带回波强度和采样时刻等信息。实际读数可能已经给出直角坐标，也可能要按各束光的标定角和发射位置计算。若接口采用前、左、上的右手坐标，且前轴与本例一致，则换到前、右、下的写法时，第二和第三个分量都要变号。\cmotor{40}
+
+\motfig{箱体对墙面的遮挡及其在点云中的表现\label{fig:cloudshadow}}{
+\begin{tikzpicture}[eng]
+\foreach \off in {0,7.68}{
+\begin{scope}[shift={(\off,0)},x={(.53cm,.27cm)},y={(.74cm,-.145cm)},z={(0cm,-.84cm)}]
+\coordinate (S) at(0,0,0);
+\fill[Alloy!30](0,-3,2)--(4,-3,2)--(4,3,2)--(0,3,2)--cycle;
+\draw[Grid](0,-3,2)--(4,-3,2)--(4,3,2)--(0,3,2)--cycle;
+\ifdim\off pt=0pt
+ \filldraw[draw=Base,fill=Base!8](4,-3,2)--(4,-3,-2)--(4,3,-2)--(4,3,2)--cycle;
+ \fill[Iron!20](4,-1.5,-.5)--(4,1.5,-.5)--(4,1.5,2)--(4,-1.5,2)--cycle;
+ \foreach \y in {-1.5,1.5}{\draw[Iron,dashed](2,\y/2,-.25)--(4,\y,-.5);}
+ \filldraw[draw=Change,fill=Change!10](2,-.75,-.25)--(2.9,-.75,-.25)--(2.9,.75,-.25)--(2,.75,-.25)--cycle;
+ \filldraw[draw=Change,fill=Change!24](2,.75,-.25)--(2.9,.75,-.25)--(2.9,.75,2)--(2,.75,2)--cycle;
+ \filldraw[draw=Change,fill=Change!42](2,-.75,-.25)--(2,.75,-.25)--(2,.75,2)--(2,-.75,2)--cycle;
+ \foreach \y in {-3,-2.5,-2,2,2.5,3}{\draw[Base!52](S)--(4,\y,-.5);}
+ \foreach \y in {-.75,-.375,0,.375,.75}{\draw[Change](S)--(2,\y,-.25);}
+ \fill[Iron](S)circle(2pt)node[left]{雷达};
+ \node[Base] at(4,0,-2.5){墙面};
+\else
+ \foreach \i in {-12,...,12}{\foreach \j in {-8,...,8}{
+ \ifnum\i<-6 \fill[Base] (4,\i/4,\j/4)circle(.87pt);
+ \else\ifnum\i>6 \fill[Base] (4,\i/4,\j/4)circle(.87pt);
+ \else\ifnum\j<-2 \fill[Base] (4,\i/4,\j/4)circle(.87pt);
+ \fi\fi\fi}}
+ \draw[Iron,dashed](4,-1.5,2)--(4,-1.5,-.5)--(4,1.5,-.5)--(4,1.5,2);
+ \foreach \i in {-6,...,6}{\foreach \j in {-2,...,16}{\fill[Change] (2,\i/8,\j/8)circle(.81pt);}}
+ \node[Base] at(4,0,-2.5){墙面回波};
+ \draw[Iron,thin](4,1.23,-.11)--(4,3.56,1)node[below,align=center]{墙面\\缺测};
+ \node[Change]at(2,0,2.53){箱面回波};
+\fi
+\end{scope}}
+\node at(1.13,-2.62){（a）场景与部分光路};
+\node at(8.81,-2.62){（b）只画墙面和箱面上的采样点};
+\end{tikzpicture}}
+
+图~\ref{fig:cloudshadow} 中只保留每束光遇到的第一个有效反射点。箱面距雷达 $2\,\mathrm m$，墙面距雷达 $4\,\mathrm m$，两面互相平行。从雷达到箱面两侧边缘各画一条射线，再延长到墙上，得到两个相似三角形。设箱宽为 $w$，被遮住的墙面宽度为 $W$。两者之比等于相应的垂直距离之比，
+\[
+  \frac{W}{w}=\frac{4}{2},\qquad
+  W=\frac{4}{2}\times 1.5\,\mathrm m=3\,\mathrm m .
+\]
+点云中没有这部分墙面，移到侧面才可能看到它。一次有效回波提供了表面位置，回波后方仍是未知区域。没有收到有效回波时，还要考虑反射过弱、超出量程等可能性。
+
+\FloatBarrier
+\subsection{把不同时刻的点放到一张地图上}
+设雷达相对机身的安装位置为 $\boldsymbol t_{bL}$，安装方向由旋转矩阵 $\mathbf R_{bL}$ 表示。第一个下标表示换算到的坐标系。用 $\boldsymbol t(t)$ 表示质心在NED系中的位置，$\mathbf R(t)$ 表示从FRD系到NED系的旋转矩阵。沿地图原点、质心、雷达、目标点依次连接，得到
+\begin{equation}
+ \boldsymbol p_{\mathrm{NED},i}=
+ \boldsymbol t(t_i)+\mathbf R(t_i)
+ \underbrace{\big(\boldsymbol t_{bL}+\mathbf R_{bL}\boldsymbol p_{L,i}\big)}
+ _{\text{从质心指向第 }i\text{ 个反射点，在FRD系中表示}} .
+ \label{eq:lidmap}
+\end{equation}
+括号内先完成一次固定的安装变换。括号外再按第 $i$ 个点的采样时刻 $t_i$ 变换一次。这里两次都要处理原点的位置，理由和第~\ref{sec:camera} 节从光心换到质心相同。
+
+\exampletitle{机头朝东时，墙上的点在哪里}
+设雷达三轴与FRD系平行，安装在质心前方 $0.2\,\mathrm m$ 处。上一例的点相对质心就位于前方 $4.2\,\mathrm m$、右方 $3\,\mathrm m$、下方 $2\,\mathrm m$。飞机水平朝东，前方便是东，右方便是南。若质心的NED系坐标为 $(10,6,-3)\,\mathrm m$，则
+\[
+ \boldsymbol p_{\mathrm{NED}}=
+ \begin{bmatrix}10\\6\\-3\end{bmatrix}\mathrm m+
+ \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}
+ \begin{bmatrix}4.2\\3\\2\end{bmatrix}\mathrm m
+ =\begin{bmatrix}7\\10.2\\-1\end{bmatrix}\mathrm m .
+\]
+最后一项为 $-1\,\mathrm m$，说明目标点在地图原点所在水平面上方 $1\,\mathrm m$。从上方 $3\,\mathrm m$ 的质心向下量 $2\,\mathrm m$，也得到这一结果。
+
+\minor{为什么不能整帧只用一个位置}
+回到直墙。雷达边向墙面平移边从左向右扫描，姿态不变。以扫描开始时的雷达位置为原点，墙在 $x=4\,\mathrm m$ 处。若前进速度为 $2\,\mathrm{m/s}$，经过 $0.10\,\mathrm s$，雷达已经前进 $0.20\,\mathrm m$。末点的前向分量只有 $3.80\,\mathrm m$。把它直接画在起始坐标系里，墙的右端就比左端近了 $0.20\,\mathrm m$。
+
+\motfig{匀速前进时直墙的扫描畸变与逐点校正\label{fig:lidtime}}{
+\begin{tikzpicture}[eng]
+\foreach \off/\fix in {0/0,7.48/1}{
+\begin{scope}[shift={(\off,0)},x=1.19cm,y=9cm]
+\draw[axis](0,0)--(4.71,0)node[below]{向右};
+\draw[axis](0,0)--(0,.32)node[above]{前向距离$/\mathrm m$};
+\foreach \y/\v in {.05/3.8,.15/3.9,.25/4.0}{\draw[Grid](0,\y)node[left,Iron]{$\v$}--(4.45,\y);}
+\draw[Base,dashed,thick](0,.25)--(4.48,.25);
+\foreach \i in {0,...,8}{
+ \pgfmathsetmacro{\xj}{.28+.493*\i}
+ \pgfmathsetmacro{\yj}{.25-.025*\i}
+ \ifnum\fix=1
+ \ifnum\i>0 \draw[Measured,->,thin](\xj,\yj)--(\xj,.244);\fi
+ \fill[Change!60](\xj,\yj)circle(1.2pt);
+ \fill[Base](\xj,.25)circle(2pt);
+ \else
+ \fill[Change](\xj,\yj)circle(2pt);
+ \fi}
+\node[below]at(.51,0){起点};\node[below]at(3.94,0){末点};
+\end{scope}}
+\node at (2.55,-1.03){（a）各点都用起始位置};
+\node at (10.03,-1.03){（b）加上各自的前进距离};
+\end{tikzpicture}}
+
+图~\ref{fig:lidtime} 假设扫描方向随时间调整，使等时间间隔取得的九个点在墙上等距分布。若第 $i$ 个点在开始后 $t_i$ 秒取得，它的前向分量为 $4-2t_i$ 米。逐点加回 $2t_i$ 米，墙就重新变直了。若飞机还在转动，还要补偿各点采样时的方向差。这种处理称为\textbf{运动畸变校正}（motion compensation）。它依赖采样时刻和运动估计，无法消除场景中物体自身运动产生的差异。\cmotor{41}
+
+\minor{用环境反推自身运动}
+式~\eqref{eq:lidmap} 假定飞机的位置和姿态已知。若地图里已经有一面静止的墙，也可以反过来推断飞机的位置。设当前姿态准确，墙在 $x=4\,\mathrm m$，按估计位置换算后，墙面上的点却集中在 $x=4.1\,\mathrm m$。若误差只来自前向位置，就应把估计位置向后修正 $0.1\,\mathrm m$。
+
+把这个思路推广到许多点，寻找能让两片重叠点云尽可能吻合的相对位姿，叫作\textbf{点云配准}（point cloud registration）。设地图中一小块平面上有一点 $\boldsymbol q$，单位法向量为 $\boldsymbol n$。从 $\boldsymbol q$ 向换算后的点 $\boldsymbol p$ 画一支箭头，沿法向投影，就得到带符号的点到平面距离
+\[
+ e=\boldsymbol n^{\mathsf T}(\boldsymbol p-\boldsymbol q).
+\]
+\motfig{点到平面的距离只反映法向位移\label{fig:lidresidual}}{
+\begin{tikzpicture}[eng]
+\foreach \off/\a/\b in {0/0/0,7.55/1/1}{
+\begin{scope}[shift={(\off,0)},x={(.94cm,-.22cm)},y={(.60cm,.28cm)},z={(0cm,1cm)}]
+\filldraw[draw=Base!70,fill=Alloy!42](0,-2,0)--(5,-2,0)--(5,2,0)--(0,2,0)--cycle;
+\foreach \x in {1,2,3,4}{\draw[Grid](\x,-2,0)--(\x,2,0);}
+\foreach \y in {-1,0,1}{\draw[Grid](0,\y,0)--(5,\y,0);}
+\draw[Base,curve,->](1,0,0)--(1,0,1.18)node[above]{$\boldsymbol n$};
+\draw[Iron,thick,->](1,0,0)--(3,0,1.85);
+\fill[Iron](1,0,0)circle(2pt)node[below]{$\boldsymbol q$};
+\draw[Change,curve](3,0,0)--(3,0,1.85)node[midway,left]{$e$};
+\fill[Change](3,0,1.85)circle(2pt)node[above]{$\boldsymbol p$};
+\ifnum\a=0
+\draw[Measured,curve,->](3,0,1.85)--(4.64,0,1.85)node[above]{$\boldsymbol p'$};
+\draw[Change,dashed](4.64,0,0)--(4.64,0,1.85)node[midway,right]{$e$};
+\else
+\draw[Measured,curve,->](3,0,1.85)--(3,0,.75)node[right]{$\boldsymbol p'$};
+\draw[Change,curve](3,0,.75)--(3,0,0)node[midway,right]{$e'$};
+\fi
+\end{scope}}
+\node at(2.4,-2.16){（a）沿平面移动，距离不变};
+\node at(9.97,-2.16){（b）向平面靠近，距离缩短};
+\end{tikzpicture}}
+
+图~\ref{fig:lidresidual} 将参考平面平放，便于观察法向分量。沿墙平移时，位移与法向量垂直，点积为零。只看一面没有边界和纹理的平墙，无论取多少个点，仍无法据此确定沿墙移动了多远。加入另一面方向不同的墙或地面，便多了新的约束。激光惯性里程计（lidar-inertial odometry，LIO）利用惯性读数预测短时运动，再用点云与地图的几何关系修正估计。\cmotor{42}
+\endgroup

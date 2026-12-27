@@ -1,0 +1,123 @@
+% !TeX root = ../main.tex
+\FloatBarrier
+\booksection{智飞-250 地面站与姿态验证}
+\label{sec:zfano}
+\subsection{从飞控读数到地面站显示}
+图~\ref{fig:ano-status} 左侧的模型与右侧的姿态仪怎样响应同一个动作？在断电拆桨、动力输出隔离后，将机身水平放在台架上。按配套说明接通飞控和数传模块，保持锁定。以下以匿名上位机 V6.72 和配套数传为例。
+
+\minor{先检查链路}
+在“程序设置”的“串口模式”中选择插入数传后新增的端口。配套例程使用 \(500000\) 波特，连接后在“拓展功能”中打开“飞控状态”。若显示不更新，先核对端口、波特率和数据帧是否连续到达。第~\ref{sec:zfserial} 节的 \(115200\) 波特用于机载串口，两处参数不能混用。
+
+\minor{再检查方向}
+依次做右侧下沉、机头抬起、机头向右转三个小动作，每次都从水平朝前开始，动作结束后复位。观察 ROL、PIT、YAW 中哪一项变化最明显，对照第~\ref{sec:attitude-axes} 节的正方向记录符号。若显示从 \(179^\circ\) 变为 \(-179^\circ\)，跨过的是角度显示边界，最短转角只有 \(2^\circ\)。
+
+\minor{区分读数与校准}
+倾斜机身时只观察读数。校准会改写传感器参数，不能把任意斜放姿态当作水平基准。若复位后读数不一致，先检查支承面、安装方向和静置时间，再依据当前固件的校准流程处理。
+
+\subsection{比较两种姿态信息}
+在第~\ref{sec:zfscope} 节的采样程序中同时记录时间戳、三轴比力和三轴角速度，依次经历静置、绕右轴缓慢抬头、保持、回平。用同一段数据分别计算两条俯仰曲线，避免两次手动操作的差异混入结果。
+
+静止时比力与重力反向。忽略平动加速度，单轴抬头时有 \(f_x=g\sin\theta\)，\(f_z=-g\cos\theta\)。设 \(q_k\) 为右轴角速度，\(b_q\) 为起始静置段的均值。两种估计分别为
+\[
+ \theta_a=\operatorname{atan2}(f_x,-f_z),\qquad
+ \theta_{g,k}=\theta_{g,k-1}+(q_k-b_q)\Delta t_k .
+\]
+角速度以弧度每秒计，时间以秒计。积分初值取起始静置段的倾角。第二式只适用于本例的单轴运动。若使用芯片原始值，应先完成比例换算及安装轴向转换。
+
+\motfig{同一段单轴运动的两种倾角估计（示意）\label{fig:zffusion}}{
+\begin{tikzpicture}[eng,x=1.05cm,y=.77cm]
+\foreach \x/\t in {1/静置,3/抬头,5/保持,7/回平,9/静置}
+\node[Iron]at(\x,3.15){\t};
+\foreach \x in {2,4,6,8}\draw[Grid,dashed](\x,-.25)--(\x,2.9);
+\draw[Iron,->](0,0)--(10.6,0)node[right]{时间};
+\draw[Iron,->](0,-.34)--(0,3.32)node[left]{倾角};
+\draw[Base,very thick](0,0)--(2,.12)--(4,2.24)--(6,2.36)--(8,.48)--(10,.6);
+\draw[Measured,thick]plot[domain=0:10,samples=201] (\x,{min(2,max(0,min(\x-2,8-\x)))+.076*sin(1300*\x)+.04*cos(645*\x)});
+\draw[Base,thick](2,-.74)--(2.75,-.74)node[right]{角速度积分};
+\draw[Measured,thick](5.9,-.74)--(6.65,-.74)node[right]{比力估计};
+\end{tikzpicture}}
+
+\Needspace{7\baselineskip}
+图~\ref{fig:zffusion} 有意保留少量残余零偏。若残余为 \(0.1^\circ/\mathrm s\)，积分 \(20\,\mathrm s\) 就会累积 \(2^\circ\) 的偏差。反过来，机身保持水平却突然向前加速时，\(f_x\) 也会增大，仅靠比力会误判为抬头。可把短时积分结果与静稳时的比力估计组合起来，
+\[
+ \hat\theta_k=\lambda\bigl[\hat\theta_{k-1}+(q_k-b_q)\Delta t_k\bigr]
+             +(1-\lambda)\theta_{a,k},\qquad 0<\lambda<1 .
+\]
+按相同时间轴比较三条曲线，分别看保持段的波动和回平后的残差。增大 \(\lambda\) 会减弱瞬时比力扰动的影响，也会减慢对积分漂移的修正。
+
+\FloatBarrier
+\booksection{从姿态控制到定高与定点}
+\label{sec:zfcontrol}
+\subsection{用阶跃响应比较控制参数}
+姿态控制中，角度外环根据目标角与实测角的差给出期望角速度，角速度内环再根据速率误差修正执行量。比较两组参数时，先看实际角速度能否跟随期望角速度，再看角度能否跟随目标角。这样可以区分响应慢是因为外环给出的速率小，还是内环跟不上。
+
+取两段目标变化量、初始姿态和载荷相同的单轴仿真记录，每次只改变一个增益。图~\ref{fig:zfstep} 以 \(10^\circ\) 为目标。用首次达到目标变化量 \(10\%\) 和 \(90\%\) 的时刻之差量上升时间，再用峰值比较超调。
+
+\motfig{相同目标角下的两组阶跃响应（教学数据）\label{fig:zfstep}}{
+\begin{tikzpicture}[eng,x=1.12cm,y=.23cm]
+\foreach \y in {0,5,10,12}{
+\draw[Grid](0,\y)--(9,\y);
+\node[left]at(0,\y){\y};}
+\draw[Iron,->](0,0)--(9.5,0)node[right]{时间};
+\draw[Iron,->](0,0)--(0,14)node[left]{角度/\(^{\circ}\)};
+\draw[Iron,dashed](0,10)--(9,10)node[right]{目标};
+\draw[Base,very thick](0,0)..controls(1,0)and(1.3,12)..(2.6,12)..controls(3.7,12)and(3.8,9.4)..(5,9.4)..controls(6,9.4)and(6,10)..(7.5,10)--(9,10);
+\draw[Measured,very thick](0,0)..controls(1.9,0)and(2.2,9.85)..(7.7,9.85)--(9,9.85);
+\fill[Base](2.6,12)circle(1.6pt)node[above]{A 组峰值};
+\draw[Change,<->](3,10)--(3,12);
+\node[Measured]at(3.9,5){B 组};
+\end{tikzpicture}}
+A 组峰值为 \(12^\circ\)，超调量为 \((12-10)/10=20\%\)。B 组上升较慢，没有越过目标。若要求最终保持在 \(10^\circ\pm0.5^\circ\) 内，还应比较两条曲线最后一次进入并保持在该范围内的时间。判断性能不能只看哪条曲线先碰到目标线。
+
+\subsection{回放高度数据}
+智飞-250 配套示例中，气压高度以参考气压为基准，下视测距给出沿测量方向到表面的距离。飞机水平飞过一块高 \(20\,\mathrm{cm}\) 的平台时，即使相对起飞点的高度不变，竖直向下的有效测距也会缩短 \(20\,\mathrm{cm}\)。分析定高误差之前，先核对给定值和反馈量的参考面。
+
+\minor{按真实采样间隔积分}
+视觉应用例程中，机载程序根据返回高度计算控制量。为单独看清积分作用，下面只保留比例和积分两项，输出仅写入日志。设目标高度为 \(h^\ast\)，以向上为正，\(e_k=h^\ast-h_k\)。用当前误差近似最近一个采样间隔内的误差，有
+\[
+ I_k=\operatorname{clip}(I_{k-1}+K_i e_k\Delta t_k,-L,L),\qquad
+ u_k=K_p e_k+I_k .
+\]
+其中 \(\operatorname{clip}\) 将积分项限制在 \([-L,L]\)。这里 \(K_i\) 按秒定义。若旧程序把固定采样周期并入了积分系数，移植时须先换算。
+
+\lstinputlisting[style=simulation,firstline=43,lastline=53]{parts/zf250.py}
+配套算例中，时刻 \(0,0.1,0.3\,\mathrm s\) 的高度依次为 \(50,54,58\,\mathrm{cm}\)，目标为 \(60\,\mathrm{cm}\)。取 \(K_p=0.5,\ K_i=1,\ L=5\)，初值为零。后两次积分增量为 \(6\times0.1=0.6\) 和 \(2\times0.2=0.4\)，末次输出为 \(0.5\times2+1=2\)。这些数仅用于验算。回放固定记录能复核计算，预测改变参数后的飞行轨迹还需要闭环模型。
+
+\subsection{定点悬停与起降过程}
+\minor{速度回零后的位置}
+选取定点记录中的一个水平方向，把光流估计的速度与位置参考放在同一坐标系中。若估计速度为 \(0.2\,\mathrm{m/s}\)，持续 \(2\,\mathrm s\) 后降为零，飞机已经移动 \(0.4\,\mathrm m\)。速度环可以使飞机停住。要回到原点，还须知道位置偏差并给出返回方向的速度。检查下视纹理、测距有效性和姿态补偿，再与独立位置记录对照，避免把光流积分漂移当作真实位移。
+
+\motfig{速度回零与返回原位置的区别\label{fig:zfhold}}{
+\begin{tikzpicture}[eng]
+\foreach \y/\t in {0/仅消除速度误差,-1.95/同时校正位置}{
+\node[left,Iron]at(-.35,\y){\t};
+\draw[Grid](0,\y)--(8.1,\y);
+\draw[Base,->,thick](0,\y)--(5.4,\y)node[midway,above]{向东 \(0.4\,\mathrm m\)};
+\fill[Iron](0,\y)circle(2pt)node[below]{原点};}
+\fill[Change](5.4,0)circle(2.4pt)node[right]{停在偏移处};
+\draw[Measured,->,thick](5.4,-1.95)..controls(5.4,-3.4)and(1,-3.4)..(.09,-2.03);
+\node[Measured]at(3,-3.35){反向修正};
+\end{tikzpicture}}
+
+\Needspace{15\baselineskip}
+\minor{在同一条时间轴上读起飞、悬停和降落}
+用一次完整的起降记录，先标出起飞请求、进入悬停、降落请求和落地确认的时间，再叠加目标高度、实测高度和升降速度。自动起飞时可从斜率分辨上升和减速，接近目标后检查高度误差是否持续收小。降落阶段分别检查下降速度、近地减速和落地状态。高度暂时不变也可能是悬停，须结合落地标志与电机状态判断。
+
+\motfig{起降记录中的高度与升降速度（分段示意）\label{fig:zfland}}{
+\begin{tikzpicture}[eng,x=1.06cm]
+\foreach \x/\t in {1/上升,2.5/减速,4.5/悬停,7/下降,8.5/减速,9.8/落地}
+\node[Iron]at(\x,2.55){\t};
+\foreach \x in {2,3,6,8,9}\draw[Grid,dashed](\x,-2.03)--(\x,2.26);
+\draw[Iron,->](0,0)--(10.8,0)node[right]{时间};
+\draw[Iron,->](0,0)--(0,2.38)node[left]{\(h\)};
+\draw[Base,very thick](0,0)--(2,1.6)..controls(2.333,1.867)and(2.667,2)..(3,2)--(6,2)--(8,.4)..controls(8.333,.133)and(8.667,0)..(9,0)--(10.3,0);
+\draw[Iron,->](0,-1.17)--(10.8,-1.17)node[right]{时间};
+\draw[Iron,->](0,-2.12)--(0,-.25)node[left]{\(\dot h\)};
+\draw[Measured,very thick](0,-.47)--(2,-.47)--(3,-1.17)--(6,-1.17);
+\draw[Change,very thick](6,-1.87)--(8,-1.87)--(9,-1.17)--(10.3,-1.17);
+\draw[Iron,dotted](6,-1.17)--(6,-1.87);
+\end{tikzpicture}}
+
+例如，高度在 \(2\,\mathrm s\) 内由 \(60\,\mathrm{cm}\) 降至 \(20\,\mathrm{cm}\)，平均上升率为 \(-20\,\mathrm{cm/s}\)，对应NED系下向速度 \(+0.20\,\mathrm{m/s}\)。若日志中出现时间倒退、反馈中断或参考面突变，应分段分析，不能跨越缺失区间求速度。
+
+{\small\noindent\textbf{实验依据}\quad 北京博创尚和《智飞-250 无人机嵌入式飞控编程实验指导书》V1.3，实验 4--10。《智飞-250 无人机视觉应用实验指导书》V1.2，第 4、5 部分。参数比较和起降分析采用仿真或日志回放。\par}

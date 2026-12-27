@@ -1,0 +1,130 @@
+% !TeX root = ../../main.tex
+% 前下方的单轴云台，视线从镜头一侧略向上。以俯仰轴中点为原点。
+% x 沿俯仰轴；y 指向镜头转去的一侧；z 朝固定座。仅下部绕 x 轴转动。
+\begin{tikzpicture}[eng,line join=round,line cap=round,line width=.46pt]
+\colorlet{shell}{Iron!15}
+\colorlet{dark}{Iron!66!black}
+\colorlet{board}{Measured!80!black}
+\colorlet{brass}{orange!75!Copper}
+\tikzset{unitlabel/.style={Iron,thin},unitax/.style={Change,densely dashed,line width=.68pt}}
+% 从右前下方看，长方体依次露出前面、右面和底面。
+\def\housing#1#2#3#4#5#6#7{%
+ \path[draw=Iron,fill=#7!75!white](#1,#4,#5)--(#2,#4,#5)--(#2,#4,#6)--(#1,#4,#6)--cycle;
+ \path[draw=Iron,fill=#7!83!Iron](#2,#3,#5)--(#2,#4,#5)--(#2,#4,#6)--(#2,#3,#6)--cycle;
+ \path[draw=Iron,fill=#7](#1,#3,#5)--(#2,#3,#5)--(#2,#4,#5)--(#1,#4,#5)--cycle;}
+% 镜筒与隔柱的轮廓由两个投影圆的公切线连接。
+\def\facet#1#2#3#4{%
+ \path[draw=#3,fill=#4,line width=.35pt]
+ plot[domain=0:360,variable=\az,samples=38]({#1*cos(\az)},{#1*sin(\az)},#2)--cycle;}
+\def\barrel#1#2#3#4#5{%
+ \path[draw=#4,fill=#5,line width=.40pt]
+ plot[domain=\seam:\seamend,variable=\az,samples=22]({#1*cos(\az)},{#1*sin(\az)},#2)
+ --plot[domain=\seamend:\seam,variable=\az,samples=22]({#1*cos(\az)},{#1*sin(\az)},#3)--cycle;
+ \facet{#1}{#3}{#4}{#5!75!black}}
+\def\hinge#1#2#3{%
+ \path[draw=Iron,fill=#3,line width=.45pt]
+ plot[domain=0:360,samples=36,variable=\ang](#1,{#2*cos(\ang)},{#2*sin(\ang)})--cycle;}
+\def\arm#1#2{%
+ \housing{#1}{#2}{-.19}{.19}{-1.05}{.028}{shell}
+ \hinge{#2}{.19}{shell}
+ \hinge{#2}{.117}{Iron!45}
+ \hinge{#2}{.059}{Change}}
+\def\model#1#2{%
+ \pgfmathsetmacro{\seam}{atan2(-.36976,.8472*cos(#1)-.3814*sin(#1))}
+ \pgfmathsetmacro{\seamend}{\seam+180}
+ \pgfmathsetmacro{\along}{-.4*cos(#1)}
+ \pgfmathsetmacro{\rise}{.3495*cos(#1)+.9244*sin(#1)}
+ \pgfmathsetmacro{\offsetZ}{.4*sin(#1)}
+ \pgfmathsetmacro{\heightZ}{.9244*cos(#1)-.3495*sin(#1)}
+ \tikzset{onbase/.style={x={(.9165cm,.1526cm)},y={(-.4cm,.3495cm)},z={(0cm,.9244cm)}},
+          ontray/.style={x={(.9165cm,.1526cm)},y={(\along cm,\rise cm)},z={(\offsetZ cm,\heightZ cm)}}}
+ % 固定架、驱动舵机和同轴支点
+ \begin{scope}[ontray]\arm{-1.25}{-1.10}\end{scope}
+ \begin{scope}[onbase]
+  \housing{-1.42}{1.42}{-.59}{.57}{.88}{1.04}{shell}
+  \foreach \u in {-1.23,1.23}{\foreach \v in {-.36,.36}{
+   \begin{scope}[shift={(\u,\v,.879)}]\facet{.073}{0}{Iron}{Iron!63}\end{scope}}}
+  \housing{-1.02}{-.86}{-.295}{.295}{-.105}{.88}{shell}
+  \housing{-.84}{.84}{-.385}{.385}{-.265}{.753}{dark}
+  \housing{-.855}{.855}{-.405}{.4}{.55}{.64}{Iron}
+  \foreach \u in {-.67,-.53,-.39}{\draw[Alloy!77,thin](\u,.401,.17)--(\u,.401,.39);}
+  \housing{-.11}{.45}{.38}{.455}{.133}{.32}{Iron}
+  \foreach \u/\c in {0/Change,.126/brass,.252/Measured}{
+    \draw[\c,thick](\u,.47,.22)..controls(\u,.58,-.24)and(\u+.48,.64,-.22)..(\u+.38,.38,-.84);}
+  \housing{.86}{1.02}{-.295}{.295}{-.105}{.88}{shell}
+  \hinge{1.02}{.18}{Alloy}
+  \draw[dark,line width=2pt](1.02,0,0)--(1.18,0,0);
+  \coordinate (seat) at(-1.18,.55,.95);
+  \coordinate (servo) at(.47,.41,.44);
+  \coordinate (armL) at(-1.21,.14,-.53);
+  \coordinate (axR) at(2.89,0,0);
+  \coordinate (axL) at(-1.97,0,0);
+ \end{scope}
+ % U 形活动架、托板和四根隔柱。左图仅把相机组件沿法线拉开。
+ \begin{scope}[ontray]
+  \arm{1.10}{1.25}
+ \end{scope}
+ \begin{scope}[ontray,shift={(0,0,-.25)}]
+  \housing{-1.35}{1.35}{-.705}{.705}{-.901}{-.748}{shell}
+  \coordinate (tray) at(1.29,-.65,-.891);
+  \foreach \u in {-.995,.995}{\foreach \v in {-.46,.46}{
+    \begin{scope}[shift={(\u,\v,0)}]
+     \facet{.07}{-.903}{Iron}{Iron!48}
+     \ifnum#2>0
+       \draw[Iron!72,dash pattern=on 2pt off 1.5pt,thin](0,0,-.92)--(0,0,-1.86);
+     \fi
+    \end{scope}}}
+  \begin{scope}[shift={(0,0,-.95*#2)}]
+   \foreach \u in {-.995,.995}{\foreach \v in {-.46,.46}{
+    \begin{scope}[shift={(\u,\v,0)}]
+     \barrel{.079}{-.901}{-1.252}{Copper}{brass}
+     \draw[orange!24,thin](.025,.072,-.95)--(.025,.072,-1.23);
+    \end{scope}}}
+   \coordinate (post) at(-1,.46,-1.07);
+   \housing{-1.21}{1.21}{-.648}{.648}{-1.343}{-1.255}{board}
+   \coordinate (pcb) at(1.17,-.53,-1.331);
+   \foreach \u in {-.995,.995}{\foreach \v in {-.46,.46}{
+    \begin{scope}[shift={(\u,\v,0)}]
+     \facet{.097}{-1.35}{brass}{orange!38}
+     \facet{.059}{-1.355}{Iron}{Alloy}
+     \draw[Iron,very thin](-.036,0,-1.36)--(.036,0,-1.36);
+    \end{scope}}}
+   \foreach \u in {-.89,-.76,-.63,.68,.81,.94}{
+    \path[fill=orange!60](\u,.625,-1.345)--++(.059,0,0)--++(0,-.146,0)--++(-.059,0,0)--cycle;}
+   \foreach \u in {-.94,.76}{\foreach \v in {-.23,.04}{
+     \housing{\u}{\u+.22}{\v}{\v+.14}{-1.408}{-1.346}{dark}
+     \draw[Alloy,thin](\u+.044,\v,-1.41)--(\u+.044,\v+.14,-1.41);}}
+   \housing{-.48}{.48}{-.455}{.455}{-1.497}{-1.344}{dark}
+   \barrel{.405}{-1.498}{-1.674}{dark}{Iron}
+   \barrel{.357}{-1.673}{-1.905}{dark}{dark}
+   \barrel{.41}{-1.904}{-2.043}{dark}{Iron}
+   \facet{.318}{-2.05}{Iron!16}{dark!70!black}
+   \facet{.264}{-2.056}{Base!45}{Base!61!black}
+   \facet{.166}{-2.061}{Base!60!black}{Base!32!black}
+   \begin{scope}[shift={(-.084,.089,-2.063)}]\facet{.055}{0}{Alloy}{Alloy}\end{scope}
+   \coordinate (lens) at(-.34,.21,-1.92);
+   \coordinate (glass) at(0,0,-2.07);
+   \coordinate (sight) at(0,0,-3.57);
+  \end{scope}
+ \end{scope}}
+\begin{scope}[shift={(-4.04,.96)},scale=1.03]
+ \model{0}{1}
+ \draw[unitlabel](seat)--(-1.97,1.27)--(-2.15,1.27)node[left,black]{固定座};
+ \draw[unitlabel](servo)--(1.91,.94)--(2.14,.94)node[right,black]{舵机};
+ \draw[unitlabel](armL)--(-1.89,-.55)--(-2.15,-.55)node[left,black]{支臂};
+ \draw[unitlabel](tray)--(1.91,-.98)--(2.14,-.98)node[right,black]{托板};
+ \draw[unitlabel](post)--(-1.98,-1.86)--(-2.15,-1.86)node[left,black]{隔柱};
+ \draw[unitlabel](pcb)--(1.94,-2.37)--(2.14,-2.37)node[right,black]{相机板};
+ \draw[unitlabel](lens)--(-1.98,-3.13)--(-2.15,-3.13)node[left,black]{镜头};
+\end{scope}
+\begin{scope}[shift={(3.87,.89)},scale=1.19]
+ \model{24}{0}
+ \draw[unitax](axL)--(axR)node[right,Change]{俯仰轴};
+ \draw[Change,->,line width=1.03pt] (2.04,.91)..controls(2.59,1.10)and(2.55,-.29)..(1.91,-.31);
+ \draw[unitlabel](seat)--(-1.85,1.18)--(-2.00,1.18)node[left,black]{固定座};
+ \draw[unitlabel](tray)--(1.78,-1.18)--(1.94,-1.18)node[right,black]{托板};
+ \draw[Measured,->,line width=1.18pt](glass)--(sight)node[pos=.84,left=3pt]{光轴};
+\end{scope}
+\node at(-4.04,-2.85){（a）相机与托板的连接};
+\node at(3.87,-2.85){（b）托板带动相机俯仰};
+\end{tikzpicture}

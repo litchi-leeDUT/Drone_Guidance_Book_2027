@@ -1,0 +1,1044 @@
+% !TeX root = ../../main.tex
+\label{sec:attitude}
+\begingroup
+\ifdefined\zyBadge\else\input{figures/robot/robot.tex}\fi
+\subsection{地面站与飞行状态监测}
+\begingroup
+% 仅图 2.1：按图和图题的实际高度环绕，图中桨尖与首行字顶对齐。
+\setlength{\intextsep}{-4.5pt}
+\setlength{\columnsep}{.025\linewidth}
+\begin{wrapfigure}{r}{.335\linewidth}
+\centering\captionsetup{skip=4pt}
+\includegraphics[width=\linewidth]{figures/robot/gcs-scene.pdf}
+\caption{地面站监测飞行状态}\label{fig:gcs-scene}
+\end{wrapfigure}
+当你在地面上，无人机在天上飞行时，你如何才能实时掌握无人机的情况？这时我们需要思考一些问题：无人机的哪些信息是值得关注的，我们该怎样获取这些信息，信息该以什么样的形式呈现。我们可以想象一下日常生活中常用的导航软件，导航可以为用户提供车道级的实时路况、信号指示、拥塞路段等实时交通信息。同样，掌握无人机的飞行，我们也需要一个类似的平台。
+
+\textbf{地面站}（ground control station，GCS）接收无人机传回的数据，用地图、仪表和曲线显示飞行状态。地图上的一个点标出飞机的\textbf{位置}（position），仪表显示机身在空间中的朝向，即\textbf{姿态}（attitude）。要知道飞机正往哪里飞、飞得多快，还要看它相对地面的\textbf{速度}（velocity）。\par
+\endgroup
+
+% 实际界面与下文的地图示意图分开，截图紧随地面站的定义。
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering\captionsetup{type=figure,skip=5pt}
+\includegraphics[width=.80\linewidth]{parts/engineering/ano-flight-status.jpg}
+\caption{匿名上位机的“飞控状态”窗口}\label{fig:ano-status}
+\end{minipage}\par\smallskip
+图~\ref{fig:ano-status} 是匿名上位机的飞控状态窗口。左上方的三维模型显示飞机的姿态，右上方的仪表给出角度读数。继续思考：模型和仪表上的数据是怎样得到的？
+
+\minor{地面站与飞控}
+机载\textbf{飞行控制器}（flight controller，简称飞控）根据传感器读数估计姿态和速度，根据目标与估计值的偏差计算控制量，通过电调驱动电机。飞控把状态估计值、设备状态等发往地面站的过程称为\textbf{遥测}（telemetry）。地面站也可接收原始读数，或向飞控下发航点和参数。\cmotor{15}\cmotor{19}
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[eng,box/.style={rounded corners=2pt,draw=Base!60,fill=white,minimum height=9mm,minimum width=22mm,align=center,inner sep=3pt}]
+\draw[Base!45,fill=Base!3,rounded corners=3pt](-.4,-.92) rectangle (8.5,1.24);
+\node[Base,anchor=west,font=\footnotesize] at(-.29,.91){无人机};
+\node[box] (sense) at(1.1,0){传感器};
+\node[box] (est) at(4.04,0){状态估计};
+\node[box] (ctrl) at(7.05,0){飞行控制};
+\draw[Iron,->,thick](sense)--(est);
+\draw[Iron,->,thick](est)--(ctrl);
+\draw[Base!80,thin] (2.82,.54)--(2.82,.75)--(8.25,.75)--(8.25,.54);
+\node[Base,fill=Base!3,inner sep=1pt,font=\footnotesize] at(5.54,.75){机载飞控};
+\node[box,draw=Iron!60,fill=Iron!3,minimum width=24mm] (gcs) at(13.30,0){地面站\\[-1pt]\footnotesize 显示与记录};
+\draw[Measured,->,thick](8.52,.27)--(12.03,.27)node[midway,above,font=\footnotesize]{遥测数据};
+\draw[Change,->,thick](12.03,-.27)--(8.52,-.27)node[midway,below,font=\footnotesize]{航点与参数};
+\end{tikzpicture}
+\caption{机载状态估计、飞行控制与地面通信}\label{fig:telemetryPath}
+
+\end{figure}
+\minor{航向与航迹角}
+俯视水平面，从正北顺时针量到机头在水平面上的投影方向，所得的有向角称为\textbf{航向}（heading）。从正北顺时针量到\textbf{对地速度的水平投影方向}，所得的有向角称为\textbf{航迹角}（course over ground），记作 $\chi$。
+
+\motfig{地面站同一时刻的地图与仪表读数示意\label{fig:gcs}}{
+\begin{tikzpicture}[eng,scale=0.94]
+\draw[Iron,rounded corners=3pt,fill=Base!2] (0,0) rectangle (14.1,4.9);
+\begin{scope}
+\clip (.07,.07) rectangle (7.3,4.82);
+\draw[Grid!65,step=.62cm] (0,0) grid (7.3,5);
+\draw[white,line width=14pt](-.5,3.2)--(7.8,.4);
+\draw[Base!20,line width=7pt](-.5,3.2)--(7.8,.4);
+\draw[Measured,curve] (.54,.66) -- (2,.66) .. controls (3.4,.66) and (3.52,.96) .. (3.52,1.95) --(3.52,2.55);
+\fill[Measured] (.54,.66)circle(2pt);
+\draw[Iron!80,thin] (4.02,1.85)--(3.66,2.28);
+\node[Iron,anchor=west,fill=white,inner sep=1pt] at (4.03,1.85){当前位置};
+\draw[Measured,->,curve] (3.52,2.55)--(3.52,4.18)node[above]{地速};
+\draw[Change,->,curve] (3.52,2.55)--(5.58,2.55)node[right]{机头};
+\path[draw=white,thick,fill=Change] (4.12,2.55)--(3.17,2.92)--(3.38,2.55)--(3.17,2.18)--cycle;
+\node[Measured,fill=white,inner sep=1pt] at (1.68,1.08){已飞航迹};
+\draw[axis,thick](.66,3.36)--(.66,4.17)node[above]{北};
+\draw[axis](.66,3.36)--(1.47,3.36)node[right]{东};
+\end{scope}
+\draw[Grid](7.35,0)--(7.35,4.9);
+\begin{scope}[shift={(9.35,2.72)}]
+\fill[Base!18] (0,0) circle(1.34);
+\fill[Change!21] (180:1.34) arc(180:360:1.34)--cycle;
+\draw[Iron,thick] (0,0) circle(1.34) (-1.34,0)--(1.34,0);
+\foreach \a in {-2,-1,1,2}{\draw[Iron!72](-.36,\a*.34)--(.36,\a*.34);}
+\draw[Base,line width=1.5pt] (-.89,0)--(-.35,0)--(-.35,-.14) (.89,0)--(.35,0)--(.35,-.14);
+\fill[Base] (0,0) circle(2pt);
+\node at (0,-1.85){姿态仪};
+\end{scope}
+\foreach \diallevel/\dialname/\dialval in {4/横滚/0^\circ,3.22/俯仰/0^\circ,2.44/航向/90^\circ,1.66/地速/2\,\mathrm{m/s},.88/航迹角/0^\circ}{
+\node[anchor=west] at (11,\diallevel){\dialname};
+\node[anchor=east,Base] at (13.9,\diallevel){$\dialval$};}
+\end{tikzpicture}}
+
+图~\ref{fig:gcs} 中，橙色箭头指向东，航向为 $90^\circ$。绿色箭头指向北，航迹角为 $0^\circ$。沿机头向前看，飞机正以 $2\,\mathrm{m/s}$ 向左侧飞行。
+
+\FloatBarrier
+\minor{位置与姿态}
+把无人机近似为\textbf{刚体}（rigid body）。用它的\textbf{质心}（center of mass）所在的位置表示飞机在哪里，用机身的朝向表示飞机的姿态。描述飞机在空间中的位置和姿态共需六个\textbf{自由度}（degrees of freedom，DOF）。图~\ref{fig:six-dof} 中，沿三根轴的平移改变位置，绕三根轴的转动改变姿态。绕前、右、下三轴的转动分别称为\textbf{横滚}（roll）、\textbf{俯仰}（pitch）和\textbf{偏航}（yaw）。
+
+\par\smallskip
+\noindent\begin{minipage}[c]{.704\linewidth}
+\centering\captionsetup{type=figure,skip=5pt}
+\input{parts/engineering/six-dof}
+\caption{四旋翼无人机的六个自由度}\label{fig:six-dof}
+\end{minipage}\hfill
+\begin{minipage}[c]{.276\linewidth}
+\setlength{\fboxsep}{6pt}\setlength{\fboxrule}{.55pt}%
+\fcolorbox{Base!52}{Base!3}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{\color{Base}什么是自由度？}\par\smallskip
+确定物体的位形最少需要几个独立的量，物体就有几个自由度。\par\smallskip
+小车只能沿直轨平移时，一个坐标就能确定它的位置。前进和后退是同一个自由度的两个方向。
+\end{minipage}}%
+\end{minipage}\par\smallskip
+
+\FloatBarrier
+\Needspace{8\baselineskip}
+\subsection{坐标系与欧拉角}
+\label{sec:attitude-axes}
+下面我们尝试表征无人机的位置信息与姿态信息。思考一下：无人机的质心应当选在哪里？无人机的机身朝向应如何规范表征？要回答这两个问题，先要选定原点和三根相互垂直的有向轴，建立\textbf{直角坐标系}（Cartesian coordinate system）。\cmotor{31}
+
+把飞行场地近似为平面，取起飞点 $O$ 为原点，沿正北、正东、竖直向下各画一根轴。这样的\textbf{地面坐标系}（ground frame）称为\textbf{北东地坐标系}（north–east–down，NED），简称\mbox{\textbf{NED系}}。原点和三根轴固定在地面上。\cmotor{17}\cmotor{19}
+
+再取飞机质心 $B$ 为原点，沿机头、机身右侧、机腹各画一根轴。这样的\textbf{机体坐标系}（body frame）称为\textbf{前右下坐标系}（forward–right–down，FRD），简称\mbox{\textbf{FRD系}}。质点 $B$ 随飞机移动，三根轴随机身转动。无论飞机向哪里飞，\textbf{前轴的正方向始终指向机头}。图~\ref{fig:twobases} 中，$\otimes$ 表示$D$轴指入纸面。机身保持水平，机头由北转向东，右轴便由东转向南。NED系的北轴和东轴始终不动。
+
+\motfig{不同航向下的FRD系\label{fig:twobases}}{
+\begin{tikzpicture}[eng,scale=0.84]
+\foreach \x/\a/\lab in {-3.65/0/（a）机头朝北,3.65/-90/（b）机头朝东}{
+\begin{scope}[shift={(\x,0)}]
+\draw[Grid,thin](-2.38,0)--(2.38,0) (0,-2.22)--(0,2.28);
+\draw[axis](-2.91,-.48)--(-2.91,1.18)node[above]{北};
+\draw[axis](-2.91,-.48)--(-1.91,-.48)node[below]{东};
+\begin{scope}[rotate=\a]
+\foreach \u in {-1,1}{\foreach \v in {-1,1}{
+\draw[Iron,line width=3pt] (0,0)--(\u*.96,\v*.96);
+\UavDisk{\u*.96}{\v*.96}{.46}{20-31*\u*\v}{1.85}}}
+\path[draw=Iron,fill=Alloy,rounded corners=1pt] (-.33,-.57)--(.33,-.57)--(.33,.41)--(0,.72)--(-.33,.41)--cycle;
+\fill[Change] (-.28,.43)--(.28,.43)--(0,.72)--cycle;
+\draw[->,Change,curve](0,.24)--(0,2.01);
+\draw[->,Base,curve](.18,0)--(1.93,0);
+\end{scope}
+\draw[Iron,fill=white] (0,0)circle(.135);
+\draw[Iron] (-.085,-.085)--(.085,.085) (-.085,.085)--(.085,-.085);
+\ifnum\a=0
+\node[above,Change] at (0,2.01){前};
+\node[right,Base] at (1.93,0){右};
+\else
+\node[right,Change] at (2.01,0){前};
+\node[below,Base] at (0,-1.93){右};
+\fi
+\node at (0,-2.85){\lab};
+\end{scope}}
+\end{tikzpicture}}
+
+两套坐标系都遵循\textbf{右手定则}（right-hand rule）。如图~\ref{fig:hand-axes}（a），伸出右手的拇指、食指和中指，使三指两两垂直。拇指指向 $x$ 轴正向，食指指向 $y$ 轴正向，中指就指向 $z$ 轴正向。在FRD系中，三指依次指向前、右、下，用单位向量表示为 $\boldsymbol e_x\times\boldsymbol e_y=\boldsymbol e_z$。如图~\ref{fig:hand-axes}（b），右手拇指指向轴的正向，弯曲的手指指示正转方向。拇指竖直向下时，从上往下看，正转方向由北向东，即顺时针方向。
+
+\motfig{用右手判断坐标轴和旋转的正方向\label{fig:hand-axes}}{\input{parts/engineering/hand}}
+
+\par\medskip
+\noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\textbf{速度与加速度}\quad
+位置随时间的变化率以速度 $\boldsymbol v$表示，单位为 $\mathrm{m/s}$。 速度随时间的变化率以\textbf{加速度}（acceleration）$\boldsymbol a$表示，单位为 $\mathrm{m/s^2}$。
+\par\hspace*{2em}在NED系中，北向、东向、下向速度记为 $v_N,v_E,v_D$。例如，以 $2\,\mathrm{m/s}$ 上升时，$v_D=-2\,\mathrm{m/s}$，以同样的速率下降时，$v_D=+2\,\mathrm{m/s}$。
+\par\hspace*{2em}航迹角只取决于水平分量 $v_N,v_E$。两者不同时为零时，$\chi=\operatorname{atan2}(v_E,v_N)$；若结果为负，加上 $360^\circ$，例如向西飞时 $-90^\circ$ 对应 $270^\circ$。悬停或仅做竖直升降时，水平速度为零，航迹角无定义。
+\end{minipage}\hfill
+\begin{minipage}[t]{.483\linewidth}\vspace{0pt}
+\setlength{\fboxsep}{7pt}\setlength{\fboxrule}{.55pt}%
+\fcolorbox{Base!52}{Base!3}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{\color{Base}双参数反正切函数 $\operatorname{atan2}$}\par
+\(\operatorname{atan2}(y,x)\) 相较于传统的反正切函数，通过同时传入 \(y,x\) 保留符号并避免除零，解决了 \(\arctan(y/x)\) 丢失象限信息的问题，直接给出向量 \((x,y)\) 相对 \(x\) 轴正向的有向角。函数值域为 $(-\pi,\pi]$。定义：
+\begingroup
+\setlength{\arraycolsep}{2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{1pt}
+\[
+\operatorname{atan2}(y,x)=
+\left\{\begin{array}{@{\,}l@{\quad}l@{}}
+ \arctan(y/x) & x>0,\\
+ \arctan(y/x)+\pi & x<0,\ y\ge0,\\
+ \arctan(y/x)-\pi & x<0,\ y<0,\\
+ \pi/2 & x=0,\ y>0,\\
+ -\pi/2 & x=0,\ y<0,\\
+ \text{无定义} & x=0,\ y=0.
+\end{array}\right.
+\]
+\endgroup
+\end{minipage}}%
+\end{minipage}\par\smallskip
+
+\motfig{机头朝东时的水平对地速度与航迹角\label{fig:state-scene}}{\input{parts/engineering/course}}
+
+图~\ref{fig:state-scene}（a）中，机头朝东，飞机向北飞。速度与右轴 $y_b$ 反向，故飞机向左侧飞。图~\ref{fig:state-scene}（b）中，$v_N=4\,\mathrm{m/s}$, $v_E=3\,\mathrm{m/s}$，水平速率为 $5\,\mathrm{m/s}$，故$ \chi=\operatorname{atan2}(3,4)\approx36.87^\circ$。若同时以 $2\,\mathrm{m/s}$ 上升，对地速度的大小变为 $\sqrt{5^2+(-2)^2}=\sqrt{29}\,\mathrm{m/s}$，航迹角仍为 $36.87^\circ$。
+
+\minor{欧拉角}
+地面站常用\textbf{欧拉角}（Euler angles）表示姿态。让飞机从水平、机头朝北的姿态出发，每次只绕一根轴转动。绕前轴转动时，横滚角 $\phi$ 以右侧下沉为正。绕右轴转动时，俯仰角 $\theta$ 以机头抬起为正。绕下轴转动时，偏航角 $\psi$ 以俯视时顺时针转动为正。
+
+\motfig{三个姿态角的正方向\label{fig:angles}}{
+\begin{tikzpicture}[eng,scale=0.84]
+\foreach \x/\a/\lbl in {-5/-22/横滚 $\phi$（从机尾看）,0/22/俯仰 $\theta$（从侧面看）,5/-90/偏航 $\psi$（从上往下看）}{
+\begin{scope}[shift={(\x,0)}]
+\ifnum\a=-90
+\draw[Iron,dashed,->] (0,0)--(0,1.85)node[above,inner sep=1pt]{北};
+\begin{scope}[rotate=\a]
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+ \draw[Iron,line width=1.65pt](0,0)--(\i*.56,\j*.56);
+ \UavDisk{\i*.56}{\j*.56}{.285}{18-32*\i*\j}{1.16}}
+\draw[Iron,fill=Alloy](-.2,-.29)--(.2,-.29)--(.2,.17)--(0,.38)--(-.2,.17)--cycle;
+\fill[Change](-.2,.17)--(0,.38)--(.2,.17)--cycle;
+\end{scope}
+\fill[Iron](0,0)circle(1.5pt);
+\draw[->,Change,curve](.36,0)--(1.89,0)node[below left,inner sep=2pt]{机头};
+\node[Iron,right,inner sep=1.5pt]at(1.89,0){东};
+\draw[->,Change,thick](90:1.37)arc(90:2:1.37);
+\node[Change,font=\footnotesize] at (46:2.02){$\psi=90^\circ$};
+\else
+\draw[Iron,dashed](-1.97,0)--(1.97,0);
+\begin{scope}[rotate=\a]
+\draw[Iron,line width=3pt](-1.15,0)--(1.15,0);
+\foreach \i in {-1,1}{
+\draw[Iron,fill=Alloy](\i*1.15-.14,-.08)rectangle(\i*1.15+.14,.19);
+\UavSideDisk{\i*1.15}{.22}{.55}{.069}{\i}}
+\draw[Iron,fill=Alloy,rounded corners=2pt](-.48,-.2) rectangle(.48,.2);
+\ifnum\a>0 \fill[Change](.47,-.2)--(.77,0)--(.47,.2)--cycle;\fi
+\end{scope}
+\draw[->,Change,thick](1.91,0)arc(0:\a:1.91);
+\ifnum\a>0
+ \node[Change] at (.45,1.29){机头抬起};
+ \node[Change] at (11:2.22){$\theta$};
+\else
+ \node[Change] at (.64,-1.18){右侧下沉};
+ \node[Change] at (-11:2.22){$\phi$};
+\fi
+\fi
+\node at (0,-1.74){\lbl};
+\end{scope}}
+\end{tikzpicture}}
+\FloatBarrier
+
+\subsection{旋转矩阵与坐标变换}
+\label{sec:attitude-rotation}
+
+图~\ref{fig:gcs} 中，飞机水平朝东，以 \(2\,\mathrm{m/s}\) 向北飞行。站在地面上看，飞机向北飞。面向机头看，飞机向左飞。同一个速度，怎样把“北、东、下”三个分量换成“前、右、下”三个分量？
+
+\minor{旋转矩阵}
+设两套右手直角坐标系的原点重合。沿原系 \(x,y,z\) 轴的正方向各取一个单位向量，用目标系的三根轴量出它们的分量。把所得的三个列向量 \(\boldsymbol r_1,\boldsymbol r_2,\boldsymbol r_3\) 按原轴顺序并排写出，就得到从原系到目标系的\textbf{旋转矩阵}（rotation matrix）。
+
+\motfig{旋转矩阵的构造及其几何意义\label{fig:basis-columns}}{\input{parts/engineering/basis-columns}}
+
+图~\ref{fig:basis-columns}（b）中，灰色的 \(x',y',z'\) 轴固定不动。将每支彩色箭头的端点分别向这三根轴作正交投影。从原点量到垂足，落在正半轴上取正值，落在负半轴上取负值。
+
+按 \(x',y',z'\) 的顺序读数，橙色箭头给出第一列 \(\boldsymbol r_1=(2/3,2/3,-1/3)^{\mathsf T}\)。蓝色箭头在 \(x'\) 轴上的投影为负，绿色箭头在 \(y'\) 轴上的投影为负，故图（c）中第二列的负号在第一行，第三列的负号在第二行。
+
+为什么把这三组数写成列？原系 \(x\) 轴的单位向量在原系中写作 \((1,0,0)^{\mathsf T}\)。用矩阵乘它，恰好取出第一列，
+\[
+ \mathbf R\begin{bmatrix}1\\0\\0\end{bmatrix}
+ =1\,{\color{Change}\boldsymbol r_1}+0\,{\color{Base}\boldsymbol r_2}
+   +0\,{\color{Measured}\boldsymbol r_3}
+ ={\color{Change}\begin{bmatrix}2/3\\2/3\\-1/3\end{bmatrix}} .
+\]
+同理，乘 \((0,1,0)^{\mathsf T}\) 取出第二列，乘 \((0,0,1)^{\mathsf T}\) 取出第三列。于是
+
+\[
+ \mathbf{R}=\bigl[\,{\color{Change}\boldsymbol r_1}\quad
+            {\color{Base}\boldsymbol r_2}\quad
+            {\color{Measured}\boldsymbol r_3}\,\bigr]
+ =\begin{bmatrix}
+ {\color{Change}r_{11}}&{\color{Base}r_{12}}&{\color{Measured}r_{13}}\\
+ {\color{Change}r_{21}}&{\color{Base}r_{22}}&{\color{Measured}r_{23}}\\
+ {\color{Change}r_{31}}&{\color{Base}r_{32}}&{\color{Measured}r_{33}}
+ \end{bmatrix}.
+\]
+\textbf{列对应原系的轴，行对应目标系的轴。}第 \(i\) 行、第 \(j\) 列的元素 \(r_{ij}\) 是原系第 \(j\) 个单位向量在目标系第 \(i\) 根轴上的有向投影。
+
+\Needspace{6\baselineskip}
+把两个向量在同一组正交单位轴上的对应分量相乘再相加，得到它们的\textbf{点积}（dot product）。两个单位向量的点积等于夹角的余弦。用 \(\boldsymbol e_y\) 表示 \(y\) 轴的单位向量，其他轴同理。以第二列为例，
+\[
+ \boldsymbol r_2=
+ \begin{bmatrix}
+ \boldsymbol e_{x'}\cdot\boldsymbol e_y\\
+ \boldsymbol e_{y'}\cdot\boldsymbol e_y\\
+ \boldsymbol e_{z'}\cdot\boldsymbol e_y
+ \end{bmatrix}
+ =
+ \begin{bmatrix}
+ \cos\angle(x',y)\\\cos\angle(y',y)\\\cos\angle(z',y)
+ \end{bmatrix}
+ ={\color{Base}\begin{bmatrix}-1/3\\2/3\\2/3\end{bmatrix}} .
+\]
+这里 \(x'\) 与 \(y\) 两轴的正方向成钝角，所以 \(r_{12}=-1/3\)。这类余弦称为\textbf{方向余弦}（direction cosine），故旋转矩阵也称为\textbf{方向余弦矩阵}（direction cosine matrix）。
+
+\Needspace{4\baselineskip}
+换一套轴读数，原来三支箭头仍然长度为 1 且两两垂直。因此，每列与自身的点积为 \(1\)，与其他列的点积为 \(0\)。将 \(\mathbf R\) 的行、列互换，得到它的\textbf{转置}（transpose）\(\mathbf R^{\mathsf T}\)。取转置后的第一行乘 \(\mathbf R\)，得到
+
+\[
+ {\color{Change}\boldsymbol r_1^{\mathsf T}}\mathbf{R}
+ =\bigl[\,{\color{Change}\boldsymbol r_1}\cdot{\color{Change}\boldsymbol r_1}
+ \quad {\color{Change}\boldsymbol r_1}\cdot{\color{Base}\boldsymbol r_2}
+ \quad {\color{Change}\boldsymbol r_1}\cdot{\color{Measured}\boldsymbol r_3}\,\bigr]
+ =[\,1\quad0\quad0\,].
+\]
+其余两行同理，故 \(\mathbf R^{\mathsf T}\mathbf R=\mathbf I\)，其中 \(\mathbf I\) 是单位矩阵。满足这一条件的实方阵称为\textbf{正交矩阵}（orthogonal matrix）。由正交性（orthogonality）可知，\(\mathbf R^{-1}=\mathbf R^{\mathsf T}\)，所以反向换算只需转置。两套轴都遵循右手定则，故 \(\det\mathbf R=1\)。
+
+只知道第一列，能确定其余两列吗？飞机绕前轴横滚时，机头方向不变，右轴和下轴却都在转。若再知道第二列，右手定则就唯一确定了第三列。用\textbf{叉积}（cross product）核对图~\ref{fig:basis-columns} 的结果，
+\[
+ {\color{Change}\boldsymbol r_1}\times{\color{Base}\boldsymbol r_2}
+ =\frac{1}{9}\begin{bmatrix}
+  2\times2-(-1)\times2\\
+  (-1)\times(-1)-2\times2\\
+  2\times2-2\times(-1)
+ \end{bmatrix}
+ =\frac{1}{9}\begin{bmatrix}6\\-3\\6\end{bmatrix}
+ ={\color{Measured}\begin{bmatrix}2/3\\-1/3\\2/3\end{bmatrix}}
+ ={\color{Measured}\boldsymbol r_3}.
+\]
+
+图~\ref{fig:basis-gram} 中，橙色行与橙色列相乘得 \((4+4+1)/9=1\)，与蓝色列相乘得 \((-2+4-2)/9=0\)。
+
+\motfig{旋转矩阵的正交性\label{fig:basis-gram}}{\input{parts/engineering/basis-gram}}
+\FloatBarrier
+
+\minor{坐标变换}
+用另一套坐标系表示同一个点或向量，称为\textbf{坐标变换}（coordinate transformation）。
+
+设原系中的速度分量为 \(\boldsymbol v=(v_1,v_2,v_3)^{\mathsf T}\)。把矩阵的三列分别乘以相应的分量再相加，就得到目标系中的速度分量
+\[
+ \boldsymbol v'=
+ {\color{Change}v_1\boldsymbol r_1}+
+ {\color{Base}v_2\boldsymbol r_2}+
+ {\color{Measured}v_3\boldsymbol r_3}
+ =\mathbf{R}\boldsymbol v .
+\]
+图~\ref{fig:origin-shift} 中，平移速度箭头不改变它的大小和方向。这样的向量称为\textbf{自由向量}（free vector）。只要始终以地面为运动参考，同一对地速度或加速度换轴表示时只需旋转矩阵。
+
+点的位置还取决于从哪里量起。设原系和目标系的原点分别为 \(O\) 和 \(O'\)，点 \(P\) 在两系中的坐标分别为 \(\boldsymbol p\) 和 \(\boldsymbol p'\)。从 \(O'\) 到 \(P\) 可以先到 \(O\)，再到 \(P\)。把两段位移都写在目标系中，得到
+\[
+ \underbrace{\boldsymbol p'}_{O'\ \text{到}\ P}
+ =\underbrace{\boldsymbol t}_{O'\ \text{到}\ O}
+ +\underbrace{\mathbf{R}\boldsymbol p}_{O\ \text{到}\ P}.
+\]
+其中，\textbf{平移向量}（translation vector）\(\boldsymbol t\) 是原点 \(O\) 在目标系中的坐标。两原点重合时，\(\boldsymbol t=\boldsymbol 0\)。
+
+\motfig{自由向量与空间点的坐标变换\label{fig:origin-shift}}{\input{parts/engineering/origin-shift}}
+\FloatBarrier
+
+\minor{旋转的复合与旋转次序}
+若先用 \(\mathbf R_1\) 把向量从原系换到中间系，再用 \(\mathbf R_2\) 换到目标系，把第一步的结果代入第二步，得到
+\[
+ \boldsymbol v_2={\color{Base}\mathbf{R}_2}({\color{Change}\mathbf{R}_1}\boldsymbol v_0)
+ =({\color{Base}\mathbf{R}_2}{\color{Change}\mathbf{R}_1})\boldsymbol v_0 .
+\]
+先作用的矩阵离列向量最近。连续换算 \(n\) 次，合成矩阵为 \(\mathbf R_n\cdots\mathbf R_2\mathbf R_1\)。交换两个因子的次序，结果会怎样？
+
+把一本书平放在桌上，封面朝上，上沿朝北。橙色箭头指向上沿，代表“前”，蓝色箭头指向右边，代表“右”。
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\captionsetup{type=figure}
+\centering
+\begin{tikzpicture}[eng,scale=.93,line join=round]
+% 两行共用同一视点。基向量依次为封面上的前、右以及从封面指向封底的下轴。
+\def\attBook#1#2#3#4#5{%
+ \begin{scope}[x={#1},y={#2},z={#3}]
+  \filldraw[draw=Iron!80,fill=Iron!12] (-1,-.74,.12)--(1,-.74,.12)--(1,.74,.12)--(-1,.74,.12)--cycle;
+  \foreach \a/\b/\u/\w in {-1/-.74/1/-.74,1/-.74/1/.74,1/.74/-1/.74,-1/.74/-1/-.74}{
+   \filldraw[draw=Iron!75,fill=Iron!10](\a,\b,0)--(\u,\w,0)--(\u,\w,.12)--(\a,\b,.12)--cycle;}
+  \filldraw[draw=Iron!80,fill=white] (-1,-.74)--(1,-.74)--(1,.74)--(-1,.74)--cycle;
+  \fill[Iron!18](-1,-.74)--(1,-.74)--(1,-.57)--(-1,-.57)--cycle;
+  \draw[Iron!70](-1,-.57)--(1,-.57);
+  \draw[Change,very thick,->](0,0)--(1.38,0)node[#4,inner sep=1pt,font=\footnotesize]{#5};
+  \draw[Base,very thick,->](0,0)--(0,1.03);
+  \fill[Iron](0,0)circle[radius=1.2pt];
+ \end{scope}}
+\begin{scope}[shift={(1.7,0)}]
+ \attBook{(-.88cm,.34cm)}{(.88cm,.34cm)}{(0cm,-.98cm)}{above}{北}
+ \node[Base,font=\footnotesize] at (1.25,.46){东};
+ \node[Iron] at(0,-1.12){水平朝北};
+\end{scope}
+\begin{scope}[shift={(7.75,1.68)}]
+ \attBook{(-.88cm,.34cm)}{(0cm,-.98cm)}{(-.88cm,-.34cm)}{above}{北}
+\end{scope}
+\begin{scope}[shift={(13.7,1.68)}]
+ \attBook{(.88cm,.34cm)}{(0cm,-.98cm)}{(-.88cm,.34cm)}{above}{东}
+\end{scope}
+\begin{scope}[shift={(7.75,-1.68)}]
+ \attBook{(0cm,.98cm)}{(.88cm,.34cm)}{(-.88cm,.34cm)}{right}{上}
+\end{scope}
+\begin{scope}[shift={(13.7,-1.68)}]
+ \attBook{(0cm,.98cm)}{(-.88cm,.34cm)}{(-.88cm,-.34cm)}{right}{上}
+\end{scope}
+\foreach \j/\first/\second in {1/横滚/抬头,-1/抬头/横滚}{
+ \draw[->,Iron!75,thick](3.55,0)--(3.95,1.68*\j)--(6.05,1.68*\j)node[midway,above,font=\footnotesize,Iron]{\first~$90^\circ$};
+ \draw[->,Iron!75,thick](9.35,1.68*\j)--(12.05,1.68*\j)node[midway,above,font=\footnotesize,Iron]{\second~$90^\circ$};}
+\end{tikzpicture}
+\caption{不同旋转次序下的最终姿态}\label{fig:bookRotationOrder}
+\end{minipage}\par\medskip
+
+按图~\ref{fig:bookRotationOrder} 上排，先绕橙箭头向右横滚 \(90^\circ\)，蓝箭头便竖直向下。再绕这根蓝箭头抬头 \(90^\circ\)，橙箭头在水平面内从北转到东。按下排，先绕蓝箭头抬头 \(90^\circ\)，橙箭头竖直向上。再绕橙箭头横滚 \(90^\circ\)，橙箭头仍指向上方。
+
+两次操作的差别在于，第一步改变了第二步所绕的轴。每次绕物体当前自身轴转动称为\textbf{内禀旋转}（intrinsic rotation），绕空间固定轴转动称为\textbf{外禀旋转}（extrinsic rotation）。三维旋转一般不满足交换律，即 \(\mathbf R_2\mathbf R_1\ne\mathbf R_1\mathbf R_2\)。
+
+本书采用 \(Z\)–\(Y\)–\(X\) 内禀旋转。飞机起初水平朝北，FRD系与NED系的对应轴同向。先绕下轴 \(Z\) 偏航 \(\psi\)，再绕此时的右轴 \(Y\) 俯仰 \(\theta\)，最后绕新的前轴 \(X\) 横滚 \(\phi\)。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[eng,scale=.95]
+% 从西南上方观察。三列为 Rz(-90) Ry(-t) Rx(-f) 的机体轴，投影到同一个画面。
+\foreach \off/\pit/\rol/\lab/\hint in {
+ 0/0/0/偏航角 {\color{Measured}$\psi=90^\circ$}/机头转向东,
+ 5.52/30/0/俯仰角 {\color{Base}$\theta=30^\circ$}/机头抬起,
+ 11.04/30/20/横滚角 {\color{Change}$\phi=20^\circ$}/右侧下沉}{
+ \begin{scope}[shift={(\off,0)}]
+ \node at (0,2.50){\lab};
+ \node[font=\footnotesize] at(0,-2.68){\hint};
+ \begin{scope}[x={(-.80cm,.24cm)},y={(.80cm,.24cm)},z={(0cm,-.925cm)}]
+ \fill[Base!3](1.35,1.35,0)--(-1.35,1.35,0)--(-1.35,-1.35,0)--(1.35,-1.35,0)--cycle;
+ \draw[Iron!65,thin,dashed](-2.02,0,0)--(2.08,0,0)node[left,text=Iron,font=\footnotesize]{北};
+ \draw[Iron!65,thin,dashed] (0,-2,0)--(0,2.06,0);
+ \draw[Iron!65,thin,dashed] (0,0,0)--(0,0,1.91);
+ \end{scope}
+ \pgfmathsetmacro{\cp}{cos(\pit)}\pgfmathsetmacro{\sp}{sin(\pit)}
+ \pgfmathsetmacro{\crr}{cos(\rol)}\pgfmathsetmacro{\srr}{sin(\rol)}
+ \pgfmathsetlengthmacro{\xxa}{.80*\cp*1cm}
+ \pgfmathsetlengthmacro{\xya}{(.24*\cp+.925*\sp)*1cm}
+ \pgfmathsetlengthmacro{\yxa}{.8*(\crr+\sp*\srr)*1cm}
+ \pgfmathsetlengthmacro{\yya}{(.24*(-\crr+\sp*\srr)-.925*\cp*\srr)*1cm}
+ \pgfmathsetlengthmacro{\zxa}{.8*(-\srr+\sp*\crr)*1cm}
+ \pgfmathsetlengthmacro{\zya}{(.24*(\srr+\sp*\crr)-.925*\cp*\crr)*1cm}
+ \begin{scope}[x={(\xxa,\xya)},y={(\yxa,\yya)},z={(\zxa,\zya)}]
+ \draw[Iron,line width=1.4pt](-.665,-.665,0)--(.665,.665,0) (-.665,.665,0)--(.665,-.665,0);
+ \foreach \u in {-.665,.665}\foreach \v in {-.665,.665}{
+  \UavDiskXYZ{\u}{\v}{0}{.315}{7+41*\u*\v}{1.14}}
+ \draw[Iron,fill=white](-.31,-.24,0)--(.32,-.24,0)--(.48,0,0)--(.32,.24,0)--(-.31,.24,0)--cycle;
+ \draw[Change,curve,->] (0,0,0)--(2.12,0,0)node[above right,inner sep=1pt]{前};
+ \draw[Base,curve,->] (0,0,0)--(0,2.12,0)node[right,inner sep=2pt]{右};
+ \draw[Measured,curve,->] (0,0,0)--(0,0,2.06)node[below,inner sep=1pt]{下};
+ \end{scope}
+ % 与机体轴使用相同的投影，分别跟踪前轴、前轴和右轴的转动
+ \ifnum\pit=0
+  \draw[Measured,thick,->] plot[variable=\t,domain=0:89,samples=40] ({1.52*(sin(\t)-cos(\t))},{.456*(cos(\t)+sin(\t))});
+  \node[Measured,above,inner sep=1pt] at (0,.72){$\psi$};
+ \else\ifnum\rol=0
+  \draw[Base,thick,->] plot[variable=\t,domain=0:29,samples=18] ({1.48*cos(\t)},{1.85*(.24*cos(\t)+.925*sin(\t))});
+  \node[Base,right,inner sep=1pt] at (1.51,.86){$\theta$};
+ \else
+  \draw[Change,thick,->] plot[variable=\t,domain=0:19.5,samples=18] ({1.48*(cos(\t)+.5*sin(\t))},{1.85*(-.24*cos(\t)+(.12-.925*cos(30))*sin(\t))});
+  \node[Change,right,inner sep=1pt] at (1.84,-.66){$\phi$};
+ \fi\fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{按偏航、俯仰、横滚顺序形成的机体姿态}\label{fig:eulerSequence}
+\end{figure}
+
+图~\ref{fig:eulerSequence} 中，机头先向东转 \(90^\circ\)，再抬高 \(30^\circ\)。最后向右横滚 \(20^\circ\)，机头仍指向东上方。
+
+现在让飞机重新水平朝北，只交换前两步（图~\ref{fig:eulerSwap}）。先抬头 \(30^\circ\)，右轴仍水平朝东，下轴却已向北倾斜 \(30^\circ\)。
+
+再绕这根\textbf{倾斜的下轴}正向转 \(90^\circ\)，前轴转到原右轴的方向，水平朝东。右轴转到原前轴的反方向，朝南且向下倾斜 \(30^\circ\)。最后向右横滚 \(20^\circ\)，右侧倾角增至 \(50^\circ\)。
+\motfig{交换旋转次序后的机体姿态\label{fig:eulerSwap}}{\input{parts/engineering/euler-swap}}
+
+\FloatBarrier
+
+\minor{由欧拉角构建旋转矩阵}
+记NED系为 \(e\)，FRD系为 \(b\)。旋转矩阵的\textbf{下标表示原系，上标表示目标系}。例如，\(\mathbf R_e^b\) 把NED系分量换成FRD系分量，\(\mathbf R_b^e\) 则反向换算。
+
+图~\ref{fig:rotationSequence} 中，保持速度箭头不动，依次用偏航后的坐标系 \(k\)、俯仰后的坐标系 \(n\) 和横滚后的FRD系 \(b\) 读出分量。\cmotor{22}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\captionsetup{type=figure}
+\centering
+\begin{tikzpicture}[eng]
+\foreach \xx/\sys/\what in {0/e/NED系,4.38/k/偏航后,8.76/n/俯仰后,13.14/b/FRD系}{
+\node at(\xx,0){$\boldsymbol v^{\sys}$};
+\node[Iron,font=\footnotesize] at(\xx,-.61){\what};}
+\foreach \xx/\mat/\a/\colour in {0/z/\psi/Measured,4.38/y/\theta/Base,8.76/x/\phi/Change}{
+\draw[->,\colour,thick](\xx+.55,0)--(\xx+3.83,0)node[midway,above]{$\mathbf{R}_{\mat}(\a)$};}
+\end{tikzpicture}
+\caption{从NED系到FRD系的三次坐标变换}\label{fig:rotationSequence}
+\end{minipage}\par\medskip
+先对NED系分量进行偏航坐标变换，因此 \(\mathbf R_z(\psi)\) 位于矩阵乘积的最右侧。于是
+\[
+ \boldsymbol v^b=\mathbf{R}_e^b\boldsymbol v^e,\qquad
+ \mathbf{R}_e^b=\mathbf{R}_x(\phi)\mathbf{R}_y(\theta)\mathbf{R}_z(\psi),\qquad \mathbf{R}_b^e=(\mathbf{R}_e^b)^{\mathsf T}.
+\]
+
+每次转动都保留沿转轴的分量，只需在垂直于转轴的平面内计算另外两个分量。以下记 \(c_\beta=\cos\beta\)、\(s_\beta=\sin\beta\)。\cmotor{22}
+
+图~\ref{fig:axis-planes} 用灰色表示原轴，用彩色表示转过 \(30^\circ\) 后的新轴。下文每一步都用 \(x,y,z\) 表示转动前的分量，用 \(x',y',z'\) 表示转动后的分量。
+
+\motfig{偏航、俯仰和横滚时新单位轴在原坐标平面内的投影\label{fig:axis-planes}}{\input{parts/engineering/axis-planes}}
+
+\Needspace{5\baselineskip}
+偏航时，下轴不动。偏航角为 \(\psi\) 时，新前轴和新右轴的单位向量在原系中分别为
+\[
+ (c_\psi,s_\psi,0)^{\mathsf T},\qquad (-s_\psi,c_\psi,0)^{\mathsf T}.
+\]
+将 \((x,y,z)^{\mathsf T}\) 分别与它们做点积，得到新前向、右向分量。连同不变的下向分量，有
+\[
+ x'=c_\psi x+s_\psi y,\qquad
+ y'=-s_\psi x+c_\psi y,\qquad z'=z.
+\]
+俯仰时，右轴不动。抬头时新前轴指向上方，在原下轴上的投影为 \(-s_\theta\)，故
+\[
+ x'=c_\theta x-s_\theta z,\qquad y'=y,\qquad
+ z'=s_\theta x+c_\theta z.
+\]
+横滚时，前轴不动。向右横滚时新右轴向下倾斜，在原下轴上的投影为 \(s_\phi\)，故
+\[
+ x'=x,\qquad y'=c_\phi y+s_\phi z,\qquad
+ z'=-s_\phi y+c_\phi z .
+\]
+每个等式给出矩阵的一行。例如 \(x'=c_\theta x-s_\theta z\) 中没有 \(y\) 项，故俯仰矩阵的第一行为 \((c_\theta,0,-s_\theta)\)。按同样的方法排出三组系数，得到
+\[
+ \mathbf{R}_z(\psi)=\begin{bmatrix}c_\psi&s_\psi&0\\-s_\psi&c_\psi&0\\0&0&1\end{bmatrix},
+ \quad \mathbf{R}_y(\theta)=\begin{bmatrix}c_\theta&0&-s_\theta\\0&1&0\\s_\theta&0&c_\theta\end{bmatrix},
+ \quad \mathbf{R}_x(\phi)=\begin{bmatrix}1&0&0\\0&c_\phi&s_\phi\\0&-s_\phi&c_\phi\end{bmatrix}.
+\]
+
+从FRD系换回NED系，要依次撤销横滚、俯仰和偏航。每个基本矩阵转置后，等价于将转角变号，故
+\[
+ \begin{aligned}
+ \mathbf{R}_b^e&=(\mathbf{R}_e^b)^{-1}
+ =\mathbf{R}_z^{-1}(\psi)\mathbf{R}_y^{-1}(\theta)\mathbf{R}_x^{-1}(\phi)\\
+ &=\mathbf{R}_z(-\psi)\mathbf{R}_y(-\theta)\mathbf{R}_x(-\phi).
+ \end{aligned}
+\]
+先乘右侧两个矩阵。横滚矩阵的第一列是 \((1,0,0)^{\mathsf T}\)，所以乘积保留了俯仰矩阵的第一列，
+\[
+ \mathbf{M}=\mathbf{R}_y(-\theta)\mathbf{R}_x(-\phi)=
+ \begin{bmatrix}
+ c_\theta&s_\theta s_\phi&s_\theta c_\phi\\
+ 0&c_\phi&-s_\phi\\
+ -s_\theta&c_\theta s_\phi&c_\theta c_\phi
+ \end{bmatrix}.
+\]
+再左乘 \(\mathbf R_z(-\psi)\)。例如，取左矩阵第一行与右矩阵第二列，对应元素相乘再相加，就得到 \(r_{12}\)（图~\ref{fig:attitude-product}）。
+
+\motfig{复合旋转矩阵的元素计算示例\label{fig:attitude-product}}{\input{parts/engineering/attitude-product}}
+
+逐项计算得到下式。三列依次给出前轴、右轴和下轴在NED系中的方向。
+\begin{equation}
+ \mathbf{R}_b^e=
+ \begin{bmatrix}
+ c_\psi c_\theta& c_\psi s_\theta s_\phi-s_\psi c_\phi& c_\psi s_\theta c_\phi+s_\psi s_\phi\\
+ s_\psi c_\theta& s_\psi s_\theta s_\phi+c_\psi c_\phi& s_\psi s_\theta c_\phi-c_\psi s_\phi\\
+ -s_\theta& c_\theta s_\phi& c_\theta c_\phi
+ \end{bmatrix}.
+ \label{eq:attitudeZYX}
+\end{equation}
+
+\minor{由旋转矩阵反解欧拉角}
+看图~\ref{fig:attitude-read} 中 \(\mathbf R_b^e\) 的第一列。前轴单位向量的北向、东向分量为 \(r_{11},r_{21}\)，两者确定机头水平投影的方向。下向分量 \(r_{31}=-\sin\theta\)，所以机头抬得越高，\(r_{31}\) 越小。
+
+横滚不改变前轴方向，须看另两列。由式~\eqref{eq:attitudeZYX}，\((r_{33},r_{32})=\cos\theta\,(\cos\phi,\sin\phi)\)。当 \(-90^\circ<\theta<90^\circ\) 时，公共因子 \(\cos\theta>0\)，只改变长度，故这对分量的方向角就是 \(\phi\)。
+
+\motfig{旋转矩阵与欧拉角的几何关系\label{fig:attitude-read}}{\input{parts/engineering/attitude-read}}
+
+由此得到
+\[
+ \psi=\operatorname{atan2}(r_{21},r_{11}),\quad
+ \theta=\arcsin(-r_{31}),\quad
+ \phi=\operatorname{atan2}(r_{32},r_{33}).
+\]
+
+\minor{旋转次序对无人机姿态的影响}
+下面回到图~\ref{fig:eulerSequence} 和图~\ref{fig:eulerSwap}。最后一次横滚不改变前轴方向，故只计算前两步即可比较机头朝向。令 \(\boldsymbol e_1=(1,0,0)^{\mathsf T}\)，有
+\[
+ \begin{aligned}
+ \mathbf{R}_z(-90^\circ)\mathbf{R}_y(-30^\circ)\boldsymbol e_1
+   &=(0,\sqrt3/2,-1/2)^{\mathsf T},\\
+ \mathbf{R}_y(-30^\circ)\mathbf{R}_z(-90^\circ)\boldsymbol e_1
+   &=(0,1,0)^{\mathsf T}.
+ \end{aligned}
+\]
+两次机头都朝东，但第一次仰起 \(30^\circ\)，第二次水平。要解释第二次的 \(50^\circ\) 横滚角，还要看右轴和下轴。
+
+记当前从FRD系到NED系的矩阵为 \(\mathbf C=\mathbf R_b^e\)。若绕当前右轴转过 \(\alpha\)，从新机体轴换到地面轴需要两步。先用 \(\mathbf R_y(-\alpha)\) 换回转动前的机体轴，再用 \(\mathbf C\) 换到NED系。因此新因子乘在 \(\mathbf C\) 的右侧。
+
+反向换算时，转置使乘法次序颠倒，新因子就乘在左侧，
+\[
+ \underbrace{\mathbf{C}_{\rm new}=\mathbf{C} \mathbf{R}_y(-\alpha)}_{\text{机体到地面}},
+ \qquad
+ \underbrace{\mathbf{C}_{\rm new}^{\mathsf T}=\mathbf{R}_y(\alpha)\mathbf{C}^{\mathsf T}}_{\text{地面到机体}} .
+\]
+
+初始时两套轴同向，\(\mathbf C=\mathbf I\)。图~\ref{fig:eulerSequence} 和图~\ref{fig:eulerSwap} 的最终姿态矩阵分别为
+\[
+\begin{aligned}
+ \mathbf{C}_A&={\color{Measured}\mathbf{R}_z(-90^\circ)}\,{\color{Base}\mathbf{R}_y(-30^\circ)}\,{\color{Change}\mathbf{R}_x(-20^\circ)},\\
+ \mathbf{C}_B&={\color{Base}\mathbf{R}_y(-30^\circ)}\,{\color{Measured}\mathbf{R}_z(-90^\circ)}\,{\color{Change}\mathbf{R}_x(-20^\circ)}.
+\end{aligned}
+\]
+两个乘积只交换了前两个因子，第一列就已不同，故 \(\mathbf C_A\ne\mathbf C_B\)。
+
+先算 $\mathbf{C}_B$ 的前两项。暂记 $c=\cos30^\circ$、$s=\sin30^\circ$。将基本旋转矩阵中的角度代入，得到
+\[
+\underbrace{\begin{bmatrix}
+ c&0&s\\0&1&0\\-s&0&c
+\end{bmatrix}}_{\mathbf{R}_y(-30^\circ)}
+\underbrace{\begin{bmatrix}
+ 0&-1&0\\1&0&0\\0&0&1
+\end{bmatrix}}_{\mathbf{R}_z(-90^\circ)}
+=\begin{bmatrix}
+ {\color{Change}0}&{\color{Base}-c}&{\color{Measured}s}\\
+ {\color{Change}1}&{\color{Base}0}&{\color{Measured}0}\\
+ {\color{Change}0}&{\color{Base}s}&{\color{Measured}c}
+\end{bmatrix}.
+\]
+右矩阵的第一列取出左矩阵的第二列，第二列取出左矩阵的第一列再变号。也就是说，前轴转到原右轴方向，右轴转到原前轴的反方向。
+
+现在从乘积的第三行 $[\,0\quad s\quad c\,]$ 读角度。由 $r_{31}=0$ 得 $\theta=0^\circ$，由 $\operatorname{atan2}(s,c)$ 得 $\phi=30^\circ$。此时机头朝东，故前两步也可以写成先偏航 $90^\circ$，再横滚 $30^\circ$，即
+\[
+ \mathbf{R}_y(-30^\circ)\mathbf{R}_z(-90^\circ)
+ =\mathbf{R}_z(-90^\circ)\mathbf{R}_x(-30^\circ).
+\]
+于是最后两次横滚可以合并，
+\[
+ \mathbf{C}_B=\mathbf{R}_z(-90^\circ)
+ \underbrace{\mathbf{R}_x(-30^\circ)\mathbf{R}_x(-20^\circ)}_{\mathbf{R}_x(-50^\circ)}
+ =\mathbf{R}_z(-90^\circ)\mathbf{R}_x(-50^\circ).
+\]
+因此，按 \(Z\)–\(Y\)–\(X\) 顺序读出 \((\psi,\theta,\phi)\)，两次分别得到 \((90^\circ,30^\circ,20^\circ)\) 和 \((90^\circ,0^\circ,50^\circ)\)。地面站显示的是最终姿态，仅凭读数无法还原实际转动过程。
+
+\Needspace{8\baselineskip}
+若先抬头 \(30^\circ\)，再绕倾斜的下轴只转 \(60^\circ\)，机头还能回到水平吗？
+
+记抬头后的前、右两个单位向量为 $\boldsymbol f$ 和 $\boldsymbol r$。绕下轴转过 $\beta$ 时，新前轴在这两个方向上的投影分别为 $\cos\beta$ 和 $\sin\beta$。这正是 $\mathbf{R}_z(-\beta)$ 第一列的前两个数。于是
+\[
+ \boldsymbol f'=
+ \underbrace{\begin{bmatrix}c\\0\\-s\end{bmatrix}}_{\boldsymbol f}\cos\beta
+ +\underbrace{\begin{bmatrix}0\\1\\0\end{bmatrix}}_{\boldsymbol r}\sin\beta
+ =\begin{bmatrix}c\cos\beta\\\sin\beta\\-s\cos\beta\end{bmatrix}.
+\]
+原右轴水平，只有原前轴能提供向上的分量。由第三个数可知，$\sin\theta=s\cos\beta$。转过 $60^\circ$ 时，机头向上的分量只剩原来的一半，俯仰角为
+\[
+ \theta=\arcsin(\sin30^\circ\cos60^\circ)=\arcsin(1/4)\approx14.48^\circ.
+\]
+如图~\ref{fig:tilted-turn} 所示，若先在水平面内转过 $60^\circ$ 再抬头，俯仰角仍是 $30^\circ$。在 $0^\circ$ 到 $90^\circ$ 之间，只有当 $\beta$ 增至 $90^\circ$ 时，前一种转法的机头才恰好水平，此时才出现图~\ref{fig:eulerSwap} 中的结果。
+
+\motfig{抬头与绕下轴转动的先后次序对俯仰角的影响\label{fig:tilted-turn}}{\input{parts/engineering/tilted-turn}}
+\FloatBarrier
+
+也有交换次序后姿态相同的特例。把图~\ref{fig:bookRotationOrder} 中的两次转动都改为半圈。无论先绕前轴还是先绕右轴，前、右两轴各反向一次，下轴反向两次，书都封面朝上、上沿朝南。此时
+\[
+ \mathbf{R}_x(-180^\circ)\mathbf{R}_y(-180^\circ)
+ =\mathbf{R}_y(-180^\circ)\mathbf{R}_x(-180^\circ)
+ =\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}.
+\]
+比较两种转法时，三列全部相同才表示姿态相同。
+
+\FloatBarrier
+\medskip
+下面依次看三个问题。地图接口的轴序不同，怎样换算？机头转动后，怎样换算速度？目标的位置从飞机量起，怎样标到地图上？
+
+\minor{NED系与ENU系的轴序和正方向}
+本书用NED系记录地面位置。有些地图接口采用\textbf{东北天坐标系}（east–north–up，ENU），依次以正东、正北和竖直向上为正方向。例如，向北一步在NED系中写作 \((1,0,0)^{\mathsf T}\)，在ENU系中写作 \((0,1,0)^{\mathsf T}\)（图~\ref{fig:yawbases}）。
+
+向机器人操作系统（Robot Operating System，ROS）中采用ENU系的地图发送NED系数据时，若直接照搬三个数，向北会被画成向东，上升会被画成下降。\cmotor{19}
+
+\motfig{向北或向东一步在NED系与ENU系中的水平分量\label{fig:yawbases}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-6.33,-1.04)}]
+\draw[Grid!56,step=.65,thin](0,0)grid(2.6,2.6);
+\draw[axis](-.43,0)--(3.15,0)node[below]{东 $x$};
+\draw[axis](0,-.44)--(0,3.06)node[right]{北 $y$};
+\draw[Measured,curve,->](0,0)--(0,2.6);
+\draw[Base,curve,->](0,0)--(2.6,0);
+\node[Measured,left]at(0,2.6){$1$};\node[Base,below]at(2.6,0){$1$};
+\fill[Iron](0,0)circle(1.5pt)node[below left]{$0$};
+\node[Measured,inner sep=1pt]at(1.03,2.275){向北一步};
+\node[Base,inner sep=1pt]at(1.65,.325){向东一步};
+\end{scope}
+\foreach \x/\ttl/\a/\b in {-.35/NED系/北 $N$/东 $E$,5.03/ENU系/东 $E$/北 $N$}{
+\node at (\x,1.91){\ttl};
+\node[Iron] at (\x-.67,1.17){\a};\node[Iron] at (\x+.67,1.17){\b};}
+\foreach \y/\lab/\a/\b/\clr in {.31/向北/1/0/Measured,-.91/向东/0/1/Base}{
+\node[\clr]at(-2.49,\y){\lab};
+\foreach \x/\val in {-1.02/\a,.32/\b,4.36/\b,5.7/\a}{
+\node[fill=\clr!10,text=\clr,minimum width=11mm,minimum height=8mm]at(\x,\y){$\val$};}
+\draw[Iron,->](1.08,\y)--(3.66,\y)node[midway,above,font=\footnotesize]{交换顺序};}
+\end{tikzpicture}}
+
+\Needspace{5\baselineskip}
+两系原点重合时，只需交换前两个分量，再将第三个分量变号，
+\[
+ \begin{bmatrix}E\\N\\U\end{bmatrix}
+ =
+ \underbrace{\begin{bmatrix}0&1&0\\1&0&0\\0&0&-1\end{bmatrix}}_{\mathbf{Q}}
+ \begin{bmatrix}N\\E\\D\end{bmatrix}.
+\]
+反向换算用 \(\mathbf Q^{\mathsf T}\)。这里恰好有 \(\mathbf Q^{\mathsf T}=\mathbf Q\)。
+
+例如，飞机向北 \(4\,\mathrm m\)、向东 \(3\,\mathrm m\)、上升 \(2\,\mathrm m\)。图~\ref{fig:ned-swap} 逐行给出位移从 \((4,3,-2)^{\mathsf T}\) 到 \((3,4,2)^{\mathsf T}\) 的换算。
+
+\motfig{同一位移在NED系和ENU系中的分量\label{fig:ned-swap}}{\input{parts/engineering/swap}}
+
+\FloatBarrier
+
+\minor{FRD系与NED系之间的速度变换}
+NED系与ENU系的坐标轴均固连于地面，二者之间的旋转矩阵为常量。FRD系随机体姿态变化而转动，其与NED系之间的旋转矩阵取决于无人机当前的姿态。
+
+机体轴的方向随姿态而变。为比较两套轴，可将NED系的三根轴平移到质心，与FRD系共用原点。
+
+设飞机水平朝东，向前、向右的速度分量 \(u,v\) 分别为 \(3\,\mathrm{m/s}\) 和 \(2\,\mathrm{m/s}\)。向前是向东，向右是向南，因此 \(v_N=-v\)、\(v_E=u\)。把系数为零的项也写出来，
+\[
+ \begin{aligned}
+ v_N&={\color{Change}0}\times u+{\color{Base}(-1)}\times v,\\
+ v_E&={\color{Change}1}\times u+{\color{Base}0}\times v.
+ \end{aligned}
+ \qquad\Longrightarrow\qquad
+ \begin{bmatrix}v_N\\v_E\end{bmatrix}
+ =\underbrace{\begin{bmatrix}
+ {\color{Change}0}&{\color{Base}-1}\\
+ {\color{Change}1}&{\color{Base}0}
+ \end{bmatrix}}_{\mathbf{A}}
+ \begin{bmatrix}u\\v\end{bmatrix}.
+\]
+矩阵 $\mathbf{A}$ 的第一行算北向速度，第二行算东向速度。代入刚才的数值，得到
+\[
+ \begin{bmatrix}v_N\\v_E\end{bmatrix}
+ =\begin{bmatrix}0&-1\\1&0\end{bmatrix}
+ \begin{bmatrix}3\\2\end{bmatrix}\,\mathrm{m/s}
+ =\begin{bmatrix}0\times3-1\times2\\1\times3+0\times2\end{bmatrix}\,\mathrm{m/s}
+ =\begin{bmatrix}-2\\3\end{bmatrix}\,\mathrm{m/s}.
+\]
+
+按列看，图~\ref{fig:readcolumns} 中橙色的第一列 \((0,1)^{\mathsf T}\) 表示向前即向东，蓝色的第二列 \((-1,0)^{\mathsf T}\) 表示向右即向南。图中速度单位为 \(\mathrm{m/s}\)。
+
+\motfig{FRD系单位向量与变换矩阵的两列\label{fig:readcolumns}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-5.55,.39)}]
+\draw[axis](-1.25,0)--(1.94,0)node[right]{东};
+\draw[axis](0,-1.83)--(0,1.33)node[above]{北};
+\draw[Change,curve,->](0,0)--(1.49,0)node[midway,above]{前};
+\draw[Base,curve,->](0,0)--(0,-1.49)node[midway,left]{右};
+\fill[Iron](0,0)circle(1.6pt);
+\end{scope}
+\node[Iron,font=\footnotesize]at(-2.22,2.03){FRD系};
+\node[Iron,font=\footnotesize]at(-.05,2.03){NED系};
+\foreach \y/\dir/\n/\e/\clr in {.87/前/0/1/Change,-.91/右/-1/0/Base}{
+\ifdim\y pt>0pt
+\node[\clr]at(-2.22,\y){$\begin{bmatrix}1\\0\end{bmatrix}$};
+\else
+\node[\clr]at(-2.22,\y){$\begin{bmatrix}0\\1\end{bmatrix}$};
+\fi
+\draw[Iron,->](-1.61,\y)--(-.68,\y)node[midway,above,inner sep=1pt]{$\mathbf{A}$};
+\node at(-.05,\y){$\color{\clr}\begin{bmatrix}\n\\\e\end{bmatrix}$};
+\ifdim\y pt>0pt
+\draw[\clr,->,thick,rounded corners=4pt](.56,\y)--(1.07,\y)--(1.07,2.18)--(4.62,2.18)node[midway,above,font=\footnotesize]{第一列}--(4.62,1.77);
+\else
+\draw[\clr,->,thick,rounded corners=4pt](.56,\y)--(1.07,\y)--(1.07,-1.80)--(5.84,-1.80)node[midway,below,font=\footnotesize]{第二列}--(5.84,-1.03);
+\fi}
+\foreach \x/\lab/\n/\e/\clr in {4.62/前/0/1/Change,5.84/右/-1/0/Base}{
+\node[\clr]at(\x,1.39){\lab};
+\node[fill=\clr!10,minimum width=10mm,minimum height=8mm,text=\clr]at(\x,.47){$\n$};
+\node[fill=\clr!10,minimum width=10mm,minimum height=8mm,text=\clr]at(\x,-.47){$\e$};}
+\node[Iron]at(3.68,.47){北};\node[Iron]at(3.68,-.47){东};
+\draw[Iron](4.29,.98)--(3.99,.98)--(3.99,-.98)--(4.29,-.98)
+ (6.17,.98)--(6.47,.98)--(6.47,-.98)--(6.17,-.98);
+\end{tikzpicture}}
+
+若机头从北顺时针转过任意角 \(\psi\)，从上方看，前轴单位向量在北、东两轴上的投影分别为 \(\cos\psi\) 和 \(\sin\psi\)（图~\ref{fig:headingProjection}）。
+
+右轴比前轴多转 \(90^\circ\)，其北向分量为 \(\cos(\psi+90^\circ)=-\sin\psi\)，东向分量为 \(\sin(\psi+90^\circ)=\cos\psi\)。如图（c）所示，将前轴、右轴的分量分别表示为列向量，得到任意偏航角下的平面旋转矩阵
+\[
+ \mathbf{A}(\psi)=
+ \begin{bmatrix}
+ {\color{Change}\cos\psi}&{\color{Base}-\sin\psi}\\
+ {\color{Change}\sin\psi}&{\color{Base}\cos\psi}
+ \end{bmatrix},\qquad
+ \begin{bmatrix}v_N\\v_E\end{bmatrix}
+ =u\,{\color{Change}\begin{bmatrix}\cos\psi\\\sin\psi\end{bmatrix}}
+ +v\,{\color{Base}\begin{bmatrix}-\sin\psi\\\cos\psi\end{bmatrix}}.
+\]
+
+\motfig{水平姿态下的机体坐标系及其旋转矩阵\label{fig:headingProjection}}{\input{parts/engineering/heading-projection}}
+
+例如，机头从北向东偏转约 $36.87^\circ$，则 $\cos\psi\approx0.8$、$\sin\psi\approx0.6$。若飞机以 $5\,\mathrm{m/s}$ 正向前飞，$v=0$，只需把第一列乘以 $5$，便得到向北约 $4\,\mathrm{m/s}$、向东约 $3\,\mathrm{m/s}$ 的速度。
+
+反过来，怎样从地图速度求前向、右向速度？把速度分别与前轴、右轴的单位向量做点积即可。回到本节开头，飞机水平朝东，以 \(2\,\mathrm{m/s}\) 向北飞。取速度单位为 \(\mathrm{m/s}\)，有
+
+\[
+ \begin{aligned}
+  {\color{Change}u}&={\color{Change}0}\times v_N+{\color{Change}1}\times v_E
+     =0\times2+1\times0=0,\\
+  {\color{Base}v}&={\color{Base}(-1)}\times v_N+{\color{Base}0}\times v_E
+     =(-1)\times2+0\times0=-2 .
+ \end{aligned}
+\]
+
+右向分量为负，说明飞机正在向左侧飞。图~\ref{fig:velocityTranspose} 中，前轴和右轴对应的两列转成两行，分别用来算 \(u\) 和 \(v\)。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[eng]
+\foreach \x/\title in {-5.15/FRD系到NED系,.10/NED系到FRD系,5.34/FRD系速度}{
+\node at(\x,1.5){\title};}
+\foreach \x/\lab/\a/\b/\clr in {-5.74/前/0/1/Change,-4.56/右/-1/0/Base}{
+\node[font=\footnotesize,\clr] at (\x,.83){\lab};
+\node[fill=\clr!10,text=\clr,minimum width=10mm,minimum height=7mm]at(\x,.02){$\a$};
+\node[fill=\clr!10,text=\clr,minimum width=10mm,minimum height=7mm]at(\x,-.82){$\b$};}
+\node at(-6.77,.02){北};\node at(-6.77,-.82){东};
+\draw[Iron,->,thick](-3.77,-.4)--(-2.12,-.4)node[midway,above]{转置};
+\foreach \y/\lab/\a/\b/\clr/\out in {.02/前/0/1/Change/0,-.82/右/-1/0/Base/-2}{
+\node[\clr]at(-1.66,\y){\lab};
+\node[fill=\clr!10,text=\clr,minimum width=10mm,minimum height=7mm]at(-.76,\y){$\a$};
+\node[fill=\clr!10,text=\clr,minimum width=10mm,minimum height=7mm]at(.42,\y){$\b$};
+\node[fill=\clr!10,text=\clr,minimum width=12mm,minimum height=7mm]at(5.34,\y){$\out$};
+\node[\clr,right] at(6.11,\y){\lab};}
+\node[font=\footnotesize] at(-.76,.83){北};\node[font=\footnotesize] at(.42,.83){东};
+\node at(1.39,-.4){$\times$};\node at(2.32,-.4){$\begin{bmatrix}2\\0\end{bmatrix}$};
+\draw[Iron,->,thick](3.03,-.4)--(4.42,-.4);
+\end{tikzpicture}
+\caption{机头朝东时对地速度在前轴和右轴上的投影}\label{fig:velocityTranspose}
+\end{figure}
+
+记 \(\mathbf A=\mathbf A(\psi)\)。正向换算按列合成速度，反向换算沿机体轴取投影。两边的速度始终写成列向量。
+
+\begin{equation}
+ \underbrace{\begin{bmatrix}v_N\\v_E\end{bmatrix}
+ = \mathbf{A}\begin{bmatrix}u\\v\end{bmatrix}}_{\text{FRD系到NED系}},
+ \qquad
+ \underbrace{\begin{bmatrix}u\\v\end{bmatrix}
+ = \mathbf{A}^{\mathsf T}\begin{bmatrix}v_N\\v_E\end{bmatrix}}_{\text{NED系到FRD系}} .
+ \label{eq:mapyaw}
+\end{equation}
+
+飞机抬头时，向前飞也会改变高度，水平面内的两个分量就不够了。图~\ref{fig:pitchcube} 给出了抬头过程中三根机体轴在NED系中的投影。
+
+\motfig{绕右轴抬头时的机体方向与FRD系到NED系的旋转矩阵 $\mathbf{R}_b^e$\label{fig:pitchcube}}{
+\begin{tikzpicture}[eng,line join=round]
+% 观察方向固定。立方体中心为质心，先将各顶点按 R_y(-theta) 旋转，再做正交投影。
+\foreach \xx/\ang in {-5.05/0,0/30,5.05/90}{
+\begin{scope}[shift={(\xx,0)}]
+\node at (0,2.52){$\theta=\ang^\circ$};
+\begin{scope}[x={(-.616cm,.295cm)},y={(.788cm,.231cm)},z={(0cm,-.927cm)}]
+\foreach \pass in {0,1}{
+\pgfmathsetmacro{\ca}{cos(\ang*\pass)}
+\pgfmathsetmacro{\sa}{sin(\ang*\pass)}
+\ifnum\pass=0 \tikzset{cubeedge/.style={Iron!50,densely dashed,thin}}\else
+\tikzset{cubeedge/.style={Iron!70,thin}}\fi
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+\draw[cubeedge] ({-\ca+\sa*\j},\i,{\sa+\ca*\j})--({\ca+\sa*\j},\i,{-\sa+\ca*\j});
+\draw[cubeedge] ({\ca*\i+\sa*\j},-1,{-\sa*\i+\ca*\j})--({\ca*\i+\sa*\j},1,{-\sa*\i+\ca*\j});
+\draw[cubeedge] ({\ca*\i-\sa},\j,{-\sa*\i-\ca})--({\ca*\i+\sa},\j,{-\sa*\i+\ca});}
+}
+\pgfmathsetmacro{\ca}{cos(\ang)}\pgfmathsetmacro{\sa}{sin(\ang)}
+% 彩色坐标轴随立方体旋转，机架始终在机体 x-y 平面内。
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+\draw[Iron,line width=2.4pt](0,0,0)--({.64*\i*\ca},.64*\j,{-.64*\i*\sa});
+\path[draw=Iron,fill=Alloy,thin]plot[variable=\t,domain=0:360,samples=30,smooth cycle]
+ ({(.64*\i+.295*cos(\t))*\ca},{.64*\j+.295*sin(\t)},{-(.64*\i+.295*cos(\t))*\sa});
+\fill[Iron]({.64*\i*\ca},.64*\j,{-.64*\i*\sa})circle[radius=1.15pt];}
+\path[draw=Iron,fill=white]({-.39*\ca},-.25,{.39*\sa})--({.24*\ca},-.25,{-.24*\sa})--({.52*\ca},0,{-.52*\sa})--({.24*\ca},.25,{-.24*\sa})--({-.39*\ca},.25,{.39*\sa})--cycle;
+\draw[Change,curve,->] (0,0,0)--({2.11*\ca},0,{-2.11*\sa})node[above left,inner sep=2pt]{$x_b$};
+\draw[Base,curve,->] (0,0,0)--(0,2.08,0)node[right,inner sep=2pt]{$y_b$};
+\draw[Measured,curve,->] (0,0,0)--({2.11*\sa},0,{2.11*\ca})node[below left,inner sep=1pt]{$z_b$};
+\fill[Iron](0,0,0)circle[radius=1.65pt];
+\end{scope}
+\begin{scope}[shift={(0,-3.87)}]
+\foreach \col/\txt/\clr in {-1/前/Change,0/右/Base,1/下/Measured}{
+\node[\clr,font=\footnotesize] at (\col*.94,1.35){\txt};}
+\foreach \row/\txt in {1/北,0/东,-1/下}\node[Iron,font=\footnotesize]at(-1.75,\row*.75){\txt};
+\foreach \col/\clr in {-1/Change,0/Base,1/Measured}{
+\foreach \row in {1,0,-1}{
+\pgfmathsetmacro{\entry}{(\col==-1 ? (\row==1 ? cos(\ang) : (\row==0 ? 0 : -sin(\ang))) : (\col==0 ? (\row==0 ? 1 : 0) : (\row==1 ? sin(\ang) : (\row==0 ? 0 : cos(\ang)))))}
+\pgfmathtruncatemacro{\shadevalue}{abs(\entry)*29+3}
+\fill[\clr!\shadevalue] (\col*.94-.455,\row*.75-.36)rectangle(\col*.94+.455,\row*.75+.36);
+\node[\clr!80!black] at (\col*.94,\row*.75){$\pgfmathprintnumber[precision=2]{\entry}$};}}
+\draw[Iron](-1.28,1.14)--(-1.46,1.14)--(-1.46,-1.14)--(-1.28,-1.14)
+ (1.28,1.14)--(1.46,1.14)--(1.46,-1.14)--(1.28,-1.14);
+\end{scope}
+\end{scope}}
+\node[Iron,font=\footnotesize] at (0,-5.5){虚线为初始轮廓，底色越深表示分量的绝对值越大};
+\end{tikzpicture}}
+飞机从水平朝北的姿态抬头 \(30^\circ\)。前轴变为 \((\cos30^\circ,0,-\sin30^\circ)^{\mathsf T}\)，负号表示前轴向上倾斜。右轴仍朝东，故第二列仍为 \((0,1,0)^{\mathsf T}\)。
+
+一般姿态下，记 \(\mathbf R=\mathbf R_b^e\)，由式~\eqref{eq:attitudeZYX} 求得。同一对地速度的FRD系分量 \(\boldsymbol v_b\) 与NED系分量 \(\boldsymbol v_{\mathrm{NED}}\) 满足
+\begin{equation}
+ \boldsymbol v_{\mathrm{NED}}=\mathbf{R}\boldsymbol v_b,\qquad
+ \boldsymbol v_b=\mathbf{R}^{\mathsf T}\boldsymbol v_{\mathrm{NED}} .
+ \label{eq:nedbody}
+\end{equation}
+
+例如，飞机沿图中抬高 \(30^\circ\) 的前轴以 \(4\,\mathrm{m/s}\) 飞行。第一列乘以 \(4\)，得到北向速度约 \(3.46\,\mathrm{m/s}\)，东向速度为零，下向速度为 \(-2\,\mathrm{m/s}\)，即每秒上升 \(2\,\mathrm m\)。
+
+同一对地加速度也按式~\eqref{eq:nedbody} 换算。加速度计测得的是比力（specific force），还需在同一坐标系中加上重力加速度，才得到测量点的对地加速度。
+\FloatBarrier
+
+\Needspace{10\baselineskip}
+\minor{FRD系与NED系之间的位置变换}
+飞机测得地面标记 \(P\) 相对质心 \(B\) 的位置。要把它标到地图上，除了把前、右、下换成北、东、下，还要把起点从质心 \(B\) 换成地图原点 \(O\)。
+
+\motfig{地面坐标系与机体坐标系中的目标位置\label{fig:framepoint}}{
+\begin{tikzpicture}[eng,line join=round]
+\begin{scope}[scale=.84]
+\draw[Grid!62,step=1,thin](0,0)grid(8,6);
+\draw[axis](0,0)--(0,6.65)node[above]{北};
+\draw[axis](0,0)--(8.68,0)node[right]{东};
+\draw[Iron!65,dashed](3,0)--(3,2)--(0,2) (7.6,0)--(7.6,4.8)--(0,4.8);
+\foreach \x in {3,7.6}\node[below] at(\x,0){$\x$};
+\foreach \y in {2,4.8}\node[left] at(0,\y){$\y$};
+\draw[Iron,->,thick](0,0)--(3,2)node[midway,below,sloped,inner sep=1pt]{$\boldsymbol t$ 的投影};
+\draw[Iron,->,thick,dashed](3,2)--(7.6,4.8)node[pos=.57,below,sloped,inner sep=1pt]{水平位移};
+\draw[Change,curve,->](3,2)--(6,6)node[midway,sloped,above]{向前 $5\,\mathrm m$};
+\draw[Base,curve,->](6,6)--(7.6,4.8)node[midway,sloped,above]{向右 $2\,\mathrm m$};
+\draw[Base,dashed](3,2)--(4.6,.8);
+\draw[Change!70,dashed](4.6,.8)--(7.6,4.8);
+\draw[Iron](5.82,5.76)--(6.06,5.58)--(6.24,5.82);
+\fill[Iron](0,0)circle(1.8pt)node[below left]{$O$};
+\fill[Iron](3,2)circle(2pt)node[above left]{$B$};
+\fill[Iron](7.6,4.8)circle(2pt)node[right]{$P$};
+\node at (4,-1.04){（a）俯视，每格 $1\,\mathrm m$};
+\end{scope}
+\begin{scope}[shift={(9.5,0)}]
+\fill[Base!4](-.45,.55)rectangle(4.35,4);
+\draw[Iron,thick](-.5,.55)--(4.47,.55)node[below left]{地面};
+\draw[Iron,dashed](0,3.55)--(0,.55) (0,3.55)--(3.22,3.55);
+\draw[Iron,->,thick](0,3.55)--(3.22,.55);
+\draw[Measured,curve,->](3.22,3.55)--(3.22,.55)node[midway,right]{$3\,\mathrm m$};
+\begin{scope}[shift={(0,3.55)}]
+\draw[Iron,line width=2.4pt](-.92,0)--(.92,0);
+\foreach \s in {-1,1}{
+ \draw[Iron,fill=Alloy](\s*.91-.11,-.08)rectangle(\s*.91+.11,.16);
+ \UavSideDisk{\s*.91}{.21}{.43}{.067}{\s}}
+\draw[Iron,fill=Alloy,rounded corners=1pt](-.41,-.18)rectangle(.41,.19);
+\fill[Iron](0,0)circle(1.8pt)node[above=6pt]{$B$};
+\end{scope}
+\fill[Iron](3.22,.55)circle(2pt)node[below]{$P$};
+\node[Measured] at (1.61,4.95){下向坐标};
+\node at (1.75,4.36){$B:\,-3\,\mathrm m$};
+\node at (1.56,1.06){$P:\,0\,\mathrm m$};
+\node at (1.6,-.87){（b）经过 $B,P$ 的竖直截面};
+\end{scope}
+\end{tikzpicture}}
+
+\Needspace{6\baselineskip}
+
+图~\ref{fig:framepoint} 中，飞机水平，机头从正北向东偏转约 $36.9^\circ$。质心在原点以北 $2\,\mathrm m$、以东 $3\,\mathrm m$、地面以上 $3\,\mathrm m$。标记在飞机前方 $5\,\mathrm m$、右方 $2\,\mathrm m$、下方 $3\,\mathrm m$。记质心在NED系的位置为 $\boldsymbol t$，标记在FRD系的位置为 $\boldsymbol p_b$，则
+\[
+ \boldsymbol t=(2,3,-3)^{\mathsf T}\,\mathrm m,\qquad
+ \boldsymbol p_b=(5,2,3)^{\mathsf T}\,\mathrm m .
+\]
+直接把两列数相加，第一项就把“向北 $2\,\mathrm m$”与“向前 $5\,\mathrm m$”当成了同一方向。此时机头朝向东北，向前走也会向东移动。
+
+设机体前、右、下三个单位向量分别为 \(\boldsymbol x_b,\boldsymbol y_b,\boldsymbol z_b\)，NED系三个单位向量分别为 \(\boldsymbol e_N,\boldsymbol e_E,\boldsymbol e_D\)。由方向余弦矩阵的定义，第一列为
+\[
+ {\color{Change}\boldsymbol r_1}=
+ \begin{bmatrix}
+ \boldsymbol e_N\cdot\boldsymbol x_b\\
+ \boldsymbol e_E\cdot\boldsymbol x_b\\
+ \boldsymbol e_D\cdot\boldsymbol x_b
+ \end{bmatrix}
+ ={\color{Change}\begin{bmatrix}4/5\\3/5\\0\end{bmatrix}} .
+\]
+沿橙色箭头向前走 $5\,\mathrm m$，在方格纸上向北走了 $4$ 格、向东走了 $3$ 格。除以 $5$ 就得到前进一米的两个分量。向右走 $2$ 米时，向南走了 $1.2$ 米，向东走了 $1.6$ 米，所以第二列是 $(-0.6,0.8,0)^{\mathsf T}$。飞机水平，第三列就是 $(0,0,1)^{\mathsf T}$。
+
+从 $O$ 到 $P$，可以先从 $O$ 到 $B$，再从 $B$ 到 $P$。将两段位移都用NED系表示，便有\cmotor{29}
+\begin{equation}
+ \underbrace{\boldsymbol p_{\mathrm{NED}}}_{O\ \text{到}\ P}
+ =\underbrace{\boldsymbol t}_{O\ \text{到}\ B}
+  +\underbrace{\mathbf{R}\boldsymbol p_b}_{B\ \text{到}\ P},
+ \qquad \mathbf{R}=[\,{\color{Change}\boldsymbol r_1}\quad{\color{Base}\boldsymbol r_2}\quad{\color{Measured}\boldsymbol r_3}\,].
+ \label{eq:bodypoint}
+\end{equation}
+
+图~\ref{fig:matsteps} 中，每一列乘以沿该轴的位移，就得到这段位移对北、东、下三个分量的贡献。长度单位为米。
+
+\motfig{从FRD系坐标到NED系坐标的分步计算\label{fig:matsteps}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\clr/\axisname/\k/\a/\b/\c/\aa/\bb/\cc in {
+0/Change/前/5/0.8/0.6/0/4/3/0,
+1.58/Base/右/2/-0.6/0.8/0/-1.2/1.6/0,
+3.16/Measured/下/3/0/0/1/0/0/3}{
+\begin{scope}[shift={(\x,0)}]
+\node[\clr] at(0,1.67){\axisname};
+\draw[\clr!54,fill=\clr!6,rounded corners=1.8pt](-.64,-1.05)rectangle(.64,1.05);
+\foreach \v/\val/\out in {.68/\a/\aa,0/\b/\bb,-.68/\c/\cc}{
+ \node[\clr!80!black] at(0,\v){$\val$};
+ \node[\clr!80!black,fill=\clr!13,minimum width=11mm,minimum height=6mm]at(0,\v-3.41){$\out$};}
+\draw[\clr,->,thick](0,-1.14)--(0,-2.19)node[midway,right]{$\times\k$};
+\end{scope}}
+\foreach \y/\dir/\rresult/\shiftval/\ans in {.68/北/2.8/2/4.8,0/东/4.6/3/7.6,-.68/下/3/-3/0}{
+ \node[Iron,left] at(-.87,\y){\dir};
+ \begin{scope}[shift={(0,{\y-3.41})}]
+ \node[Iron,left] at(-.87,0){\dir};
+ \node at(.79,0){$+$};\node at(2.37,0){$+$};
+ \draw[Iron,->](3.88,0)--(4.88,0);
+ \node[fill=Iron!9,minimum width=12mm,minimum height=6mm] at(5.65,0){$\rresult$};
+ \node at(6.69,0){$+$};
+ \node[fill=Iron!9,minimum width=12mm,minimum height=6mm] at(7.75,0){$\shiftval$};
+ \node at(8.75,0){$=$};
+ \node[fill=Base!14,minimum width=13mm,minimum height=6mm] at(9.85,0){$\ans$};
+ \end{scope}}
+\node at (5.65,-1.91){$\mathbf{R}\boldsymbol p_b$};
+\node at (7.75,-1.91){$\boldsymbol t$};
+\node at (9.85,-1.91){$\boldsymbol p_{\mathrm{NED}}$};
+\node[anchor=west]at(4.49,.86){$\displaystyle
+ \mathbf{R}\boldsymbol p_b=
+ \begin{bmatrix}
+ \color{Change}0.8&\color{Base}-0.6&\color{Measured}0\\
+ \color{Change}0.6&\color{Base}0.8&\color{Measured}0\\
+ \color{Change}0&\color{Base}0&\color{Measured}1
+ \end{bmatrix}
+ \begin{bmatrix}\color{Change}5\\\color{Base}2\\\color{Measured}3\end{bmatrix}$};
+\node[Iron]at(7.63,-.75){每行对应一个地面方向};
+\end{tikzpicture}}
+
+按行看，第一行计算北向位移。向前 \(5\,\mathrm m\) 中有 \(4\,\mathrm m\) 向北，向右 \(2\,\mathrm m\) 中有 \(1.2\,\mathrm m\) 向南。飞机水平，下向位移对北向没有贡献，故
+\[
+  \Delta N={\color{Change}0.8\times5}+{\color{Base}(-0.6)\times2}
+       +{\color{Measured}0\times3}=2.8 .
+\]
+加上质心原有的北向坐标 $2$，得到 $4.8$。同样算出东向坐标为 $7.6$，下向坐标为 $0$。标记与地面原点等高，正好核对了下向分量的符号。
+
+若从地图反求标记相对飞机的位置，先减去质心坐标，得到从 \(B\) 到 \(P\) 的位移 \((2.8,4.6,3)^{\mathsf T}\,\mathrm m\)，再沿三根机体轴取投影，
+\begin{equation}
+ \boldsymbol p_b=\mathbf{R}^{\mathsf T}(\boldsymbol p_{\mathrm{NED}}-\boldsymbol t).
+ \label{eq:bodyinverse}
+\end{equation}
+\[
+ \begin{bmatrix}
+ \color{Change}0.8&\color{Change}0.6&\color{Change}0\\
+ \color{Base}-0.6&\color{Base}0.8&\color{Base}0\\
+ \color{Measured}0&\color{Measured}0&\color{Measured}1
+ \end{bmatrix}
+ \begin{bmatrix}2.8\\4.6\\3\end{bmatrix}
+ =
+ \begin{bmatrix}
+ \color{Change}2.24+2.76\\
+ \color{Base}-1.68+3.68\\
+ \color{Measured}3
+ \end{bmatrix}
+ =\begin{bmatrix}\color{Change}5\\\color{Base}2\\\color{Measured}3\end{bmatrix}.
+\]
+式~\eqref{eq:nedbody} 只改变对地速度的分量表示，式~\eqref{eq:bodyinverse} 还改变了量取位置的起点。这就是后者需要减去 \(\boldsymbol t\) 的原因。
+
+\FloatBarrier
+
+如果目标由相机观测，还要考虑镜头装在哪里、朝向哪里。设相机已经给出点 $P$ 在\textbf{相机坐标系}（camera frame）中的三维坐标 $\boldsymbol p_c$。用 $\mathbf{R}_c^b$ 将相机系的轴向分量换到FRD系，用 $\boldsymbol t_c^b$ 表示相机光心（optical center）在FRD系中的位置。先从相机系换到FRD系，再从FRD系换到NED系，得到
+\[
+ \boldsymbol p_{\mathrm{NED}}
+ =\boldsymbol t+\mathbf{R}_b^e
+ \underbrace{\bigl(\boldsymbol t_c^b+\mathbf{R}_c^b\boldsymbol p_c\bigr)}_{\text{目标在FRD系中的坐标 }\boldsymbol p_b}.
+\]
+例如，相机光心在质心正前方 $0.10\,\mathrm m$，镜头水平朝前，目标在光轴上、距光心 $2.00\,\mathrm m$。从质心量起，目标就在前方 $2.10\,\mathrm m$。只用旋转矩阵会漏掉这 $0.10\,\mathrm m$。由图像和深度获取 \(\boldsymbol p_c\) 的方法将在第~\ref{sec:camera} 节介绍。
+
+如果机头竖直向上，前轴的水平投影就缩成一个点。旋转矩阵仍能给出三根机体轴的方向，但用 \(\operatorname{atan2}(r_{21},r_{11})\) 求偏航角时，两个输入都变成了零。下一节将从这里解释\textbf{万向锁}（gimbal lock），并介绍\textbf{四元数}（quaternion）。
+
+\input{parts/engineering/quaternion}
+
+\endgroup

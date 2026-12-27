@@ -1,0 +1,44 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng,line cap=round]
+\begin{scope}[shift={(0,.26)}]
+\foreach \i in {1,2,3}{
+ \foreach \j in {1,2,3}{
+  \def\col{Iron!60}\def\bg{Grid!16}
+  \ifnum\j=1 \def\col{Measured}\def\bg{Measured!13}\fi
+  \ifnum\i=3 \def\col{Change}\def\bg{Change!12}\ifnum\j=1 \def\col{Base}\def\bg{Base!14}\fi\fi
+  \fill[\bg]({\j-2.46},{(2-\i)*.78-.36})rectangle ++(.92,.72);
+  \node[\col] at(\j-2,{(2-\i)*.78}){$r_{\i\j}$};}}
+\foreach \d in {-1,1}\draw[Iron](\d*1.46,1.18)--(\d*1.56,1.18)--(\d*1.56,-1.18)--(\d*1.46,-1.18);
+\node at(0,1.64){$\mathbf R_b^e$};
+\end{scope}
+\begin{scope}[shift={(2.85,-.74)}]
+\draw[axis](0,0)--(0,2.52)node[above]{北};
+\draw[axis](0,0)--(2.7,0)node[right]{东};
+\fill[Measured!9](0,0)--(0,1.95)--(1.65,1.95)--cycle;
+\draw[Measured,dashed](0,1.95)--(1.65,1.95)--(1.65,0);
+\draw[Measured,curve,->](0,0)--(1.65,1.95);
+\draw[Measured,->](0,.85)arc(90:49.76:.85);
+\node[Measured]at(70:1.2){$\psi$};
+\node[Measured,left]at(0,1.95){$r_{11}$};\node[Measured,below]at(1.65,0){$r_{21}$};
+\end{scope}
+\begin{scope}[shift={(6.98,-.74)}]
+\draw[axis](0,0)--(2.98,0);
+\draw[axis](0,0)--(0,2.65)node[above]{上};
+\fill[Base!9](0,0)--(2.15,0)--(2.15,1.46)--cycle;
+\draw[Base,dashed](2.15,0)--(2.15,1.46)node[midway,right]{$-r_{31}$};
+\draw[Base,curve,->](0,0)--(2.15,1.46)node[midway,above left]{$1$};
+\draw[Base,->](.8,0)arc(0:34.18:.8);
+\node[Base]at(17:1.22){$\theta$};\node[Base,below]at(1.08,0){$\cos\theta$};
+\end{scope}
+\begin{scope}[shift={(10.84,-.74)}]
+\draw[axis](0,0)--(2.84,0);
+\draw[axis](0,0)--(0,2.65);
+\fill[Change!9](0,0)--(1.95,0)--(1.95,1.22)--cycle;
+\draw[Change,dashed](1.95,0)--(1.95,1.22)--(0,1.22);
+\draw[Change,curve,->](0,0)--(1.95,1.22)node[midway,above,sloped]{$\cos\theta$};
+\node[Change,below]at(1.95,0){$r_{33}$};\node[Change,left]at(0,1.22){$r_{32}$};
+\draw[Change,->](.75,0)arc(0:32.03:.75);\node[Change]at(16:1.19){$\phi$};
+\end{scope}
+\foreach \p/\lab in {0/取出五个元素,4.04/偏航角,8.29/俯仰角,12.04/横滚角}
+ \node at(\p,-1.82){\lab};
+\end{tikzpicture}

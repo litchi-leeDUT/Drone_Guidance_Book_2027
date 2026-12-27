@@ -1,0 +1,10 @@
+\documentclass[border=5mm]{standalone}
+\usepackage{tikz,graphicx}
+\input{robot.tex}
+\newcommand{\pose}[2]{\makebox[58mm][c]{\ZydRobot[#1]{#2}}}
+\begin{document}
+\begin{tabular}{@{}c@{}c@{}c@{}}
+\pose{68mm}{front} &\pose{68mm}{side}&\pose{68mm}{back}\\[4mm]
+\pose{67mm}{salute}&\pose{65mm}{run}&\pose{75mm}{play}
+\end{tabular}
+\end{document}

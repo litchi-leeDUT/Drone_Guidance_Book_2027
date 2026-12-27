@@ -1,0 +1,442 @@
+% !TeX root = ../../main.tex
+\label{sec:camera}
+\begingroup
+地面的方形标记从画面中央移开了。是飞机移动了，还是镜头转动了？
+
+\subsection{云台与相机的朝向}
+镜头的\textbf{光轴}（optical axis）表示相机的朝向。相机固定在机架上时，机身俯仰，光轴也随之转动。\textbf{云台}（gimbal）是一种可转动的支架，能让相机相对机身转动。
+
+图~\ref{fig:gimbal-belly}（a）中，相机板通过隔柱固定在托板下方，镜头装在相机板上。图（b）中，机架保持不动，与它相连的固定座也不动。舵机（servo）驱动支臂绕俯仰轴转动。托板和相机随支臂一起转动，镜头便从朝下转为朝向斜前下方。\cmotor{45}
+
+\motfig{单轴云台与板式相机的连接及俯仰运动\label{fig:gimbal-belly}}{\input{parts/engineering/gimbal-camera}}
+
+\Needspace{5\baselineskip}
+只考虑俯仰，沿用第~\ref{outline:2.1} 节的正方向，抬头为正。机身前轴相对水平线的角度为 $\theta$，光轴相对机身前轴的角度为 $\delta$，光轴相对水平线的角度为 $\eta$。三者在同一竖直平面内，故
+\begin{equation}
+ \eta=\theta+\delta .
+ \label{eq:gimbalangle}
+\end{equation}
+\motfig{俯仰轴、光心和光轴在机身右侧视图中的位置\label{fig:camhinge}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\th/\de/\subtitle in {-3.65/0/-90/镜头竖直向下,3.62/0/-30/镜头斜向前下方}{
+\begin{scope}[shift={(\x,0)}]
+\draw[Iron,fill=Iron!24](-1.06,.69)rectangle(1.26,.83);
+\draw[Iron,fill=Alloy](-.18,0)rectangle(.18,.69);
+\draw[Iron,dashed](-1.27,0)--(2.99,0)node[above left]{机身前方};
+\begin{scope}[rotate=\de+90]
+\draw[Iron,fill=Alloy,rounded corners=2pt](-.15,.06)--(.15,.06)--(.15,-.43)--(.56,-.43)--(.56,-.54)--(-.46,-.54)--(-.46,-.43)--(-.15,-.43)--cycle;
+\foreach \k in {-.32,.32}\draw[Change,line width=1.6pt](\k,-.54)--(\k,-.69);
+\draw[Measured!80!black,fill=Measured!38](-.46,-.69)rectangle(.53,-.79);
+\draw[Iron,fill=Iron!85](-.19,-.79)rectangle(.19,-1.07);
+\draw[Measured,curve,->](0,-1.03)--(0,-2.41);
+\fill[Base](0,-1.02)circle(1.95pt);
+\end{scope}
+\draw[Iron,fill=Alloy](0,0)circle(.148);\fill[Change](0,0)circle(1.8pt);
+\draw[Change,->,thick](1.53,0)arc(0:\de:1.53);
+\ifnum\de=-90
+\draw[lead](-.13,.02)--(-1,.43)node[left]{转轴中心 $A$};
+\draw[lead](-.06,-1.01)--(-1.03,-1.43)node[left]{光心 $O$};
+\node[Change] at(-46:2.06){$\delta=-90^\circ$};
+\node[Measured,left] at(0,-2.13){光轴};
+\else
+\node[Change] at(-14:2.46){$\delta=-30^\circ$};
+\node[Measured,right] at(2.08,-1.24){光轴};
+\draw[lead](.86,-.55)--(.15,-1.38)node[left]{光心 $O$};
+\node[left] at(-.23,.28){$A$};
+\fi
+\node at(0,-2.87){\subtitle};
+\end{scope}}
+\end{tikzpicture}}
+
+图~\ref{fig:camhinge} 右图中的 $-30^\circ$ 是相对机身的角度。若舵机零位与机身前轴不一致，还要先换算舵机读数，才能得到 $\delta$。\cmotor{24}
+
+若要求镜头保持给定的朝向 $\eta_{\mathrm r}$，由 $\delta=\eta_{\mathrm r}-\theta$ 可得 $\Delta\delta=-\Delta\theta$。例如机头抬高 $5^\circ$，云台就要相对机身下俯 $5^\circ$。这一补偿关系要求两次转动的轴平行，且所需角度在云台允许的行程内。
+
+\minor{转轴中心和光心}
+固定支架，保持机身水平，令 $A$ 为俯仰轴在侧视图中的中心，$O$ 为光心。为看清几何关系，设线段 $AO$ 沿光轴，长度为 $d$。把 $AO$ 投影到前轴上，得到直角三角形的邻边 $d\cos\delta$。向上的投影是 $d\sin\delta$。FRD系的下轴指向机腹，因此向下的分量要取相反数。于是
+\[
+ x_{O/A}=d\cos\delta,\qquad z_{O/A}=-d\sin\delta .
+\]
+设 $d=20\,\mathrm{mm}$。镜头从竖直向下转到低于水平线 $30^\circ$，光心随之从 $(0,20)\,\mathrm{mm}$ 移到 $(10\sqrt3,10)\,\mathrm{mm}$。近距离定位时，除了光轴方向，还要考虑这一位置变化。若只研究朝向，可以把这段偏移忽略。
+
+\minor{舵机刻度与镜头朝向}
+设转轴与机身右轴平行。若刻度增加 $10^\circ$，光轴下俯 $10^\circ$，并且在刻度 $s=60^\circ$ 时光轴恰好平行于机身前轴，则 $\delta=-(s-60^\circ)$。刻度为 $90^\circ$ 时，$\delta=-30^\circ$。这个换算用到了零位和转动正方向两个条件。若云台同时绕几个轴转动，就要按各转轴的实际顺序连乘旋转矩阵。\cmotor{33}
+
+\motfig{机头下俯时固定相机与增稳云台的视线\label{fig:camstab}}{
+\begin{tikzpicture}[eng,scale=.94]
+\foreach \x/\a/\b/\title in {-5/0/0/机身水平,0/-20/-20/固定相机,5/-20/0/云台补偿}{
+\begin{scope}[shift={(\x,0)}]
+\draw[Iron!70](-2,-2.02)--(2,-2.02);
+\fill[Change](-.21,-2.02)rectangle(.21,-1.91);
+\draw[Iron,densely dashed](0,0)--(0,-2);
+\begin{scope}[rotate=\a]
+\draw[Iron,line width=2pt](-1.21,.51)--(1.21,.51);
+\foreach \s in {-1,1}{
+ \draw[Iron,fill=Alloy] (\s*1.21-.12,.45)rectangle(\s*1.21+.12,.73);
+ \UavSideDisk{\s*1.21}{.79}{.69}{.077}{\s}}
+\path[draw=Iron,fill=Alloy](-.51,.32)--(-.51,.69)--(.36,.69)--(.63,.5)--(.36,.32)--cycle;
+\fill[Change](.38,.51)circle(.06);
+\draw[Iron,fill=Alloy](-.086,.32)rectangle(.086,.075);
+\draw[Iron,fill=Alloy](0,.07)circle(.10);
+\end{scope}
+\begin{scope}[rotate=\b]
+\draw[Iron,line width=1.7pt](0,.066)--(0,-.068) (-.246,-.068)--(.246,-.068);
+\draw[Measured!80!black,line width=1.6pt](-.232,-.145)--(.232,-.145);
+\draw[Base,fill=Iron](-.13,-.23)rectangle(.13,-.145);
+\draw[Measured,curve,->](0,-.23)--(0,{-1.99/cos(\b)});
+\end{scope}
+\ifnum\b<0
+ \draw[dim]({-2*tan(20)},-2.19)--(0,-2.19)node[right,Change]{$\Delta x$};
+\fi
+\node at (0,-2.72){\title};
+\end{scope}}
+\end{tikzpicture}}
+\exampletitle{机头下俯，镜头仍朝正下方}
+图~\ref{fig:camstab} 只比较朝向的影响，计算时忽略转轴中心与光心的偏移。镜头距水平地面 $2.0\,\mathrm m$，起初竖直向下。保持镜头位置不变，机头下俯 $20^\circ$，固定相机的光轴与地面的交点就向机尾一侧移动了
+\[
+ \Delta x=2.0\tan20^\circ\,\mathrm m\approx0.73\,\mathrm m .
+\]
+增稳云台把测得的镜头朝向与目标朝向比较，根据偏差驱动电机反向补偿。此时 $\theta=-20^\circ$，要使 $\eta=-90^\circ$，只需将 $\delta$ 从 $-90^\circ$ 调到 $-70^\circ$。若飞机同时平移，镜头朝向不变，标记仍会在画面中移动。
+
+
+\subsection{从空间点到像素}
+相机的感光元件把落在各个像素上的光转成电信号。若镜头朝正下方，标记中心在画面上向右偏了 $120$ 个像素，对应地面上的多少厘米？
+
+\minor{针孔成像}
+在\textbf{针孔模型}（pinhole model）中，把镜头简化为一个小孔，称为\textbf{光心}（optical center）$O$。光线穿过 $O$，在后方形成倒像。为便于计算，图~\ref{fig:camproject}（a）把像面画在光心前方同样远的位置，得到正立的像。\cmotor{25}
+
+\motfig{针孔投影与像素坐标\label{fig:camproject}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-5.9,-.57)}]
+\draw[axis](-1.35,0)--(6.05,0)node[right]{$Z_c$};
+\draw[axis](0,-.72)--(0,2.84)node[left]{$X_c$};
+\fill[Base!8](0,0)--(2.22,0)--(2.22,1.01)--cycle;
+\draw[Base,thick](2.22,-.8)--(2.22,2.39)node[above]{虚拟像面};
+\draw[Change,curve](0,0)--(5.27,2.4);
+\draw[Iron,dashed](5.27,2.4)--(5.27,0);
+\draw[Measured,curve](2.22,0)--(2.22,1.01)node[midway,right]{$x$};
+\draw[Measured,curve](5.27,0)--(5.27,2.4)node[midway,right]{$X$};
+\fill[Iron](0,0)circle(1.9pt)node[below left]{$O$};
+\fill[Change](2.22,1.01)circle(2pt)node[above left]{$p$};
+\fill[Change](5.27,2.4)circle(2.1pt)node[above]{$P$};
+\draw[dim](0,-.49)--(2.22,-.49)node[midway,above]{$f$};
+\draw[dim](0,-1.04)--(5.27,-1.04)node[midway,below]{$Z$};
+\draw[Iron,thin](0,-.67)--(0,-1.15) (5.27,-.07)--(5.27,-1.15);
+\node at (2.5,-1.68){（a）水平截面内的光路};
+\end{scope}
+\begin{scope}[shift={(1.9,1.76)}]
+\fill[Base!3](0,0)rectangle(4.8,-3.6);
+\foreach \x in {0,.6,...,4.81}\draw[Grid,thin](\x,0)--(\x,-3.6);
+\foreach \y in {0,-.6,...,-3.61}\draw[Grid,thin](0,\y)--(4.8,\y);
+\draw[Iron](0,0)rectangle(4.8,-3.6);
+\draw[axis](0,0)--(5.33,0)node[right]{$u$};
+\draw[axis](0,0)--(0,-3.96)node[left]{$v$};
+\node[above left] at (.18,.02){$(0,0)$};
+\draw[Base,->,thick](2.4,-1.8)--(3.3,-1.8)node[midway,above]{$u-c_x$};
+\draw[Measured,->,thick](3.3,-1.8)--(3.3,-2.25)node[midway,right]{$v-c_y$};
+\fill[Change](3.3,-2.25)circle(2pt)node[below]{$p(u,v)$};
+\fill[Iron](2.4,-1.8)circle(1.9pt)node[left,inner sep=1pt]{主点};
+\node at (2.4,-4.01){（b）沿光轴看图像};
+\end{scope}
+\end{tikzpicture}}
+
+以 $O$ 为原点建立\textbf{相机坐标系}（camera frame）。沿镜头朝向看，$X_c$ 轴向右，$Y_c$ 轴向下，$Z_c$ 轴沿光轴向前。设 $P$ 的坐标为 $(X,Y,Z)$，其中 $Z>0$ 是沿光轴量出的\textbf{深度}（depth）。设像面到光心的距离为焦距 $f$，像点相对光轴的横向位移为 $x$。由相似三角形得 $x/f=X/Z$。同理，竖直方向有 $y/f=Y/Z$。
+
+本节图像以左上角像素中心为原点，列坐标 $u$ 向右增大，行坐标 $v$ 向下增大。光轴与像面的交点叫\textbf{主点}（principal point），记为 $(c_x,c_y)$。若水平方向每个像素宽 $s_x$，则 $u-c_x=x/s_x$。令 $f_x=f/s_x$，同理定义 $f_y=f/s_y$，就把焦距 $f$ 从长度换算成了像素数。于是
+\begin{equation}
+ u=c_x+f_x\frac{X}{Z},\qquad v=c_y+f_y\frac{Y}{Z}.
+ \label{eq:campinhole}
+\end{equation}
+这四个量 $f_x,f_y,c_x,c_y$ 是相机的\textbf{内参}（intrinsic parameters）。下文使用已校正镜头畸变的图像，两条像素轴相互垂直，内参与当前图像的分辨率、裁剪范围相对应。\cmotor{26}
+
+\minor{怎样从标定板得到内参}
+把一块方格边长已知的平板放在镜头前。让板面向不同方向倾斜，拍下几幅照片。同样长的两条边，近处的一条在照片里更长。板的几何尺寸已知，这些长度和方向的变化便给镜头的成像参数提供了约束。利用已知几何关系确定成像参数的过程称为\textbf{相机标定}（camera calibration）。\cmotor{34}
+
+\motfig{标定板的空间姿态、像点和重投影误差\label{fig:calibboard}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x={(.53cm,.10cm)},y={(.04cm,.52cm)},z={(-.41cm,.20cm)}]
+\coordinate (eye) at (-2,1,4);
+\foreach \x/\y in {0/0,6/0,0/4,6/4}{\draw[Base!50] (eye)--(\x,\y,0);}
+\foreach \i in {0,...,5}{\foreach \j in {0,...,3}{
+ \pgfmathtruncatemacro{\odd}{mod(\i+\j,2)}
+ \ifnum\odd=0\def\tile{Iron}\else\def\tile{Alloy}\fi
+ \filldraw[fill=\tile,draw=Iron!65,thin](\i,\j,0)--++(1,0,0)--++(0,1,0)--++(-1,0,0)--cycle;}}
+\draw[Change,curve] (eye)--(3,2,0);
+\fill[Change](3,2,0)circle(2.3pt)node[above right]{$P$};
+\fill[Iron](eye)circle(2pt)node[below]{光心};
+\end{scope}
+\begin{scope}[shift={(4.55,.12)}]
+\draw[Iron] (0,0)rectangle(3.96,2.72);
+\foreach \i in {0,...,6}{\draw[Base!75]({.42+.52*\i/(1+.044*\i)},{.23+.094*\i/(1+.044*\i)})--({.42+.52*\i/(1+.044*\i)},{ .23+(.094*\i+2.14)/(1+.044*\i)});}
+\foreach \j in {0,...,4}{\draw[Base!75](.42,{.23+.535*\j})--(2.888,{.676+.535*\j/1.264});}
+\fill[Change](1.798,1.424)circle(2.3pt);
+\draw[Change] (1.798,1.424)circle(.27);
+\draw[Change!70,dashed] (2.04,1.55)--(5.34,2.38) (2.04,1.3)--(5.34,.40);
+\end{scope}
+\draw[Grid,fill=Alloy!32](10.94,1.51)circle(1.51);
+\draw[Base,curve] (10.09,.94)--++(.29,.29) (10.09,1.23)--++(.29,-.29);
+\fill[Change] (11.51,1.93)circle(2.4pt)node[above left]{实测};
+\draw[->,Measured,curve] (10.25,1.1)--(11.41,1.86);
+\node[Base,below right] at (10.08,.96){预测};
+\node at (.25,-.73){（a）已知格距};
+\node at (6.5,-.73){（b）倾斜时的像};
+\node at (10.94,-.73){（c）局部放大};
+\end{tikzpicture}}
+
+先看没有畸变的情形。把 $X/Z$ 和 $Y/Z$ 分别乘以像素焦距，再加上主点坐标。为使加法也能写进矩阵乘法，在两个比值后添一个常数 $1$。逐行展开下式，就得到式~\eqref{eq:campinhole}。
+\[
+ \begin{bmatrix}u\\v\\1\end{bmatrix}=
+ \underbrace{\begin{bmatrix}
+ {\color{Base}f_x}&0&{\color{Change}c_x}\\
+ 0&{\color{Base}f_y}&{\color{Change}c_y}\\
+ 0&0&1
+ \end{bmatrix}}_{\text{内参矩阵 }\mathbf K}
+ \begin{bmatrix}X/Z\\Y/Z\\1\end{bmatrix}.
+\]
+在一次标定中，每张照片有各自的板面位姿，同一成像设置下的内参却是共用的。给定这些参数，就能预测每个角点在照片中的位置。
+
+从预测像点指向实测像点的向量称为\textbf{重投影误差}（reprojection error）。若水平和竖直方向分别相差 $0.3$ 和 $0.4$ 像素，误差向量的长度便是 $\sqrt{0.3^2+0.4^2}=0.5$ 像素。标定时综合各幅图的角点，调整参数，使误差平方和尽可能小。
+
+真实镜头会使直线在画面边缘弯曲，这种几何偏差称为\textbf{畸变}（distortion）。标定原始照片时，预测像点还要计入畸变。若角点全挤在画面中央，即使中心的误差很小，边缘的校正也未必可靠。可另外拍摄几幅覆盖边缘的照片，检验校正后直线是否仍有弯曲。\cmotor{26}
+
+\minor{一个像素能确定什么}
+设 $f_x=f_y=600$ 像素，主点为 $(320,240)$。标记中心落在 $(440,300)$，由式~\eqref{eq:campinhole} 得
+\[
+  \frac{X}{Z}=\frac{440-320}{600}=0.20,\qquad
+  \frac{Y}{Z}=\frac{300-240}{600}=0.10 .
+\]
+深度为 $2\,\mathrm m$ 时，标记中心在光轴右侧 $0.40\,\mathrm m$。深度为 $4\,\mathrm m$ 时，右偏 $0.80\,\mathrm m$ 也会落在同一像素上。一个像素确定了从光心出发的一条射线。要确定点在射线上的位置，还缺一个条件。
+
+\exampletitle{用标记的已知宽度求深度}
+设标记与像面平行，一条水平边的实际长度为 $W=0.40\,\mathrm m$，在图上占 $w=120$ 个像素。两端深度相等，把它们的列坐标相减，主点坐标便消去了。
+\[
+ w=f_x\frac{X_2-X_1}{Z}=\frac{f_xW}{Z},
+ \qquad Z=\frac{600\times0.40}{120}\,\mathrm m=2.0\,\mathrm m .
+\]
+若标记倾斜，使两端距像面的距离不同，这个宽度公式便不再适用。
+
+
+\subsection{双目相机怎样测距}
+伸出一根手指，交替闭上左眼和右眼。手指相对远处的背景左右跳动。把手指移近，跳动幅度就会增大。\textbf{双目相机}（stereo camera）利用这种位置差来测量深度。
+
+两光心的间距叫\textbf{基线长度}（baseline），记为 $B$。先拍摄已知尺寸的棋盘格，标定两台相机的内参和相对位姿。再做水平\textbf{双目校正}（stereo rectification），把同一物点的左右像点变换到同一行。下文假设两台相机同步曝光，校正后两图的焦距和主点坐标相同。\cmotor{26}
+
+% 以 640 x 480 图像为坐标画布，每个画布单位代表 100 像素。
+\newcommand{\camtarget}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[Iron](-.60,-.60)rectangle(.60,.60);
+    \fill[white](-.49,-.49)rectangle(.49,.49);
+    \fill[Base](-.39,-.12)rectangle(.39,.12);
+    \fill[Base](-.12,-.39)rectangle(.12,.39);
+    \fill[Change](-.49,.27)rectangle(-.27,.49);
+  \end{scope}}
+\newcommand{\camframe}{%
+  \fill[Base!3](0,0)rectangle(6.4,-4.8);
+  \foreach \x in {.8,1.6,...,5.61}\draw[Grid,thin](\x,0)--(\x,-4.8);
+  \foreach \y in {-.8,-1.6,...,-4.01}\draw[Grid,thin](0,\y)--(6.4,\y);
+  \draw[Iron](0,0)rectangle(6.4,-4.8);}
+\motfig{同一标记在校正后的左右图像中的位置\label{fig:camstereo}}{
+\begin{tikzpicture}[eng,scale=.88]
+\foreach \shiftx/\u/\vcol/\side/\sub in {0/4.4/440/L/左图,8.15/4.1/410/R/右图}{
+\begin{scope}[shift={(\shiftx,0)}]
+\camframe
+\camtarget{\u}{-3}
+\draw[Iron,dashed](3.2,-.05)--(3.2,-4.75);
+\draw[Change,densely dashed,thick](0,-3)--(6.4,-3);
+\draw[Measured,thick] (\u,-3)--(\u,-1.03);
+\draw[Measured,dim] (3.2,-1.57)--(\u,-1.57);
+\node[Measured,anchor=west,fill=Base!3,inner sep=1pt] at (3.31,-.73){$u_{\side}=\vcol$};
+\node[anchor=east,fill=Base!3,inner sep=1pt] at (3.05,-.73){$c_x=320$};
+\node[Change,inner sep=1pt]at(1.03,-2.74){$v=300$};
+\fill[Change](\u,-3)circle(2.2pt);
+\node at (3.2,-5.23){\sub};
+\end{scope}}
+\end{tikzpicture}}
+图~\ref{fig:camstereo} 中，同一个十字中心在左图的列坐标为 $u_L=440$，在右图为 $u_R=410$。两个列坐标之差 $d=u_L-u_R$ 叫\textbf{视差}（disparity）。如图~\ref{fig:camrays} 所示，右光心在左光心右侧 $B$ 处。同一物点的横坐标在左相机系中为 $X$，在右相机系中为 $X-B$。
+
+\motfig{双目三角测量在相机横轴与光轴所在平面上的投影\label{fig:camrays}}{
+\begin{tikzpicture}[eng]
+\coordinate (L) at (0,0);\coordinate (R) at (1.91,0);\coordinate (P) at (7.65,2.65);
+\draw[Iron,dashed](L)--(0,2.9) (R)--(1.91,2.9);
+\draw[Iron,thin](0,2.65)--(P);
+\draw[dim] (0,3.15)--(7.65,3.15)node[midway,above]{$X$};
+\draw[dim] (1.91,2.65)--(P)node[midway,below]{$X-B$};
+\draw[dim] (-.97,0)--(-.97,2.65)node[midway,left]{$Z$};
+\draw[Iron](-1.12,0)--(0,0) (-1.12,2.65)--(0,2.65);
+\draw[Base,curve](L)--(P);\draw[Measured,curve](R)--(P);
+\draw[dim](L)--(R)node[midway,below]{$B$};
+\foreach \x/\a/\c in {0/L/Base,1.91/R/Measured}{
+ \draw[Iron,fill=Alloy,rounded corners=1pt](\x-.59,-.18)rectangle(\x+.59,-.56);
+ \draw[Iron,fill=\c!55](\x-.23,-.18)rectangle(\x+.23,0);
+ \fill[\c](\x,0)circle(2pt)node[above left]{$O_{\a}$};}
+\fill[Change](P)circle(2.2pt)node[right]{$P$};
+\node[Iron,anchor=west] at (5.14,.15){两光轴平行};
+\end{tikzpicture}}
+由式~\eqref{eq:campinhole}，同一物点在左右两图的列坐标分别满足
+\[
+ u_L-c_x=f_x\frac{X}{Z},\qquad u_R-c_x=f_x\frac{X-B}{Z}.
+\]
+两式相减，未知的横坐标 $X$ 也消去了。于是
+\begin{equation}
+ d=\frac{f_xB}{Z},\qquad Z=\frac{f_xB}{d}.
+ \label{eq:camstereo}
+\end{equation}
+取 $B=0.10\,\mathrm m$，则 $Z=600\times0.10/(440-410)\,\mathrm m=2.0\,\mathrm m$。这一次，提供长度基准的是两相机之间的距离，即使不知道标记多宽，也能算出深度。
+
+
+\minor{看错一个像素，深度差多少}
+仍用前例中的双目相机。假设右图的匹配点向右错了一个像素，视差便由 $d$ 减为 $d-1$。把两个视差分别代入式~\eqref{eq:camstereo}，在 $d>1$ 时，深度的高估量为
+\[
+ \Delta Z=\frac{f_xB}{d-1}-\frac{f_xB}{d}
+         =\frac{f_xB}{d(d-1)} .
+\]
+\begin{table}[!ht]\centering
+\caption{视差少算一个像素时的深度变化}\label{tab:camerror}
+\begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+实际深度 / m & 正确视差 / 像素 & 估计深度 / m & 高估量 / cm\\
+\midrule
+1.00 & 60 & 1.017 & 1.7\\
+2.00 & 30 & 2.069 & 6.9\\
+6.00 & 10 & 6.667 & 66.7\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+同样少算一个像素，近处只差一两厘米，远处可能差半米以上。原因在于物体越远，视差越小，一个像素占视差的比例就越大。表~\ref{tab:camerror} 只考察这一种误差，不能把表中数值当成相机的实测精度。
+
+\subsection{从深度图到空间位置}
+对图像中的许多点分别求深度，并按像素位置排列，就得到一幅\textbf{深度图}（depth image）。图~\ref{fig:camdepth} 中，相机竖直向下拍摄。地面标记旁放着一个箱子，箱顶比地面高 $0.50\,\mathrm m$。标记印在地面上，颜色与地面不同，深度却相同。
+
+\motfig{同一场景的彩色图与轴向深度图\label{fig:camdepth}}{
+\begin{tikzpicture}[eng,scale=.88]
+\begin{scope}
+\camframe
+\camtarget{4.4}{-3}
+\path[draw=Iron,fill=Change!60] (2.25,-.56)--(2.49,-1.02)--(2.49,-2.29)--(2.25,-2.25)--cycle;
+\path[draw=Iron,fill=Change!75] (.54,-2.25)--(2.25,-2.25)--(2.49,-2.29)--(1.23,-2.29)--cycle;
+\draw[Iron,fill=Change!25](.54,-.56)rectangle(2.25,-2.25);
+\fill[white,opacity=.66](1.22,-.57)rectangle(1.55,-2.24);
+\draw[lead] (1.51,-1.43)--(3.15,-.96)node[right,inner sep=1pt]{箱顶};
+\draw[lead] (4.3,-3.45)--(3.25,-4.06)node[left,inner sep=1pt]{地面标记};
+\node at (3.2,-5.25){（a）彩色图};
+\end{scope}
+\begin{scope}[shift={(8.15,0)}]
+\draw[Iron,fill=Base!17](0,0)rectangle(6.4,-4.8);
+\fill[Measured!47](.54,-.56)rectangle(2.25,-2.25);
+\path[shade,left color=Measured!47,right color=Base!17] (2.25,-.56)--(2.49,-1.02)--(2.49,-2.29)--(2.25,-2.25)--cycle;
+\path[pattern=north east lines,pattern color=Iron] (.44,-.56)rectangle(.54,-2.25);
+\draw[lead] (.49,-2.1)--(.93,-3.57)node[right]{无有效值};
+\node at (1.4,-1.38){$1.50\,\mathrm m$};
+\node[Base] at (4.37,-1.4){$2.00\,\mathrm m$};
+\draw[Change,thick](4.4,-3)circle(.115);
+\fill[Change](4.4,-3)circle(1.4pt)node[right]{$P$};
+\node at (3.2,-5.25){（b）深度图};
+\end{scope}
+\end{tikzpicture}}
+
+\minor{深度图为什么会有空洞}
+箱边有一小片地面，左相机能看见，右相机的视线却被箱子挡住了。即使图像十分清晰，也找不到对应点。另一种情形是两台相机都看见了一片纯色地面，沿同一行比较，许多位置看起来完全一样。前者是遮挡，后者是纹理不足，都会使双目匹配失效。图中的斜线区表示没有可靠读数，不能据此认定那里没有障碍物。\cmotor{27}
+
+\textbf{飞行时间}（time of flight，ToF）相机采用另一种办法。它主动发光，利用回波估计光的往返时间 $\Delta t$。近似认为收发位置重合，光速为 $c$，则到反射点的斜距 $r=c\Delta t/2$。分母中的 2 来自光走过的一去一回。若光线与光轴夹角为 $\lambda$，则轴向深度为 $Z=r\cos\lambda$。
+
+
+\motfig{同一平面上不同像点的斜距和轴向深度\label{fig:camfan}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x={(.92cm,-.22cm)},y={(-.56cm,-.38cm)},z={(0cm,1cm)}]
+\filldraw[fill=Alloy!55,draw=Iron!65](-2,-1.55,0)--(2,-1.55,0)--(2,1.55,0)--(-2,1.55,0)--cycle;
+\foreach \x in {-1,0,1}{\draw[Grid](\x,-1.55,0)--(\x,1.55,0);}
+\foreach \y in {-1,0,1}{\draw[Grid](-2,\y,0)--(2,\y,0);}
+\coordinate (o) at (0,0,3.1);
+\foreach \x/\y in {-2/-1.55,2/-1.55,2/1.55,-2/1.55}{\draw[Base!48](o)--(\x,\y,0);}
+\draw[Base,curve](o)--(0,0,0)node[below]{$H$};
+\draw[Change,curve](o)--(1.75,0,0)node[below]{$P$};
+\draw[Measured,curve](0,0,0)--(1.75,0,0);
+\fill[Iron](o)circle(2pt)node[above]{$O$};
+\end{scope}
+\begin{scope}[shift={(5.4,-.37)}]
+\draw[Iron](-.6,0)--(3.65,0);
+\draw[Base,curve](0,0)node[below]{$H$}--(0,3.1)node[above]{$O$}node[midway,left]{$Z$};
+\draw[Change,curve](0,3.1)--(1.75,0)node[below]{$P$}node[midway,right]{$r$};
+\draw[Measured,curve](0,0)--(1.75,0);
+\draw[Iron](0,.18)--(.18,.18)--(.18,0);
+\draw[Iron](0,2.14)arc(-90:-60.55:.96);
+\node at (.32,1.83){$\lambda$};
+\node[align=left]at (5.45,1.65){沿光轴投影\\[4pt]$\displaystyle {\color{Base}Z}={\color{Change}r}\cos\lambda$};
+\end{scope}
+\node at (0,-1.48){（a）光轴垂直于平面};
+\node at (6.93,-1.48){（b）过光轴和像点射线的截面};
+\end{tikzpicture}}
+
+\minor{从像素还原空间点}
+ROS 标准浮点深度图以米为单位。OpenNI 的 16 位整数深度图以毫米为单位，零表示无有效读数。\cmotor{28} 用彩色图上的像素查深度之前，须确认两图已同步并对齐到同一像素坐标系。
+
+已知像素 $(u,v)$ 与轴向深度 $Z$，将式~\eqref{eq:campinhole} 中的 $X$ 和 $Y$ 解出来，便能把像素还原为空间点。这个过程称为\textbf{反投影}（back-projection）。
+\begin{equation}
+ \boldsymbol p_c=
+ \begin{bmatrix}X\\Y\\Z\end{bmatrix}
+ = Z\begin{bmatrix}(u-c_x)/f_x\\(v-c_y)/f_y\\1\end{bmatrix}.
+ \label{eq:cambackproject}
+\end{equation}
+本节的标记中心 $P$ 在 $(440,300)$ 处，深度为 $2.00\,\mathrm m$。代入后得到 $\boldsymbol p_c=(0.40,0.20,2.00)^{\mathsf T}\,\mathrm m$。光心到标记中心的直线距离则为
+\[
+ r=\sqrt{X^2+Y^2+Z^2}
+   =\sqrt{0.40^2+0.20^2+2.00^2}\,\mathrm m\approx2.05\,\mathrm m .
+\]
+图~\ref{fig:camcoords}（a）中，斜距 $r$ 是直角三角形的斜边。只有当目标位于光轴上时，才有 $r=Z$。
+
+\motfig{光心到标记的斜距与标记在FRD系中的方位\label{fig:camcoords}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-5.59,1.86)}]
+\path[fill=Base!6] (0,0)--(0,-3.73)--(2.12,-3.73)--cycle;
+\draw[Iron!70](-1.29,-3.73)--(3.35,-3.73);
+\draw[Iron,fill=Alloy,rounded corners=1pt](-.57,.07)rectangle(.57,.57);
+\draw[Iron,fill=Iron!48](-.26,.07)rectangle(.26,-.15);
+\draw[Base,curve,->](0,0)--(0,-3.73)node[midway,left]{$Z$};
+\draw[Measured,curve](0,0)--(2.12,-3.73)node[midway,right]{$r$};
+\draw[Iron](0,-3.51)--(.22,-3.51)--(.22,-3.73);
+\draw[Change,line width=2.4pt](1.78,-3.73)--(2.46,-3.73);
+\fill[Iron](0,0)circle(1.7pt)node[below left=5pt]{$O$};
+\fill[Change](2.12,-3.73)circle(2pt)node[above right]{$P$};
+\draw[dim](0,-4.04)--(2.12,-4.04)node[midway,below]{$\sqrt{X^2+Y^2}$};
+\node at (.99,-5.09){（a）经过光轴与标记的竖直截面};
+\end{scope}
+\begin{scope}[shift={(2.42,.20)}]
+\draw[Iron,rounded corners=2pt,fill=Alloy](-.37,-.58)rectangle(.37,.65);
+\foreach \s in {-1,1}\foreach \t in {-1,1}{
+ \draw[Iron,line width=2.3pt](0,0)--(\s*.81,\t*.8);
+ \UavDisk{\s*.81}{\t*.8}{.37}{-8+27*\s*\t}{1.44}}
+\draw[Base,curve,->](0,0)--(0,1.89)node[right]{$x_b$（前）};
+\draw[Base,curve,->](0,0)--(3.84,0)node[right]{$y_b$（右）};
+\draw[Measured,curve,->](0,0)--(0,-2.32)node[left]{$Y_c$};
+\draw[Measured,curve,->](0,0)--(2.06,0)node[above]{$X_c$};
+\fill[Iron](0,0)circle(2pt);
+\draw[Iron,dashed] (0,-1.55)--(3.10,-1.55)--(3.10,0);
+\draw[Change,curve,->](0,0)--(3.1,-1.55);
+\fill[Change](3.1,-1.55)circle(2pt)node[below right]{$P$};
+\node at (1.55,-1.94){$0.40\,\mathrm m$};
+\node[right] at (3.1,-.8){$0.20\,\mathrm m$};
+\node at (1.18,-3.43){（b）从机身上方看};
+\end{scope}
+\end{tikzpicture}}
+
+\exampletitle{标记在飞机的哪一侧}
+设本次曝光时镜头竖直向下，图像上方对应机头，光心位于质心正下方 $0.08\,\mathrm m$。图~\ref{fig:camcoords}（b）中，像素向右是机身向右，像素向下却是机身向后。按第~\ref{outline:2.1} 节的前右下约定，标记相对于质心的位置为
+\[
+ \boldsymbol p_b=
+ \underbrace{\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}}_{\mathbf{R}_{bc}}
+ \begin{bmatrix}0.40\\0.20\\2.00\end{bmatrix}\mathrm m
+ +\begin{bmatrix}0\\0\\0.08\end{bmatrix}\mathrm m
+ =\begin{bmatrix}-0.20\\0.40\\2.08\end{bmatrix}\mathrm m .
+\]
+因此，标记在质心后方 $0.20\,\mathrm m$、右方 $0.40\,\mathrm m$、下方 $2.08\,\mathrm m$。这里的旋转矩阵 $\mathbf{R}_{bc}$ 把相机系分量换成FRD系分量，平移向量给出光心在FRD系中的位置。两者合称相机相对于机身的\textbf{外参}（extrinsic parameters）。
+
+回到开头的问题。单凭标记在画面中的移动，分不清平移和转动。设标记固定，两次曝光时飞机质心在NED系中的位置为 $\boldsymbol t_1,\boldsymbol t_2$。利用每次曝光时的相机外参求得 $\boldsymbol p_{b,1},\boldsymbol p_{b,2}$。按式~\eqref{eq:bodypoint}，从地图原点走到同一个标记，两次到达的终点相同，故
+\[
+ \boldsymbol t_1+\mathbf R_1\boldsymbol p_{b,1}
+ =\boldsymbol t_2+\mathbf R_2\boldsymbol p_{b,2},\qquad
+ \boldsymbol t_2-\boldsymbol t_1
+ =\mathbf R_1\boldsymbol p_{b,1}-\mathbf R_2\boldsymbol p_{b,2}.
+\]
+例如飞机始终水平朝北，第一帧中标记在质心右侧 $0.40\,\mathrm m$，第二帧中只偏右 $0.30\,\mathrm m$，则飞机向东移动了 $0.10\,\mathrm m$。若机头也转了，两帧的“右侧”就指向不同方向，必须先用各自的旋转矩阵把两支箭头换到同一组轴上。
+\endgroup

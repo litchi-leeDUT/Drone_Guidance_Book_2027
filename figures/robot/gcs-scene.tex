@@ -1,0 +1,350 @@
+% !TeX root = ../../main.tex
+% 地面站场景。坐标单位 0.5 pt，右、下为正。主书与独立图共用此文件。
+\begingroup%
+% 胸标命令来自 robot.tex。
+\definecolor{gcInk}{HTML}{262A33}%
+\definecolor{gcEdge}{HTML}{54555B}%
+\definecolor{gcLine}{HTML}{AFCFEB}%
+\definecolor{gcBlue}{HTML}{167CD0}%
+\definecolor{gcNavy}{HTML}{143859}%
+\definecolor{gcAqua}{HTML}{60F3F4}%
+\definecolor{gcBluegray}{HTML}{535D70}%
+\definecolor{gcGreen}{HTML}{009D83}%
+\definecolor{gcGold}{HTML}{FFB916}%
+\definecolor{gcChair}{HTML}{528BCE}%
+\definecolor{gcSky}{HTML}{7CCFFF}%
+\definecolor{gcLight}{HTML}{E1F3FF}%
+\definecolor{gcShell}{HTML}{EFEFF3}%
+\definecolor{gcSteel}{HTML}{B6B9C4}%
+\begin{tikzpicture}[x=.5pt,y=-.5pt,line cap=round,line join=round,
+  every node/.style={inner sep=0pt,outer sep=0pt,text=gcNavy,font=\sffamily\bfseries\fontsize{9}{10}\selectfont},
+  ink/.style={draw=gcInk,line width=2pt},
+  rim/.style={draw=gcEdge,line width=2.25pt},
+  edge/.style={draw=gcInk,line width=1.45pt},
+  whitecase/.style={rim,top color=white,bottom color=gcShell},
+  metal/.style={ink,top color=gcSteel,bottom color=gcBluegray},
+  shell/.style={ink,top color=white,bottom color=gcShell},
+  dark/.style={ink,top color=gcBluegray,bottom color=gcInk},
+  glow/.style={draw=gcAqua,line width=2.6pt},
+  panel/.style={draw=gcLine,line width=1pt,rounded corners=5pt,fill=gcLight!19},
+  icon/.style={draw=gcBlue,line width=1.35pt},
+  glass/.style={draw=gcNavy,line width=1pt}]
+\path[use as bounding box](0,0) rectangle(1448,1086);
+% 椅背与脚轮
+\path[ink,top color=gcChair!80,bottom color=gcChair!70!gcNavy]
+ (154,715)..controls(89,711)and(67,749)..(84,813)
+ --(102,899) ..controls(109,925)and(137,931)..(174,918)
+ --(269,845)--(255,722)--cycle;
+\path[fill=gcChair!65!gcNavy] (152,716)..controls(122,714)and(105,736)..(113,766)
+ --(146,921)--(238,898)--(248,735)--cycle;
+\draw[edge] (127,724)..controls(104,740)and(110,757)..(117,787)--(146,918);
+\path[dark] (198,960) rectangle (235,1031);
+\path[ink,fill=gcEdge] (124,1036) ..controls (124,1015)..(149,1010) ..controls (215,995)..(287,1010)
+ ..controls (313,1014)..(313,1036) --(294,1036) ..controls (227,1019)..(139,1036)--cycle;
+\path[dark](207,1005)--(226,1006)--(234,1044)--(200,1044)--cycle;
+\foreach \w in {136,216,297}{\path[ink,top color=gcEdge,bottom color=gcInk!85](\w,1049) circle(20);}
+\path[ink,top color=gcChair,bottom color=gcChair!75!gcNavy] (162,917)
+ ..controls (120,916) and (119,934)..(123,956) ..controls (127,977) and (149,973)..(204,973)
+ --(337,973)--(333,908)--cycle;
+\fill[white,opacity=.18](131,929)..controls (163,908)..(215,914)--(268,940)..controls (139,951)..(131,929);
+% 桌腿、坐姿和远侧机靴
+\foreach \xp/\yp in {508/1027,955/1074,1122/1027}{
+ \path[ink,rounded corners=4pt,top color=gcBluegray!80,bottom color=gcSteel!65!white]
+  (\xp,873) rectangle (\xp+51,\yp);}
+% 远侧小腿及圆头靴
+\path[rim,fill=zyPanel](279,862)..controls (372,864) and (427,870)..(439,990)
+ --(392,1029)--(324,931)--cycle;
+\path[rim,fill=white](344,902)--(379,904)..controls (402,919)..(401,943)
+ --(413,959)..controls (406,971)..(385,979)--(360,943)--cycle;
+\path[fill=zyShade!85](354,927)--(384,927)..controls (386,960)..(418,1001)--(391,1019)--cycle;
+\path[rim,fill=zyBoot](380,1011)
+ ..controls (393,986) and (412,1002)..(433,986)
+ ..controls (462,965) and (493,991)..(495,1029)
+ ..controls (498,1056) and (470,1062)..(426,1061)
+ ..controls (381,1060)..(378,1043)--cycle;
+\path[fill=zyNight](389,1006) ..controls (397,1047) and (466,1061)..(489,1041)
+ ..controls (483,1062)..(397,1057)--cycle;
+% 工作台和键盘
+\path[ink,top color=gcShell,bottom color=gcSteel]
+ (283,814)--(1173,817) ..controls (1210,816)..(1206,844) ..controls (1206,856)..(1196,859)
+ --(1060,918) ..controls (1046,925)..(1017,925)--(280,925)--cycle;
+\path[fill=white,opacity=.62] (288,816)--(1170,819) ..controls (1189,819)..(1196,826)
+ --(1040,891) ..controls (1030,895)..(1007,895)--(280,895)--cycle;
+\path[draw=gcNavy,line width=1.9pt,fill=gcChair!76,rounded corners=5pt]
+ (437,858)--(591,862)--(557,887)--(374,887)--cycle;
+\path[dark] (804,745)--(909,745)--(909,795) --(950,796)
+ ..controls (973,797)..(972,820)--(730,817) ..controls (731,793)..(756,794)--(805,794)--cycle;
+\draw[gcSteel!60,line width=2pt] (742,803)..controls (747,798)..(767,798)--(945,801);
+\path[dark,rounded corners=4pt](541,848)--(597,809)--(857,814)--(857,825)--(820,862)--(541,855)--cycle;
+\path[ink,fill=gcBluegray!68,rounded corners=4pt](541,846)--(597,807)--(859,811)--(818,856)--cycle;
+\begin{scope}[shift={(599,817)},x={(.5pt,-.006pt)},y={(-.55pt,-.50pt)}]
+\foreach \i in {0,...,8}\foreach \j in {0,1}{\path[edge,fill=gcSteel!60!gcBluegray](26*\i,11*\j) --++(25,0)--++(0,10)--++(-25,0)--cycle;}
+\end{scope}
+% 屏幕外框
+\path[ink,top color=gcBluegray!75,bottom color=gcBluegray]
+ (544,418)..controls (549,388)..(579,386)--(1216,365)..controls (1242,364) and (1259,379)..(1257,405)
+ --(1240,744)..controls (1238,778)..(1203,775)--(535,768)..controls (499,768)..(505,732)--cycle;
+\path[fill=gcInk!83,rounded corners=11pt](558,397)--(1242,374)--(1223,763)--(511,754)--cycle;
+\def\gcScreen{(561,423)..controls (563,407)..(582,407)--(1207,387)..controls (1227,386)..(1225,403)
+ --(1211,739)..controls (1211,754)..(1193,753)--(539,747)..controls (519,747)..(523,729)--cycle}
+\path[fill=white]\gcScreen;
+\begin{scope}
+\clip\gcScreen;
+\path[top color=gcBlue,bottom color=gcBlue!77] (548,389)--(1237,371)--(1237,438)--(548,453)--cycle;
+\end{scope}
+\draw[draw=gcNavy,line width=1.6pt]\gcScreen;
+\node[rotate=1.6,text=white,font=\sffamily\bfseries\fontsize{14}{16}\selectfont]at(666,429){GCS};
+\node[rotate=1.6,text=white,font=\sffamily\bfseries\fontsize{10.5}{12}\selectfont]at(872,423){地面站 (Ground Control Station)};
+\foreach \u in {1147,1171,1195}\fill[gcSky!48] (\u,415) circle(7.5);
+\begin{scope}[shift={(601,430)},rotate=-43]
+\path[fill=white](-16,0) ..controls (-14,16) and (14,16)..(16,0)--cycle;
+\draw[white,line width=1.2pt](0,2)--(0,-7) (-6,-9)..controls (0,-15)..(6,-9) (-10,-13)..controls (0,-23)..(10,-13);
+\end{scope}
+\fill[white] (585,446)--(593,437)--(604,446)--cycle;
+% 遥测数据链路
+\foreach \u/\v/\lbl in {638/485/传感器,797/483/飞控,958/480/通信链路,1134/477/地面站}{
+ \begin{scope}[shift={(\u,\v)}]
+ \path[panel](-63,-19)rectangle(63,19);
+ \node at(15,0){\lbl};
+ \end{scope}}
+\foreach \u/\v in {720/485,875/482,1043/479}{
+ \draw[gcGreen,line width=2pt](\u-13,\v)--(\u+9,\v);
+ \fill[gcGreen](\u+14,\v)--(\u+2,\v-7)--(\u+2,\v+7)--cycle;}
+\draw[icon] (604,494)--(604,486);
+\fill[gcBlue](604,485)circle(3);
+\foreach \r in {7,12}\draw[icon](604-\r,485-\r*.65) ..controls (604-1.56*\r,485)..(604-\r,485+\r*.65)
+ (604+\r,485-\r*.65)..controls (604+1.56*\r,485)..(604+\r,485+\r*.65);
+\fill[gcBlue] (757,489)--(789,471)--(778,495)--(773,485)--cycle;
+% 两处无线网络图标共用同心圆弧，圆心即信号源
+\def\gcWifi#1#2#3#4{%
+ \begin{scope}[shift={(#1,#2)},scale=#3]
+ \foreach \rr in {26,50,74}{
+ \draw[gcBlue,line width=#4] plot[domain=-46:46,samples=32,variable=\ang]
+   ({\rr*sin(\ang)},{-\rr*cos(\ang)});}
+ \fill[gcBlue](0,0)circle(9);
+ \end{scope}}
+\gcWifi{915}{490}{.235}{1.38pt}
+\draw[icon,rounded corners=1pt](1090,467)rectangle(1113,483)(1101,483)--(1101,488)(1094,488)--(1109,488);
+
+% 地图、姿态仪及读数与本节示例一致
+\path[panel](562,524)--(836,522)--(821,735)--(538,732)--cycle;
+\begin{scope}
+\clip(563,525)--(835,523)--(819,734)--(539,731)--cycle;
+\foreach \x in {577,604,...,832}\draw[gcLine!55,line width=.46pt](\x,522)--(\x-22,733);
+\foreach \y in {548,575,...,730}\draw[gcLine!55,line width=.46pt](536,\y)--(840,\y+2);
+\draw[gcLine!75,line width=5pt](549,609)--(824,715);
+\end{scope}
+\draw[glass] (590,557)--(586,584)--(615,584);
+\fill[gcNavy](590,551)--(584,562)--(595,562)--cycle (621,584)--(610,578)--(610,590)--cycle;
+\node at(592,540){北};\node at(634,584){东};
+\draw[gcGreen,line width=2.7pt](568,711)--(633,711)..controls (684,711)..(684,668)--(684,575);
+\fill[gcGreen](568,711)circle(7) (684,559)--(676,581)--(684,577)--(692,581)--cycle;
+\draw[orange,line width=2.5pt](689,628)--(779,628);
+\fill[orange](788,628)--(766,619)--(771,628)--(766,637)--cycle;
+\path[draw=white,fill=red!78!black,line width=1pt](706,628)--(663,608)--(672,628)--(663,648)--cycle;
+\path[panel](830,523)--(987,521)--(982,735)--(817,735)--cycle;
+\fill[orange!28](906,619)circle(70);
+\begin{scope}\clip(906,619)circle(70);
+\fill[gcSky!55](833,540)rectangle(979,619);
+\draw[gcBlue,line width=1.05pt](834,619)--(978,619);
+\end{scope}
+\draw[glass](906,619)circle(70);
+\foreach \d in {-3,-2,-1,1,2,3}\draw[gcNavy!76,line width=.78pt](892,619+\d*16)--(920,619+\d*16);
+\draw[icon,line width=2pt](866,619)--(891,619)--(891,625) (946,619)--(921,619)--(921,625);
+\fill[gcBlue](906,619)circle(4);
+\node at(904,712){姿态仪};
+\path[panel](999,520)--(1203,518)--(1198,736)--(993,736)--cycle;
+\foreach \y/\lbl/\val in {542/横滚/0,584/俯仰/0,626/航向/90,668/地速/{2\,m/s},710/航迹角/0}{
+  \node[anchor=west] at(1054,\y){\lbl};
+  \node[anchor=east,text=gcBlue,font=\sffamily\bfseries\fontsize{10.5}{11}\selectfont]at(1188,\y){\val\ifnum\y=668\else\textdegree\fi};
+  \ifnum\y<710 \draw[gcLine,line width=.7pt](1006,\y+20)--(1195,\y+20);\fi}
+\draw[glass] (1018,547) ..controls (1018,531) and (1038,531)..(1038,547) (1015,545)--(1018,549)--(1021,545) (1035,545)--(1038,549)--(1041,545)
+ (1015,591)--(1036,575)--(1036,591)--cycle (1012,673)..controls (1012,655) and (1038,655)..(1038,673)(1025,673)--(1031,664)
+ (1013,715)--(1035,699)--(1027,722)--(1023,715)--cycle;
+\fill[gcNavy](1014,626)--(1035,613)--(1029,636)--(1024,627)--cycle;
+% 坐姿。白色髋甲、浅灰腿甲、圆头靴和外踝圆形连接件
+\path[rim,fill=white] (170,851)
+ ..controls (164,910) and (202,950)..(276,955)
+ --(303,1036)--(378,1018)
+ ..controls (367,955) and (376,922)..(326,893) ..controls (292,865)..(263,856)--cycle;
+\path[fill=zyShade!55](173,878)..controls (188,915) and (221,932)..(268,935)--(275,952)
+ ..controls (222,950) and (180,918)..(173,878);
+\def\gcLeg{(211,933)..controls (220,900) and (253,879)..(287,884)
+ ..controls (311,885)..(329,897) ..controls (367,921) and (369,940)..(377,1015)
+ --(302,1038)--(277,955) ..controls (237,952)..(211,933)}
+\path[fill=zyPanel]\gcLeg;
+\begin{scope}
+\clip\gcLeg;
+\path[rim,fill=white](189,897) ..controls (231,886) and (264,884)..(296,903)
+ --(291,921) ..controls (313,934)..(319,952)
+ ..controls (305,963)..(270,968)--(203,954)--cycle;
+\path[fill=zyShade!88](211,901)..controls (247,941) and (296,930)..(304,965)
+ --(329,1020)--(292,1032)--(250,961)--(201,936)--cycle;
+\end{scope}
+\draw[rim]\gcLeg;
+\path[rim,fill=zyBoot] (291,1026)
+ ..controls (302,1003) and (333,1016)..(350,1003)
+ ..controls (381,980) and (420,995)..(427,1036)
+ ..controls (432,1068) and (394,1076)..(355,1076)
+ ..controls (313,1076) and (283,1062)..(291,1026)--cycle;
+\path[fill=zyNight] (292,1035) ..controls (334,1068)..(395,1064)
+ ..controls (409,1063) and (417,1059)..(422,1053)
+ ..controls (409,1081) and (279,1084)..(292,1035);
+\begin{scope}[shift={(304,1003)},rotate=10]
+\path[rim,fill=zyGray](0,0)ellipse(25 and 32);
+\path[draw=gcEdge,line width=1.9pt,fill=white](-2,0)ellipse(16 and 22);
+\end{scope}
+% 远侧手臂，手背和前臂保持相切
+\path[whitecase] (348,733) ..controls (375,738)..(409,781)
+ ..controls (443,765) and (492,758)..(513,782) ..controls (538,810) and (505,834)..(478,824)
+ ..controls (453,814) and (426,822)..(396,836) ..controls (358,838)..(340,809)--cycle;
+\path[fill=zyShade!65](371,782)..controls (394,826)..(414,814)..controls (490,802)..(505,821)..controls (480,818)..(396,835)..controls (366,835)..(371,782);
+\draw[glow](401,778)--(405,796)--(425,784)--(448,784)--(459,766);
+\fill[gcAqua](425,784)circle(7.2);
+\draw[rim](467,807)..controls (470,798) and (479,793)..(486,798);
+% 躯干及胸甲
+\path[whitecase](170,852) ..controls (179,817) and (194,765)..(228,724)
+ --(354,711) ..controls (401,743)..(385,860) ..controls (290,852)..(199,862) ..controls (175,879)..(170,852);
+\path[fill=zyShade](202,858) ..controls (215,811)..(237,786)--(248,854)--cycle;
+\path[rim,fill=zyShell] (259,716) ..controls (302,749)..(305,806)
+ ..controls (306,810) and (311,811)..(321,811)--(370,808) ..controls (380,807) and (383,803)..(384,797)
+ ..controls (390,746)..(355,715)--cycle;
+\path[fill=zyShade!55](280,731)..controls (326,757)..(377,744)--(365,726)--cycle;
+% 复用机器人母版的书页、字形、书脊和电路端点
+\begin{scope}[shift={(309,747)},xslant=-.045,xscale=.121,yscale=.116]
+\colorlet{zyMark}{gcBluegray!55}
+\zyBadge
+\end{scope}
+% 鼠标及近侧手臂，圆弧手套与独立的拇指弧线
+\path[dark](413,863)..controls (404,810) and (516,808)..(524,864)..controls (500,884)..(413,863);
+\draw[glow](491,837)..controls (501,840)..(511,851);
+\path[whitecase] (225,779)
+ ..controls (237,722) and (280,743)..(301,787)
+ ..controls (309,803) and (312,822)..(329,822)
+ ..controls (361,822) and (392,813)..(416,805)
+ ..controls (447,794) and (484,807)..(485,833)
+ ..controls (486,853) and (465,868)..(442,862)
+ ..controls (431,875) and (417,877)..(405,873)
+ ..controls (367,887) and (303,895)..(267,869)
+ ..controls (235,847) and (218,812)..(225,779)--cycle;
+\path[fill=zyShade!55](227,797)
+ ..controls (241,839) and (269,862)..(299,869)
+ ..controls (340,881) and (365,873)..(389,865)
+ ..controls (369,881) and (339,887)..(310,881)
+ ..controls (271,876) and (231,844)..(227,797);
+\draw[glow](225,811)--(251,799)--(266,824)--(286,842)--(270,865);
+\fill[gcAqua](266,824)circle(8.5);
+\path[fill=gcEdge](404,875) ..controls (367,861) and (384,823)..(410,807)
+ ..controls (388,831) and (378,856)..(408,871)--cycle;
+\draw[rim](442,862)..controls (447,856) and (446,850)..(440,846);
+% 耳翼与头盔
+\path[shell] (291,389)..controls (296,326)..(313,314)--(339,309)--(358,319)
+ ..controls (391,365)..(426,429)--cycle;
+\fill[gcSteel!45](296,365)--(314,320)..controls (318,379)..(340,393)--cycle;
+\fill[gcEdge!43] (344,340)ellipse(10 and 11);
+\draw[gcSteel!65,line width=1.45pt](371,373)--(388,368)(380,389)--(397,384)(390,402)--(405,397);
+\path[shell] (77,548)..controls (77,443)..(117,329)--(141,317)--(175,325) ..controls (194,362)..(220,428)--cycle;
+\fill[gcEdge!43](146,352)circle(11.5);
+\draw[gcSteel!65,line width=1.45pt](102,386)..controls (119,392)..(134,394)(98,404)..controls (113,410)..(130,412)(94,421)..controls (111,427)..(126,429);
+\path[metal](467,498)..controls (522,504) and (525,621)..(482,636)--cycle;
+\def\gcHead{(142,499) ..controls (165,430) and (218,386)..(276,381)
+ ..controls (276,368)..(279,360) ..controls (297,364)..(330,386)
+ ..controls (443,400) and (513,510)..(501,602)
+ ..controls (491,714) and (379,742)..(258,735)
+ ..controls (184,729) and (143,705)..(112,671)--cycle}
+\path[fill=white]\gcHead;
+\begin{scope}\clip\gcHead;
+\path[fill=zySoft] (217,420)..controls (247,415)..(276,417)..controls (303,431)..(331,457)..controls (304,461)..(264,458)--cycle
+ (369,410)..controls (394,405)..(418,410)--(411,442)..controls (397,451)..(368,453)--cycle
+ (276,354)..controls (275,388)..(293,409)--(347,443)..controls (373,392)..(316,364)--cycle;
+\draw[zySoft,line width=3pt](344,434)--(370,493);
+\fill[zySoft](370,493)circle(10);
+\path[top color=gcShell,bottom color=zyShade!58](118,624)..controls (175,723) and (388,742)..(487,654)--(386,755)--(117,738)--cycle;
+\draw[glow](179,431)..controls (211,453)..(236,477)--(276,480)--(313,518)
+ (436,429)--(434,458)--(419,469)--(411,525)
+ (243,738)--(266,693)--(292,686)--(304,664)
+ (460,655)--(473,688);
+\end{scope}
+\draw[ink]\gcHead;
+% 耳机
+\path[ink,top color=zyPanel,bottom color=zyShell] (80,547) ..controls (132,441) and (237,524)..(224,621)
+ ..controls (219,696) and (157,715)..(101,677)--cycle;
+\draw[glow](105,519) ..controls (140,514) and (166,548)..(181,596)--(202,596)--(218,642);
+\begin{scope}[shift={(113,605)},rotate=12]
+\path[ink,top color=gcSteel,bottom color=gcSteel!88!gcInk] (0,0)ellipse(55 and 78);
+\path[edge,fill=gcShell](-4,0)ellipse(34 and 58);
+\end{scope}
+% 面罩和发光表情
+\path[edge,top color=zyRim,bottom color=zyLine] (235,568)
+ ..controls (224,512) and (280,507)..(315,504)
+ ..controls (342,500) and (348,525)..(389,518)
+ ..controls (425,514) and (413,488)..(459,494)
+ ..controls (497,498) and (507,561)..(499,610)
+ ..controls (494,663) and (455,679)..(389,682)
+ ..controls (263,687) and (254,660)..(235,568)--cycle;
+\path[fill=zyDark] (251,568) ..controls (241,522) and (296,520)..(319,518)
+ ..controls (345,514) and (352,539)..(394,533)
+ ..controls (426,529) and (427,500)..(459,508)
+ ..controls (484,513) and (495,572)..(488,613)
+ ..controls (481,658) and (444,668)..(377,669)
+ ..controls (273,671) and (272,652)..(251,568)--cycle;
+\begin{scope}[rotate around={3:(353,596)}]
+\path[fill=gcAqua,rounded corners=7.5pt](335,563)rectangle(365,630);
+\path[fill=gcAqua,rounded corners=6pt](448,552)rectangle(472,619);
+\path[fill=gcAqua](387,629)--(433,626) ..controls (431,659) and (389,662)..(387,629);
+\end{scope}
+\path[fill=gcGold,rounded corners=2pt] (407,344)--(407,301)--(431,306)--(415,345)--cycle
+ (427,357)--(455,322)--(469,340)--(434,364)--cycle
+ (446,378)--(487,361)--(490,385)--(446,386)--cycle;
+
+% 无线电波和飞行方向
+\gcWifi{878}{345}{1}{5.4pt}
+\draw[gcSky,line width=3.5pt,dash pattern=on 11pt off 8pt](492,278)..controls (590,181) and (746,154)..(904,163);
+\fill[gcSky!53!gcBlue](927,163)--(890,142)--(894,163)--(889,182)--cycle;
+% 四片桨盘、轮毂与电机
+\def\gcDisk#1#2#3#4{%
+ \begin{scope}[shift={(#1,#2)},rotate=-#3,scale=#4]
+  \path[draw=gcSky,line width=2pt,fill=gcLight] (0,0)ellipse(95 and 24);
+  \fill[white](0,0)ellipse(90 and 21);
+  \fill[gcSky!26](0,0)ellipse(85 and 18);
+  \foreach \flip in {1,-1}{
+   \begin{scope}[xscale=\flip,yscale=\flip]
+    \fill[gcSky!54](0,-3)..controls (32,-10) and (76,-17)..(80,-7) ..controls (81,2) and (34,7)..(0,3)--cycle;
+   \end{scope}}
+ \end{scope}}
+\def\gcMotor#1#2#3#4{%
+ \begin{scope}[shift={(#1,#2)},rotate=-#3,scale=#4]
+  \path[edge,top color=gcSky!55!white,bottom color=gcBluegray](-14,5)--(-14,-3)..controls (-14,-14) and (14,-14)..(14,-3)--(14,5)--cycle;
+  \path[dark](-18,18)--(-18,10) ..controls (-18,0) and (18,0)..(18,10)--(18,18)--cycle;
+  \path[edge,top color=white,bottom color=gcSteel] (-25,42)--(-25,20)..controls (-25,9) and (25,9)..(25,20)--(25,42)--cycle;
+  \path[edge,fill=gcEdge](0,42)ellipse(24.7 and 8);
+ \end{scope}}
+% 远侧桨盘在机臂后方，电机外壳包住臂端
+\gcDisk{982}{131}{16}{.88}
+\gcDisk{1250}{227}{16}{.88}
+\path[dark](971,150)--(1109,148)--(1098,177)--(971,169)--cycle;
+\path[shell](1174,151)--(1307,170)--(1301,190)--(1168,192)--cycle;
+\path[dark](1176,179)--(1250,248)--(1237,264)--(1162,208)--cycle;
+\draw[glow,line width=3.4pt](1001,161)--(1030,162)(1211,229)--(1225,240);
+\gcMotor{982}{131}{16}{.88}
+\gcMotor{1250}{227}{16}{.88}
+\gcDisk{1314}{149}{16}{.88}
+\gcMotor{1314}{149}{16}{.88}
+\path[shell](1074,157)..controls (1086,101) and (1147,108)..(1183,128)
+ ..controls (1225,147)..(1209,184)..controls (1201,207)..(1177,218)--(1100,203)..controls (1065,201)..(1074,157);
+\draw[gcSteel,line width=1.7pt](1132,115)--(1147,134)--(1193,149)--(1194,139);
+\draw[gcBluegray,line width=5.1pt](1146,159)--(1183,173);
+\draw[gcAqua,line width=2.9pt](1146,159)--(1183,173);
+\begin{scope}[shift={(1151,202)},rotate=-19]
+ \path[dark,rounded corners=6pt](-40,-24)rectangle(35,21);
+ \path[metal,rounded corners=5pt](-29,-16)rectangle(26,20);
+ \path[ink,fill=zyDark](5,1)circle(13);
+ \fill[gcGreen!70!gcBlue](5,1)circle(6);
+ \fill[gcAqua](4,0)circle(3);
+ 
+\end{scope}
+\path[shell](1038,76)--(1121,135)..controls (1118,146) and (1111,157)..(1098,162)--(1026,91)--cycle;
+\gcDisk{1046}{53}{16}{.88}
+\gcMotor{1046}{53}{16}{.88}
+\end{tikzpicture}%
+\endgroup

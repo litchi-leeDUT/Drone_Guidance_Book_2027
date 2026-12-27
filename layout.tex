@@ -1,0 +1,156 @@
+% !TeX root = main.tex
+\usepackage[paperwidth=210mm,paperheight=285mm,hmargin=25mm,
+  top=25mm,bottom=25mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,enumitem,caption,fancyhdr,tikz}
+\usepackage{listings}
+\usepackage{needspace,placeins}
+\usepackage{wrapfig}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\BookName}{无人机开发与实战}
+\newcommand{\ClubName}{大连理工大学“知远道”无人机俱乐部}
+\hypersetup{pdftitle={\BookName},pdfauthor={\ClubName}}
+
+% Windows 优先使用宋体、黑体，其他环境可使用 TeX Live 的 Fandol 字体。
+\IfFontExistsTF{SimSun}{\setCJKmainfont{SimSun}[BoldFont=SimHei]}{}
+\IfFontExistsTF{SimHei}{\setCJKsansfont{SimHei}[BoldFont=SimHei]}{}
+\setmainfont{Latin Modern Roman}
+% 页眉标题（中英文、数字）使用 FandolKai 仿斜体；页码保持正文字体。
+\newfontfamily\bookheaderfont{FandolKai-Regular.otf}[AutoFakeSlant=0.2]
+\newCJKfontfamily\bookheadercjk{FandolKai-Regular.otf}[AutoFakeSlant=0.2]
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\linespread{1.34}
+\raggedbottom
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+% 三线表：顶线、底线为 1.5 pt，表头下方的中线为 0.75 pt。
+\setlength{\heavyrulewidth}{1.5pt}
+\setlength{\lightrulewidth}{0.75pt}
+\setlength{\aboverulesep}{3pt}
+\setlength{\belowrulesep}{3pt}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+% 放宽版面中图表与正文的比例限制，减少图表被整页推迟产生的空白。
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+% 章号、章名分行左排。篇、章、节均使用黑色。
+\ctexset{
+  chapter={
+    name={Chapter\space,},number=\arabic{chapter},aftername=\par\vspace{14pt},
+    format=\raggedright,
+    nameformat=\rmfamily\bfseries\fontsize{21}{25}\selectfont,
+    titleformat=\sffamily\fontsize{24}{30}\selectfont,
+    beforeskip=48pt,afterskip=29pt,pagestyle=bookstyle},
+  section={format=\raggedright\bfseries\zihao{4},aftername=\quad,
+    beforeskip=16pt,afterskip=7pt},
+  subsection={format=\raggedright\bfseries\zihao{-4},aftername=\quad,
+    beforeskip=12pt,afterskip=5pt}
+}
+% 偶数页：页码在外侧、章名在内侧；奇数页：节名在内侧、页码在外侧。
+\fancypagestyle{bookstyle}{%
+  \fancyhf{}%
+  \fancyhead[L]{\ifodd\value{page}\small\bookheaderfont\bookheadercjk\itshape\rightmark\else\small\thepage\fi}%
+  \fancyhead[R]{\ifodd\value{page}\small\thepage\else\small\bookheaderfont\bookheadercjk\itshape\leftmark\fi}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{bookstyle}
+\renewcommand{\chaptermark}[1]{\markboth{CHAPTER~\thechapter.\quad #1}{CHAPTER~\thechapter.\quad #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\quad #1}}
+\captionsetup{font=normalsize,labelsep=colon,skip=7pt}
+\captionsetup*[table]{position=top,labelsep=quad,skip=6pt}
+\newcounter{example}[chapter]
+\renewcommand{\theexample}{\thechapter.\arabic{example}}
+\newcommand{\exampletitle}[1]{\par\addvspace{9pt}\refstepcounter{example}%
+  \noindent\textbf{例~\theexample\quad #1}\quad\ignorespaces}
+% 电机章节及各节共用的插图与参考资料引用格式。
+\newcommand{\motfig}[2]{\begin{figure}[!ht]\centering #2\caption{#1}\end{figure}}
+\newcommand{\cmotor}[1]{\textsuperscript{\hyperref[mref:#1]{[#1]}}}
+\setlist[enumerate]{leftmargin=2.4em,itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% 图题只写名称，不加句号。必要的方向、单位与符号说明标入图内。
+% 目录直接读取章、节、小节标题。章号用阿拉伯数字，正文沿用 Chapter 样式。
+\ctexset{chapter/tocline={\protect\numberline{\thechapter}#2}}
+\setcounter{tocdepth}{2}
+\hypersetup{hidelinks,pdfborder={0 0 0},linktoc=all}
+\makeatletter
+% 兼容上一次编译留在 .aux 中的旧目录记录。
+\providecommand{\bookrecord}[4]{}
+\newcommand{\bookcontents}{%
+  \begingroup
+  \markboth{目录}{目录}%
+  \pagestyle{plain}%
+  \vspace*{10pt}%
+  {\parindent=0pt\raggedright\sffamily\zihao{2}目录\par}%
+  \vspace{27pt}%
+  \def\@dotsep{4.8}%
+  \def\@pnumwidth{2.1em}%
+  \def\@tocrmarg{2.85em}%
+  \@starttoc{toc}\clearpage%
+  \endgroup}
+\renewcommand*{\l@chapter}[2]{%
+  \par\addpenalty{-250}\addvspace{10pt}%
+  \begingroup
+  \setlength{\@tempdima}{1.55em}%
+  \parindent=0pt\rightskip=\@pnumwidth\parfillskip=-\@pnumwidth
+  \leftskip=\@tempdima
+  \noindent\hskip-\leftskip\bfseries #1\nobreak\hfil
+  \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+  \endgroup\penalty\@highpenalty}
+\renewcommand*{\l@section}{%
+  % 页末空间不足时，将节标题与紧随的小节一起移至下一页。
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<6\baselineskip\newpage\fi
+  \@dottedtocline{1}{1.55em}{2.6em}}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{4.15em}{3.45em}}
+% 预留章节没有正文，保留标题，不添加跳转或虚构页码。
+\newcommand{\plannedchapter}[2]{\l@chapter{\numberline{#1}#2}{}}
+\newcommand{\plannedsection}[2]{%
+  \par\noindent\hspace*{1.55em}\makebox[2.6em][l]{#1}#2\par}
+\newcommand{\plannedappendix}[1]{\l@chapter{附录\quad #1}{}}
+\makeatother
+\newcommand{\bookchapter}[2]{%
+  \if\relax\detokenize{#2}\relax
+    \stepcounter{chapter}%
+    \addtocontents{toc}{\protect\plannedchapter{\thechapter}{#1}}%
+  \else
+    \chapter{#1}\label{book:\arabic{chapter}}%
+    #2%
+  \fi}
+\newcommand{\booksection}[1]{\section{#1}\label{outline:\thesection}}
+\newcommand{\minor}[1]{\par\Needspace{3\baselineskip}\addvspace{8pt}\noindent\textbf{#1}\quad\ignorespaces}
+\definecolor{Base}{HTML}{225B9D}
+\definecolor{Change}{HTML}{BC521D}
+\definecolor{Measured}{HTML}{00786F}
+\definecolor{Grid}{HTML}{CED9E2}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\tikzset{eng/.style={font=\small,>=Stealth,line width=.55pt},
+  unit/.style={draw,minimum width=23mm,minimum height=9mm,align=center,fill=Base!5,draw=Base!82},
+  flow/.style={-Stealth,semithick,draw=Base},dim/.style={Stealth-Stealth,thin}}
+% 行间公式默认为 displaystyle，行内公式也统一采用该样式。
+\AtBeginDocument{\everymath\expandafter{\the\everymath\displaystyle}}
+% 已有文字的节才排入书稿；其余保留节号，便于分节写作。
+\newcommand{\component}[2]{%
+  \if\relax\detokenize{#2}\relax
+    \stepcounter{section}%
+    \addtocontents{toc}{\protect\plannedsection{\thesection}{#1}}%
+  \else
+    \FloatBarrier\Needspace{6\baselineskip}\booksection{#1}\input{parts/engineering/#2}%
+  \fi}
+\definecolor{Iron}{HTML}{42566F}
+\definecolor{Copper}{HTML}{C36224}
+\definecolor{Magnet}{HTML}{AC3F40}
+\definecolor{Alloy}{HTML}{DAE4EC}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+\tikzset{lead/.style={draw=Iron,thin},markend/.style={circle,fill=Iron,inner sep=1.1pt},
+ curve/.style={line width=1.25pt,line join=round,line cap=round},
+ axis/.style={->,Iron,line width=.65pt}, wire/.style={draw=Copper,thick}}
+
+\lstdefinestyle{simulation}{language=Python,basicstyle=\small\ttfamily,
+ keywordstyle=\color{Base}\bfseries,stringstyle=\color{Measured},showstringspaces=false,
+ columns=fullflexible,keepspaces=true,frame=leftline,rulecolor=\color{Base!65},
+ xleftmargin=1.5em,framesep=6pt,aboveskip=6pt,belowskip=5pt}

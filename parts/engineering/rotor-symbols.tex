@@ -1,0 +1,27 @@
+% !TeX root = ../../main.tex
+% 盘面和两片桨叶。短弧表示扫掠范围，叶片的瞬时相位不表示旋向。
+% 平面图：中心 x、y，半径，叶片方位，线宽（pt）。
+\newcommand{\UavDisk}[5]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \draw[Iron!67,fill=Alloy!62,line width=.46pt](0,0)circle(#3);
+ \foreach \sweep in {0,180}{
+ \draw[Base!46,line cap=round,line width=.45pt]({#4+23+\sweep}:{.82*#3})arc({#4+23+\sweep}:{#4+75+\sweep}:{.82*#3});}
+ \draw[Iron!70,line cap=round,line width=#5pt]({#4+180}:{.83*#3})--({#4}:{.83*#3});
+ \fill[Iron](0,0)circle[radius={.87*#5*1pt}];
+ \end{scope}}
+% 斜视图：所有曲线和端点由同一对三维基向量投影，避免刚性桨叶跑出桨盘。
+\newcommand{\UavDiskXYZ}[6]{%
+ \draw[Iron!68,fill=Alloy!62,line width=.46pt]
+ plot[variable=\angDisk,domain=0:360,samples=32]
+ ({#1+(#4)*cos(\angDisk)},{#2+(#4)*sin(\angDisk)},#3)--cycle;
+ \draw[Iron!68,line cap=round,line width=#6pt]
+ ({#1-.82*(#4)*cos(#5)},{#2-.82*(#4)*sin(#5)},#3)--
+ ({#1+.82*(#4)*cos(#5)},{#2+.82*(#4)*sin(#5)},#3);
+ \fill[Iron](#1,#2,#3)circle[radius={.88*#6*1pt}];}
+% 侧视图：在扁椭圆里画两片桨叶的可见投影。
+\newcommand{\UavSideDisk}[5]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \draw[Iron!65,fill=Alloy!62,line width=.44pt](0,0)ellipse(#3 and #4);
+ \draw[Iron!76,line width=.86pt,line cap=round](-.73*#3,{-.46*#4*(#5)})--(.73*#3,{.46*#4*(#5)});
+ \fill[Iron](0,0)circle(1.03pt);
+ \end{scope}}

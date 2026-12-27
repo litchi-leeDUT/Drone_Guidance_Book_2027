@@ -1,0 +1,65 @@
+% !TeX root = ../../main.tex
+\subsection{装上螺旋桨后的转速}
+上一例先给出了角速度 $400\,\mathrm{rad/s}$，再求电机需要的电流。现在倒过来问，电机和桨都已选定，给电机施加一定的电压，转速最后会稳定在多少？这取决于电机能给出多大的转矩，也取决于空气对桨的阻碍有多大。
+
+\minor{为什么拉力近似与转速的平方成正比}
+图~\ref{fig:blade} 给出了桨叶上不同位置的切向速度。仍用 $\nu=n/60$ 表示每秒转数。设桨直径为 $D$，空气密度为 $\rho$。不同桨型的几何差异由下文的拉力系数和转矩系数一并吸收，螺距不再单独出现在公式中。在几何相似、来流条件相似的情况下，可以用桨尖的运动估计气流速度的大小。桨尖每秒走过 $\pi D\nu$ 的路程。气流的动压与空气密度和速度的平方成正比，因此动压的大小与 $\rho(\nu D)^2$ 成正比。再乘以与 $D^2$ 成正比的参考面积，便得到力的尺度 $\rho\nu^2D^4$。用无量纲的拉力系数（thrust coefficient）$C_T$ 计入叶形和流动条件的影响，可写成
+\begin{equation}
+T=C_T\rho\nu^2D^4,\qquad
+\tau_{\mathrm L}=C_Q\rho\nu^2D^5.
+\label{eq:ct}
+\end{equation}
+转矩比力多一个长度量纲，因此多出一项 $D$。$C_Q$ 是转矩系数。拉力沿轴线方向，负载转矩来自沿圆周切线方向的气动力对轴的力矩，不能直接拿轴向拉力乘以半径求阻转矩。
+
+桨吸收的机械功率为转矩与角速度的乘积。代入 $\omega=2\pi\nu$ 得
+\begin{equation}
+P_{\mathrm p}=\tau_{\mathrm L}\omega=C_P\rho\nu^3D^5,
+\qquad C_P=2\pi C_Q .
+\label{eq:cp}
+\end{equation}
+对同一副桨，若空气密度和各系数近似不变，转速提升 $10\%$，拉力约增至原来的 $1.1^2=1.21$ 倍，轴功率约增至原来的 $1.1^3=1.331$ 倍。这里的功率取在桨轴处，电池端还需计入电机和电调的损耗。\cmotor{5}
+
+$\rho\nu^3D^5$ 的单位为 $\mathrm{kg\,m^{-3}\,s^{-3}\,m^5}=\mathrm W$。若直接把每分钟转数的数值代入按每秒转数定义的公式，功率计算结果将放大 $60^3=216\,000$ 倍。先做单位换算，再取三次方，可以避免这种错误。
+
+仍取表~\ref{tab:ledger} 的电机。在同一组坐标轴上，用一条线画出电机能够提供的轴转矩，用另一条线画出桨在各个角速度下所需的转矩。两条线共用横坐标，因为直连的桨和电机转子以相同的角速度转动。只有在交点处，两边的转矩才相等。这个交点称为工作点（operating point）。
+
+\exampletitle{同一端电压下的两种负载}
+将前例的参数代入式~\eqref{eq:motorline}，令 $x=\omega/(400\,\mathrm{rad/s})$ 表示相对于参考角速度的比值。考察两种假想负载，乙的转矩系数与直径五次方的乘积为甲的两倍。三条曲线分别为
+\begin{equation*}
+\tau_{\mathrm s}=0.49-0.40x,\qquad
+\tau_{\mathrm{A}}=0.090x^2,\qquad
+\tau_{\mathrm{B}}=0.180x^2 .
+\end{equation*}
+
+\motfig{给定端电压下的稳态工作点\label{fig:operating}}{
+\begin{tikzpicture}[eng,x=.041cm,y=22cm]
+\foreach \x in {250,300,350,400,450,500}{
+\draw[Grid] (\x,0)--(\x,.26);
+\node[below] at (\x,0){$\x$};}
+\foreach \y in {0,0.05,0.10,0.15,0.20,0.25}{
+\draw[Grid] (250,\y)--(500,\y);
+\node[left] at (250,\y){\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\y}};}
+\draw[axis] (250,0)--(519,0);
+\draw[axis] (250,0)--(250,.279) node[above right]{$\tau/(\Nm)$};
+\node[below] at (388,-.018){$\omega/(\mathrm{rad/s})$};
+\draw[Base,curve] (250,.24)--(490,0);
+\draw[Change,curve] plot[domain=250:500,samples=40] (\x,{.09*(\x/400)^2});
+\draw[Measured,curve] plot[domain=250:475,samples=40] (\x,{.18*(\x/400)^2});
+\foreach \x/\y/\t in {351.22/.13878/B,400/.09/A}{
+\draw[Iron,dashed] (\x,0)--(\x,\y)--(250,\y);
+\fill[Iron] (\x,\y) circle[radius=2.4pt];
+\node[above=4pt,fill=white,inner sep=1pt] at (\x,\y){$\t$};}
+\node[Base,right,fill=white,inner sep=1.5pt] at (278,.234){电机};
+\node[Measured,left,fill=white,inner sep=1.5pt] at (450,.248){负载乙};
+\node[Change,above right,fill=white,inner sep=1.5pt] at (458,.135){负载甲};
+\end{tikzpicture}}
+
+对负载甲，$x=1$ 恰好满足平衡条件，得到交点 A。对负载乙，解一元二次方程 $0.180x^2+0.40x-0.49=0$，取正根 $x\approx0.878$，得到交点 B。角速度降至约 $351\,\mathrm{rad/s}$，电流却由 $5.0\,\mathrm A$ 增至约 $7.4\,\mathrm A$。可见转得慢的电机也可能消耗更多电能。
+
+\minor{偏离交点以后}
+沿负载甲的曲线，在 A 的左边任取一点。蓝线高于橙线，电机提供的转矩有余量，转子会加速。在 A 的右边，转矩不足，转子会减速。因此，无论转速稍高还是稍低，净转矩都促使转速回到原来的值。这就是从特性曲线判断局部稳定性的一种方法。
+
+图中的直线只在等效电压给定、未触发限流且损耗模型适用的范围内使用。交点反映转矩平衡，电机能否长时间维持这一状态，还受绕组温度等条件限制。
+
+\minor{回到悬停}
+回到第~\ref{sec:blades} 节的水平悬停状态。机身能保持高度，是因为总拉力平衡了重力。桨叶能保持转速，是因为电机的轴转矩平衡了空气对桨的阻转矩。前一个平衡解释了飞机为什么没有上升，后一个平衡解释了电机为什么还要持续做功。

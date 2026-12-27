@@ -1,0 +1,140 @@
+% !TeX root = ../main.tex
+\FloatBarrier
+\Needspace{12\baselineskip}
+\booksection{从相机画面到目标位置}
+\label{sec:zfvision}
+\subsection{采集画面与颜色分割}
+把红色圆片放在浅色纸面上，固定相机和照明。先保存一幅原图，调整阈值时反复使用同一幅图。这样才能判断变化来自算法还是拍摄条件。下面的程序只在电脑上处理图像。
+
+\minor{先检查输入}
+在 Python 中用 \texttt{cv2.VideoCapture(0)} 打开相机。调用 \texttt{read()} 后先检查成功标志和图像是否为空，再由 \texttt{frame.shape[:2]} 读取高 \(H\) 和宽 \(W\)。若设备编号不符，先核对视频设备列表。结束时调用 \texttt{release()} 释放相机。没有相机时，用 \texttt{imread} 读取保存的图像即可。
+
+\minor{为什么红色要取两段}
+OpenCV 默认按蓝、绿、红（BGR）排列彩色通道。转换到色相、饱和度、明度（hue, saturation, value，HSV）空间后，普通 8 位 \texttt{COLOR\_BGR2HSV} 的色相取值为 \(0\) 到 \(179\)。红色跨过色相环的首尾，展开后分在两端。图~\ref{fig:zfmask} 用一个色带和两幅图说明如何合并。
+
+\motfig{红色色相区间与二值掩膜\label{fig:zfmask}}{
+\begin{tikzpicture}[eng]
+\foreach \i in {0,...,179}{
+
+\pgfmathsetmacro{\zfh}{\i/180}
+\definecolor{zfHue}{hsb}{\zfh,0.78,0.88}
+\fill[zfHue](.06*\i,0)rectangle(.06*\i+.064,.34);}
+\foreach \x/\t in {0/0,.66/10,10.2/170,10.8/179}{
+\draw[Iron](\x,0)--(\x,-.12)node[below,font=\scriptsize]{\t};}
+\foreach \x/\w in {0/.66,10.2/.6}
+\draw[Iron,thick](\x,-.02)rectangle(\x+\w,.37);
+\foreach \x/\t/\bg/\red/\blue in {0/原图/Alloy/Magnet/Base,6.5/掩膜/Iron/white/Iron}{
+\fill[\bg](\x,-.86)rectangle(\x+4.3,-3.15);
+\fill[\red](\x+2.91,-1.64)circle(.53);
+\fill[\blue](\x+.55,-2.72)rectangle(\x+1.65,-1.68);
+\node[below]at(\x+2.15,-3.15){\t};}
+\draw[->,Measured,thick](4.5,-2)--node[above]{取并集}(6.3,-2);
+\draw[Change](9.12,-1.64)--(9.7,-1.64)(9.41,-1.93)--(9.41,-1.35);
+\end{tikzpicture}}
+
+\lstinputlisting[style=simulation,firstline=24,lastline=29]{parts/zf250.py}
+这组上下限是实验起点。若白纸反光也被选中，先检查饱和度。若暗处的红色消失，再查看明度。每次只改一个下限，比较目标内部和背景中的白色像素。
+
+\minor{从区域求中心}
+在掩膜中找外轮廓，按轮廓实际面积筛选候选区域。外接矩形可能包入大量背景，细长的斜线尤其明显。对选中的区域，记前景像素集合为 \(S\)。每个像素权重相同，质心就是所有横、纵坐标的平均值，
+\[
+ m_{00}=|S|,\quad m_{10}=\sum_{(u,v)\in S}u,\quad
+ m_{01}=\sum_{(u,v)\in S}v,\qquad
+ (u_c,v_c)=\left(\frac{m_{10}}{m_{00}},\frac{m_{01}}{m_{00}}\right).
+\]
+若 \(m_{00}=0\)，本帧没有有效中心。用零坐标代替会把目标丢失误判为目标移到了画面左上角。
+
+\subsection{人脸检测与连续跟踪}
+用一段经授权的人脸视频比较逐帧检测和连续跟踪。固定相机，让目标先向右移动，再短暂离开画面。每帧保留时间戳、矩形框和有效标志。
+
+\minor{逐帧检测}
+用 \texttt{CascadeClassifier} 载入配套人脸级联分类器，先用 \texttt{empty()} 检查是否成功，再把灰度图送给 \texttt{detectMultiScale}。检测器在不同位置和尺度搜索人脸，返回矩形框 \((x,y,w,h)\)。框的左上角为 \((x,y)\)，中心为 \((x+w/2,y+h/2)\)。多张脸同时出现时，用上一帧位置附近的候选框继续跟踪，避免每帧都换成面积最大的人脸。
+
+\minor{连续跟踪}
+核相关滤波（kernelized correlation filter，KCF）跟踪器需要一个初始框。用第一帧的检测框初始化，随后逐帧调用 \texttt{update}。在局部搜索区内，响应峰值的位置给出目标位移。若跟踪失败，停止输出位移，重新检测后再初始化。若当前 OpenCV 构建没有 KCF 接口，仍可完成逐帧检测并保存框序列。
+
+\motfig{同一目标的初始化、位移估计与失跟\label{fig:zftrack}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\t in {0/检测并初始化,4.5/向右移动,9/遮挡后重新检测}{
+\begin{scope}[shift={(\x,0)}]
+\fill[Alloy!48](0,0)rectangle(3.64,2.43);
+\draw[Grid,dashed](1.82,0)--(1.82,2.43);
+
+\pgfmathsetmacro{\cx}{1.82+min(1,\x)*.82}
+\fill[Iron!70](\cx,1.49)circle(.42);
+\fill[Iron!70](\cx-.76,.37).. controls(\cx-.76,1.2)and(\cx+.76,1.2)..(\cx+.76,.37)--cycle;
+\ifdim \x pt<8pt
+\draw[Measured,thick](\cx-.55,.96)rectangle(\cx+.55,2.06);
+\ifdim \x pt>0pt
+\draw[->,Change,thick](1.82,.7)--(\cx,.7);
+\fi
+\else
+\fill[Iron](1.58,0)rectangle(3.56,2.43);
+\node[white]at(2.57,1.25){无有效框};
+\fi
+\node[below]at(1.82,-.1){\t};
+\end{scope}}
+\end{tikzpicture}}
+
+若画面宽 \(640\) 像素，框的左边界为 \(400\)，宽 \(80\)，则中心比画面中线偏右 \(400+40-320=120\) 像素。比较两种方法时，在同一帧上标出人工参考中心，计算中心偏差，并单独统计漏检、失跟帧数。仅统计成功帧的平均误差会掩盖遮挡造成的影响。
+
+\FloatBarrier
+\booksection{二维码路标与下视巡线}
+\label{sec:zfline}
+\subsection{把二维码识别结果变成一次事件}
+将印有不同编号的二维码依次放入画面，用 \texttt{QRCodeDetector} 的 \texttt{detectAndDecode} 读取文本和角点。能定位四边形却读不到文本时，把本帧记作解码失败。用角点求路标位置，用文本查预先约定的路标编号，两项分别记录。
+
+同一张码会连续出现几十帧。假设连续三帧读到同一有效编号才确认，确认后锁存该编号，连续三帧未见路标才解除锁存。图~\ref{fig:zfqr} 中第 3 帧确认 A，第 4 帧仍是 A，不重复计数。三帧是本例的选择，实际延迟还取决于帧率。
+
+\motfig{连续识别与路标事件的去重\label{fig:zfqr}}{
+\begin{tikzpicture}[eng,x=1.04cm]
+\foreach \y/\t in {1.5/帧序号,.68/识别结果,-.15/确认事件}
+\node[left]at(.35,\y){\t};
+\foreach \t[count=\i] in {A,A,A,A,--,--,--,B,B,B}{
+\node[Iron]at(\i,1.5){\i};
+\fill[Base!9](\i-.44,.35)rectangle(\i+.44,1.01);
+\node[Base]at(\i,.68){\t};}
+\draw[Grid](.56,-.15)--(10.42,-.15);
+\foreach \i/\t in {3/A,10/B}
+\node[circle,fill=Measured,text=white,inner sep=2pt]at(\i,-.15){\t};
+\draw[Change](4.6,.25)--(4.6,.12)--(7.4,.12)--(7.4,.25);
+\node[below,Change]at(6,-.19){解除锁存};
+\end{tikzpicture}}
+实验只把确认事件写入日志。把同一段录像回放两次，编号顺序与事件次数应一致。未知文本不进入任务序列。
+
+\Needspace{16\baselineskip}
+\subsection{用近点和远点区分偏移与转向}
+下视相机画面上方对应机头，横坐标 \(u\) 向右，纵坐标 \(v\) 向下。沿用红色掩膜，分别在两条水平扫描线上求前景中心。画面下方为近点 \(N\)，上方为远点 \(F\)。本例以 \(W/2\) 为参考中线。
+
+\motfig{近点横向偏差与线段方向角\label{fig:zfline}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\a/\b/\t in {0/2.55/2.55/偏右且平行,4.6/1.8/2.7/近点居中且向右偏转,9.2/1.8/1.8/远点缺失}{
+\begin{scope}[shift={(\x,0)}]
+\fill[Alloy!40](0,0)rectangle(3.6,2.7);
+\draw[Iron,dashed](1.8,0)--(1.8,2.7);
+\foreach \y in {.675,2.025}\draw[Base!55](0,\y)--(3.6,\y);
+\begin{scope}\clip(0,0)rectangle(3.6,2.7);
+\ifdim \x pt>8pt
+\draw[Magnet,line width=4pt](1.8,0)--(1.8,1.38);
+\else
+\draw[Magnet,line width=4pt]({1.5*\a-.5*\b},0)--({1.5*\b-.5*\a},2.7);
+\fill[Iron](\b,2.025)circle(.07)node[above left]{\(F\)};
+\fi\end{scope}
+\fill[Iron](\a,.675)circle(.07)node[below left]{\(N\)};
+\node[below]at(1.8,-.08){\t};
+\end{scope}}
+\draw[<->,Measured,thick](1.8,1.36)--node[above]{\(e_u\)}(2.55,1.36);
+\draw[->,Measured,thick](6.4,1.58)arc(90:56.31:.905);
+\node[Measured]at(6.69,1.8){\(\alpha\)};
+\end{tikzpicture}}
+
+近点决定当前偏差 \(e_u=u_N-W/2\)。从近点指向远点，向右的增量为 \(u_F-u_N\)，向上的增量为 \(v_N-v_F\)。从画面正上方起向右为正，线段方向角为
+\[
+ \alpha=\operatorname{atan2}(u_F-u_N,\,v_N-v_F).
+\]
+在 \(480\times360\) 的图像中，若 \(N=(240,270)\)、\(F=(300,90)\)，则 \(e_u=0\)，但 \(\alpha=\arctan(60/180)\approx18.43^\circ\)。可见，近点在中线上，前方的线仍可能向右偏转。这个角在图像平面内量取，不能直接当作飞机偏航角。
+
+\lstinputlisting[style=simulation,firstline=31,lastline=41]{parts/zf250.py}
+配套程序用合成红线复现上述数值。遮住远处的线，函数应返回 \texttt{None}。这段程序假设每条扫描线只穿过一条色带。若画面有岔路，应先分离候选线段，再依据连续性选取同一路径上的近、远点。
+
+{\small\noindent\textbf{实验依据}\quad 北京博创尚和《智飞-250 无人机视觉应用实验指导书》V1.2，第 3、6--10 部分。图中数据为教学算例。\par}

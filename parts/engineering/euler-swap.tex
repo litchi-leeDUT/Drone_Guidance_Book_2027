@@ -1,0 +1,53 @@
+% 与图 eulerSequence 同一观察方向。第一幅绕右轴抬头，另两幅为等效的偏航 90 度及横滚。
+\begin{tikzpicture}[eng,scale=.95]
+\foreach \off/\step/\rollangle/\lab/\hint in {
+ 0/1/0/绕右轴转 {\color{Base}$30^\circ$}/机头朝北，抬高 $30^\circ$,
+ 5.52/2/30/绕下轴转 {\color{Measured}$90^\circ$}/机头水平朝东，右倾 $30^\circ$,
+ 11.04/3/50/绕前轴转 {\color{Change}$20^\circ$}/机头水平朝东，右倾 $50^\circ$}{
+ \begin{scope}[shift={(\off,0)}]
+ \node at (0,2.30){\lab};
+ \node[font=\footnotesize] at(0,-2.50){\hint};
+ \begin{scope}[x={(-.80cm,.24cm)},y={(.80cm,.24cm)},z={(0cm,-.925cm)}]
+ \fill[Base!3](1.35,1.35,0)--(-1.35,1.35,0)--(-1.35,-1.35,0)--(1.35,-1.35,0)--cycle;
+ \draw[Iron!65,thin,dashed](-2.02,0,0)--(2.08,0,0)node[left,text=Iron,font=\footnotesize]{北};
+ \draw[Iron!65,thin,dashed] (0,-2,0)--(0,2.06,0);
+ \draw[Iron!65,thin,dashed] (0,0,0)--(0,0,1.91);
+ \end{scope}
+ \ifnum\step=1
+  \pgfmathsetlengthmacro{\xxa}{-.8*cos(30)*1cm}
+  \pgfmathsetlengthmacro{\xya}{(.24*cos(30)+.925*sin(30))*1cm}
+  \def\yxa{.80cm}\def\yya{.24cm}
+  \pgfmathsetlengthmacro{\zxa}{-.8*sin(30)*1cm}
+  \pgfmathsetlengthmacro{\zya}{(.24*sin(30)-.925*cos(30))*1cm}
+ \else
+  \def\xxa{.80cm}\def\xya{.24cm}
+  \pgfmathsetlengthmacro{\yxa}{.80*cos(\rollangle)*1cm}
+  \pgfmathsetlengthmacro{\yya}{(-.24*cos(\rollangle)-.925*sin(\rollangle))*1cm}
+  \pgfmathsetlengthmacro{\zxa}{-.80*sin(\rollangle)*1cm}
+  \pgfmathsetlengthmacro{\zya}{(.24*sin(\rollangle)-.925*cos(\rollangle))*1cm}
+ \fi
+ \begin{scope}[x={(\xxa,\xya)},y={(\yxa,\yya)},z={(\zxa,\zya)}]
+ \draw[Iron,line width=1.4pt](-.665,-.665,0)--(.665,.665,0) (-.665,.665,0)--(.665,-.665,0);
+ \foreach \u in {-.665,.665}\foreach \v in {-.665,.665}{
+  \UavDiskXYZ{\u}{\v}{0}{.315}{7+41*\u*\v}{1.14}}
+ \draw[Iron,fill=white](-.31,-.24,0)--(.32,-.24,0)--(.48,0,0)--(.32,.24,0)--(-.31,.24,0)--cycle;
+ \draw[Change,curve,->] (0,0,0)--(2.12,0,0)node[above,inner sep=2pt]{前};
+ \draw[Base,curve,->] (0,0,0)--(0,2.12,0)node[right,inner sep=2pt]{右};
+ \draw[Measured,curve,->] (0,0,0)--(0,0,2.06)node[below left,inner sep=1pt]{下};
+ \end{scope}
+ \ifnum\step=1
+  \draw[Base,thick,->] plot[variable=\t,domain=0:29,samples=20]
+  ({-1.48*cos(\t)},{1.85*(.24*cos(\t)+.925*sin(\t))});
+ \else\ifnum\step=2
+  \draw[Change!65,densely dashed] (0,0)--(-1.28,1.24);
+  \draw[Measured,thick,->] plot[variable=\t,domain=0:89,samples=42]
+   ({1.48*(sin(\t)-cos(30)*cos(\t))},{1.85*((.24*cos(30)+.925*sin(30))*cos(\t)+.24*sin(\t))});
+  \node[Change,font=\footnotesize,above left,inner sep=1pt] at(-1.28,1.24){原前轴};
+ \else
+  \draw[Base!65,densely dashed] (0,0)--(1.30,-1.26);
+  \draw[Change,thick,->] plot[variable=\t,domain=30:49.5,samples=22]
+    ({1.5*cos(\t)},{1.875*(-.24*cos(\t)-.925*sin(\t))});
+  \node[Base,font=\footnotesize,right,inner sep=1pt] at(1.30,-1.26){原右轴};
+ \fi\fi
+ \end{scope}}
+\end{tikzpicture}

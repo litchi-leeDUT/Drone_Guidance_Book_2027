@@ -1,0 +1,96 @@
+% !TeX root = ../../main.tex
+两台电机的外形尺寸相近，一台的铭牌标有较大的 KV 值，另一台允许更大的持续电流。能不能仅凭这两行字判断谁的输出功率更大？要比较功率，必须在同一个工作状态下，同时知道转矩和转速。
+
+电机铭牌上的 KV 通常是\textbf{标称空载转速常数}，记为 $K_{\mathrm V0}$，常用单位是 $(\rpm)/\mathrm V$。厂商用它描述空载转速与端电压之比，而下面式~\eqref{eq:kv} 先用反电动势定义转速常数 $K_{\mathrm V}$；两者在忽略空载压降时近似相等。沿用上面的等效模型，记反电动势平台值为 $E$。一圈是 $2\pi$ 弧度，一分钟有 60 秒。把每分钟的转数换成每秒的弧度数，就能将转速与反电动势联系起来。
+\begin{equation}
+\omega=\frac{2\pi n}{60},\qquad
+E=k_{\mathrm e}\omega,\qquad
+K_{\mathrm V}=\frac{n}{E}=\frac{60}{2\pi k_{\mathrm e}} .
+\label{eq:kv}
+\end{equation}
+$K_{\mathrm V}$ 越大，产生同样反电动势所需的转速越高。按式~\eqref{eq:torqueconst} 的约定，同样的等效电流产生的转矩就越小。若资料给出的是相电压有效值、线电压峰值或某种驱动方式下的空载测试结果，须先核对定义才能换算。\cmotor{4}
+
+\motfig{不同转速常数下的反电动势与转速\label{fig:kv}}{
+\begin{tikzpicture}[eng,x=1.66cm,y=.375cm]
+\foreach \v in {2,4,6,8,10,12}{\draw[Grid] (0,\v) node[left,black]{$\v$}--(6,\v);}
+\foreach \v in {1,...,6}{\draw[Grid] (\v,0) node[below,black]{$\v$}--(\v,12);}
+\draw[axis] (0,0) node[below left]{0}--(6.45,0);
+\draw[axis] (0,0)--(0,13.2) node[left]{$E/\mathrm V$};
+\node[below] at (3,-1.04){$n/(10^3\,\rpm)$};
+\draw[Base,curve] (0,0)--(4.8,12) node[above]{$K_{\mathrm V}=400\,(\rpm)/\mathrm{V}$};
+\draw[Change,curve] (0,0)--(6,7.5) node[fill=white,inner sep=1.5pt] at (4.38,3.42){$K_{\mathrm V}=800\,(\rpm)/\mathrm{V}$};
+\draw[Measured,densely dashed,thick] (0,6)--(4.8,6);
+\foreach \x/\col in {2.4/Base,4.8/Change}{
+\draw[\col,dashed] (\x,6)--(\x,0);
+\fill[\col] (\x,6) circle[radius=2.3pt];
+\node[fill=white,text=\col,inner sep=2pt] at (\x,1.27){$\x$};}
+\end{tikzpicture}}
+
+沿图中 $6\,\mathrm V$ 的虚线从左向右读，蓝线与它相交在 $2400\,\rpm$ 处，橙线与它相交在 $4800\,\rpm$ 处。这里取的是反电动势。若已知的是电机两端的电压，还要扣除电阻上的压降。
+
+稳态时，令 $U$ 和 $I$ 表示导通回路的等效电压和电流，忽略开关纹波及换相过渡，则
+\begin{equation}
+n=K_{\mathrm V}(U-RI).
+\label{eq:rpm}
+\end{equation}
+空载时，电机仍需一定的电流 $I_0$ 来克服损耗。只有当 $RI_0$ 相对 $U$ 很小时，才可用 $K_{\mathrm V}U$ 估算空载转速。电池端电压还要经过电调的变换，不能在任意控制状态下直接代入上式。
+
+\minor{标称空载 KV 与反电动势常数}
+规格表常同时给出标称空载 KV 值 $K_{\mathrm V0}$、标称空载电压 $U_{\mathrm m0}$ 和空载电流 $I_{\mathrm m0}$。按标称值的约定，空载转速为 $n_0=K_{\mathrm V0}U_{\mathrm m0}$；空载时真正建立反电动势的电压是 $U_{\mathrm m0}-R_{\mathrm m}I_{\mathrm m0}$。由此，以每分钟转数计的反电动势常数为
+\begin{equation}
+K_{\mathrm E}=\frac{U_{\mathrm m0}-R_{\mathrm m}I_{\mathrm m0}}{K_{\mathrm V0}U_{\mathrm m0}},
+\qquad
+k_{\mathrm e}=k_{\mathrm t}=\frac{60}{2\pi}K_{\mathrm E}\approx9.55K_{\mathrm E}.
+\label{eq:ke}
+\end{equation}
+这里 $K_{\mathrm E}$ 的单位是 $\mathrm{V/rpm}$。只有忽略空载压降 $R_{\mathrm m}I_{\mathrm m0}$，才有 $K_{\mathrm V0}\approx1/K_{\mathrm E}$，与式~\eqref{eq:kv} 中的 $K_{\mathrm V}$ 对应；计入空载电流后，按反电动势定义的转速常数比铭牌 KV 值略大。这样读到的参数才能和等效电路中的 $R_{\mathrm m}$、$I_{\mathrm m0}$ 一起使用。\cmotor{16}
+
+\minor{怎样读规格表}
+电机的四位型号常用于表示定子尺寸：例如 2212 表示定子直径约 22 mm、定子高度约 12 mm，但外壳直径、轴径等仍要另看尺寸图。\cmotor{15}
+再看允许电流所附的测试时间、冷却条件和温升限制。绕组电流增加到两倍，若电阻近似不变，铜耗就增加到四倍。因此短时峰值和持续工作值必须分开记录。最后查明参数采用的电压和电流定义，尤其要区分电池端电流与电机相电流。电调所标的电流则是电调自身的最大持续或峰值电流，还要核对允许的电压范围；它和电机允许电流、电池最大放电电流是三个不同的限制，不能互相替代。\cmotor{15}
+
+稳态下，电流和角速度都不再变化。式~\eqref{eq:loop} 给出电流 $I=(U-k_{\mathrm e}\omega)/R$。把它乘以转矩常数，得到电磁转矩，再扣掉电机自身损耗所需的转矩，剩下的就是轴上能提供给负载的转矩 $\tau_{\mathrm s}$。设在考察的转速范围内损耗转矩近似不变，并折算成空载电流 $I_0$（对应规格表中的 $I_{\mathrm m0}$），即 $\tau_{\mathrm f}\approx k_{\mathrm t}I_0$。这时
+\begin{equation}
+\tau_{\mathrm s}(\omega)
+=\frac{k_{\mathrm t}}{R}(U-k_{\mathrm e}\omega)-k_{\mathrm t}I_0
+=k_{\mathrm t}\left(\frac{U-k_{\mathrm e}\omega}{R}-I_0\right).
+\label{eq:motorline}
+\end{equation}
+这条直线的斜率为 $-k_{\mathrm t}k_{\mathrm e}/R$。负载加重时，转速先下降，反电动势随之减小，留给电阻的电压增大，电流和电磁转矩才得以增大。这里假定端电压保持不变，电调没有另外调节转速。\cmotor{16}
+
+\exampletitle{输入的 50 瓦去了哪里}
+取一台用于计算的假想电机，$U=10\,\mathrm V$，$R=0.40\,\Omega$，$k_{\mathrm e}=0.020\,\mathrm{V\,s/rad}$，$k_{\mathrm t}=0.020\,\Nm/\mathrm A$，$I_0=0.50\,\mathrm A$（对应 $\tau_{\mathrm f}=k_{\mathrm t}I_0=0.010\,\Nm$）。这里取该空载电流在考察转速内近似不变。当角速度稳定在 $400\,\mathrm{rad/s}$ 时，反电动势为 $8\,\mathrm V$，于是
+\begin{equation*}
+I=\frac{10-8}{0.40}\,\mathrm A=5\,\mathrm A,\qquad
+\tau_{\mathrm s}=0.020\times(5-0.50)\,\Nm=0.090\,\Nm .
+\end{equation*}
+\begin{table}[!ht]\centering
+\caption{假想电机在同一工作点的功率收支}\label{tab:ledger}
+\begin{tabularx}{.95\linewidth}{@{}XYY@{}}
+\toprule
+物理量&计算式&功率$/\mathrm W$\\
+\midrule
+线端输入功率&$UI$&50\\
+绕组铜耗&$I^2R$&10\\
+电磁转换功率&$EI$&40\\
+转动及铁芯损耗&$\tau_{\mathrm f}\omega$&4\\
+轴上输出功率&$\tau_{\mathrm s}\omega$&36\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\motfig{线端输入功率的分配\label{fig:balance}}{
+\begin{tikzpicture}[eng,x=.235cm]
+\foreach \a/\b/\c/\t in {0/36/Measured/轴上输出,36/46/Copper/铜耗,46/50/Iron/其他}{
+\path[fill=\c] (\a,0) rectangle (\b,.79);
+\node[white,font=\small\bfseries] at ({(\a+\b)/2},.395){\the\numexpr\b-\a\relax\,W};
+\node[below] at ({(\a+\b)/2},-.06){\t};}
+\end{tikzpicture}}
+
+由转矩和角速度相乘得轴功率 $0.090\times400=36\,\mathrm W$。由输入功率扣除两项损耗也得 $50-10-4=36\,\mathrm W$。电磁转换功率 $40\,\mathrm W$ 是中间结果，不能再把它作为一项消耗相加。电机在这个工作点的效率（efficiency）为
+\begin{equation}
+\eta_{\mathrm m}=\frac{\tau_{\mathrm s}\omega}{UI}
+=\frac{36}{50}=72\%.
+\label{eq:etawork}
+\end{equation}
+若把输入端移到电池处，还应计入供电线路和电调的损耗。此时即使桨轴上的功率不变，算得的效率也会改变。

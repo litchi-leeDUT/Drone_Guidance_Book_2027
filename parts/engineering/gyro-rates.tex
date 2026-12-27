@@ -1,0 +1,216 @@
+% !TeX root = ../../main.tex
+\subsection{陀螺仪与姿态角变化率}
+\label{sec:gyro-rates}
+\minor{从读数到角速度}
+三轴\textbf{陀螺仪}（gyroscope）每隔一段时间输出一组三轴读数。以输出原始计数的数字陀螺仪为例，先在静止时取多次读数的平均值，估计各轴的零偏。再按当前量程对应的灵敏度把计数换算成角速度，最后按安装方向把三个分量换到FRD系。\cmotor{25}
+
+假设传感器三轴已与FRD系对齐，某轴原始读数为 $206$，静止均值为 $6$，每 $10$ 个计数对应 $1^\circ/\mathrm s$，则该轴角速度为 $(206-6)/10=20^\circ/\mathrm s$。如果飞控已输出校准后的角速度，直接按接口标明的单位读取即可。
+
+\minor{从角速度到转角}
+绕固定轴匀速转动时，转角等于角速度与时间的乘积。以 $20^\circ/\mathrm s$ 转动 $0.01\,\mathrm s$，转角为 $0.2^\circ$。若转速在变，可在每个很短的采样间隔内近似认为角速度不变，把各段转角相加。这样求得的是角度变化量，求最终角度还需要初始角度。若残余零偏为 $0.05^\circ/\mathrm s$，持续 $60\,\mathrm s$ 就会积累 $3^\circ$ 的误差。
+
+\minor{转盘上的倾斜机身}
+设想在转盘上把模型的机头垫高 $30^\circ$，保持机身左右等高。让转盘绕竖直轴匀速转动，每秒向右转 $20^\circ$。此时只有偏航角在变。固定在机体上的陀螺仪会测到哪几个分量？
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-4.25,.8)}]
+\draw[Iron!60,dashed](-2.05,0)--(2.45,0);
+\draw[Change,->,thick](0,0)--(30:2.03) node[right]{前轴};
+\draw[Measured,->,thick](0,0)--(-60:2.58)node[right]{下轴};
+\draw[Iron,thin](.94,0) arc(0:30:.94)node[pos=.5,right=1pt]{$30^\circ$};
+\draw[Iron,curve,->](0,0)--(0,-2.52)node[below]{竖直向下};
+\draw[Change,curve,->](0,0)--(210:1.26)node[left]{$\omega_x$};
+\draw[Measured,curve,->](210:1.26)--(0,-2.52)node[midway,left]{$\omega_z$};
+\draw[Change,dashed](-60:2.182)--(0,-2.52);
+\fill[Iron](0,0)circle(1.4pt);
+\end{scope}
+\node at(2.75,.04){$\begin{aligned}
+{\color{Change}\omega_x}&=-20\sin30^\circ=-10,\\
+{\color{Base}\omega_y}&=0,\\
+{\color{Measured}\omega_z}&=20\cos30^\circ\approx17.32 .
+\end{aligned}$};
+\node at(2.75,-1.61){单位为度每秒};
+\end{tikzpicture}
+\caption{机头抬起时竖直角速度在机体轴上的分解}\label{fig:turntableRates}
+\end{figure}
+从侧面看，前轴斜向上，下轴斜向下。把竖直向下的角速度箭头拆成沿这两根轴的两段，沿前轴的一段与机头反向，因而带负号。右轴垂直纸面，沿它的分量为零。这里忽略传感器误差和地球自转。\cmotor{17}
+
+陀螺仪给出的是同一个角速度在机体三根轴上的分量。要把机上的读数与地面观察联系起来，就得学会把一支箭头换到另一套轴上来读。
+
+\minor{欧拉角变化率与机体角速度}
+刚才的转盘只改变了偏航角，陀螺仪的前轴和下轴却都有读数。为什么一个角的变化会出现在两个通道里？
+
+把横滚、俯仰、偏航三个角记作 $\boldsymbol\Theta=(\phi,\theta,\psi)^{\mathsf T}$。字母上方的一点表示这个量随时间的变化率。例如，$\dot\theta$ 表示俯仰角每秒变化多少。三轴陀螺仪经安装校正后给出的是同一个角速度沿机体前轴、右轴、下轴的三个分量，分别记为 $\omega_x,\omega_y,\omega_z$。下文忽略测量误差和地球自转。
+
+回看图~\ref{fig:eulerSequence}。偏航绕竖直向下的轴，俯仰绕偏航后的右轴，横滚绕俯仰后的前轴。三次转动所用的轴出现在不同阶段。要把三次转动对角速度的贡献相加，先得用同一套轴描述它们。\cmotor{22}
+
+\minor{怎样把一根转轴写成三个数}
+沿转轴正方向画一支长度为 $1$ 的箭头，分别读出它在机体前轴、右轴、下轴上的有向投影。投影沿轴的正向取正，沿反向取负，与轴垂直时为零。把这三个数从上到下写成一列，再乘以相应的角度变化率，就得到这次转动在三个通道中的分量。
+
+以一支单位向量为例。若它与某根轴的正向夹角为 $\alpha$，沿这根轴的投影就是 $1\times\cos\alpha$。夹角为 $0^\circ$ 时投影为 $1$，为 $90^\circ$ 时投影为 $0$，为 $180^\circ$ 时投影为 $-1$。
+
+\Needspace{6\baselineskip}
+\textbf{\color{Change}第一列，横滚轴}\quad
+横滚是最后一次转动。绕前轴转动不改变前轴自身的方向，所以横滚轴就是当前前轴。它与前轴同向，与另外两轴垂直。因此
+\[
+ \boldsymbol u_\phi=\begin{bmatrix}1\\0\\0\end{bmatrix},
+ \qquad
+ \dot\phi\,\boldsymbol u_\phi=\begin{bmatrix}\dot\phi\\0\\0\end{bmatrix}.
+\]
+
+\textbf{\color{Base}第二列，俯仰轴}\quad
+俯仰所绕的右轴，在横滚之前与机体右轴重合。把那一刻的右轴和下轴分别记为 $y'$ 和 $z'$。现在让机身向右横滚 $\phi$，原来的 $y'$ 轴相对当前的机体轴会指向哪里？
+
+\motfig{横滚前的右轴在当前机体轴上的投影\label{fig:rateProjection}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-4.8,-.2)}]
+ \draw[axis](-.65,0)--(3.3,0)node[right]{当前右轴};
+ \draw[axis](0,1.81)--(0,-.96)node[below]{当前下轴};
+ \draw[Base,curve,->](0,0)--(30:2.94)node[above]{横滚前的右轴};
+ \draw[Base!75,dashed](0,1.47)--(30:2.94)--(2.546,0);
+ \draw[Change,->,thick](1.02,0)arc(0:30:1.02);
+ \node[Change]at(15:1.35){$\phi$};
+ \node[Base,below] at (1.52,0){$\cos\phi$};
+ \node[Base,left] at (0,.86){$-\sin\phi$};
+ \fill[Iron](0,0)circle(1.2pt);
+\end{scope}
+\begin{scope}[shift={(3.95,0)}]
+ \node at(0,1.86){俯仰转动的贡献};
+ \foreach \idx/\name/\val in {1/前轴/0,0/右轴/{\dot\theta\cos\phi},-1/下轴/{-\dot\theta\sin\phi}}{
+  \node[anchor=east]at(-.8,\idx){\name};
+  \node[fill=Base!7,minimum width=32mm,minimum height=7.4mm,text=Base]at(1.14,\idx){$\val$};}
+\end{scope}
+\end{tikzpicture}}
+图~\ref{fig:rateProjection} 从机尾向前看，画面随机身一起横滚。对于图中的正横滚角，原来的右轴 $y'$ 指向当前右轴的上方。它与当前右轴夹角为 $\phi$，沿右轴的投影是邻边 $\cos\phi$。另一条直角边长为 $\sin\phi$，方向向上，与下轴正向相反，因而带负号。整个三角形都在垂直于前轴的平面内，前轴分量为零。于是
+\[
+ \boldsymbol u_\theta=
+ \begin{bmatrix}0\\\cos\phi\\-\sin\phi\end{bmatrix},
+ \qquad
+ \dot\theta\,\boldsymbol u_\theta=
+ \begin{bmatrix}0\\\dot\theta\cos\phi\\-\dot\theta\sin\phi\end{bmatrix}.
+\]
+
+\textbf{\color{Measured}第三列，偏航轴}\quad
+偏航始终绕NED系竖直向下的轴。沿这根轴画单位向量 $\boldsymbol e_D$。飞机水平偏航时，竖直方向保持不变。所以只需考虑抬头和横滚怎样改变这支箭头在机体轴上的投影。
+
+\motfig{竖直向下的单位向量在机体轴上的两次分解\label{fig:yaw-decomp}}{\input{parts/engineering/yawsteps}}
+
+先看图~\ref{fig:yaw-decomp}（a）。取 $-90^\circ<\theta<90^\circ$。抬头 $\theta$ 后，前轴与竖直向下的夹角由 $90^\circ$ 增为 $90^\circ+\theta$，所以前轴分量为 $\cos(90^\circ+\theta)=-\sin\theta$。这时 $z'$ 轴与竖直方向相差 $\theta$，沿 $z'$ 轴的分量为 $\cos\theta$。横滚前，这支箭头沿右轴的分量仍为零。
+
+再看图~\ref{fig:yaw-decomp}（b）。横滚时，前轴分量不变，只需分解沿 $z'$ 轴的那一段。注意这次三角形的斜边长为 $\cos\theta$。原来的 $z'$ 轴偏向当前下轴的右侧，与下轴夹角为 $\phi$。对边沿右轴，邻边沿下轴，分别得到
+\[
+ \begin{aligned}
+ \text{右轴分量}&=\cos\theta\,\sin\phi,\\
+ \text{下轴分量}&=\cos\theta\,\cos\phi.
+ \end{aligned}
+\]
+把前轴分量放回第一行，第三列便是
+\[
+ \boldsymbol u_\psi=
+ \begin{bmatrix}-\sin\theta\\\sin\phi\cos\theta\\\cos\phi\cos\theta\end{bmatrix}.
+\]
+
+\minor{把三列合成一个矩阵}
+在同一瞬间，三次转动对角速度的贡献可以按分量相加。把每根单位轴乘以相应的角度变化率，得到
+\[
+ \boldsymbol\omega_b=
+ {\color{Change}\dot\phi\,\boldsymbol u_\phi}
+ +{\color{Base}\dot\theta\,\boldsymbol u_\theta}
+ +{\color{Measured}\dot\psi\,\boldsymbol u_\psi}.
+\]
+把三个列向量并排写成一个长方形的数阵，就得到了矩阵。每一列仍代表一根转轴。把同一行的三个数分别乘以 $\dot\phi,\dot\theta,\dot\psi$，再把三个乘积相加，就是相应轴上的读数。
+
+\motfig{三根转轴的投影按列排列，三轴角速度按行计算\label{fig:rategrid}}{\input{parts/engineering/rategrid}}
+
+先沿图~\ref{fig:rategrid} 的第二行读。横滚对右轴的贡献为零。俯仰贡献 $\dot\theta\cos\phi$，偏航贡献 $\dot\psi\sin\phi\cos\theta$。用同样的办法读第一行和第三行，得到
+\[
+ \begin{aligned}
+ \omega_x&=\dot\phi-\dot\psi\sin\theta,\\
+ \omega_y&=\dot\theta\cos\phi+\dot\psi\sin\phi\cos\theta,\\
+ \omega_z&=-\dot\theta\sin\phi+\dot\psi\cos\phi\cos\theta.
+ \end{aligned}
+\]
+把每行中三个变化率前面的系数依次抄下来，缺少的项补零，就能把这三个式子合写为
+
+\begin{equation}
+ \underbrace{\begin{bmatrix}\omega_x\\\omega_y\\\omega_z\end{bmatrix}}_{\boldsymbol\omega_b}
+ =
+ \underbrace{\begin{bmatrix}
+ {\color{Change}1}&{\color{Base}0}&{\color{Measured}-\sin\theta}\\
+ {\color{Change}0}&{\color{Base}\cos\phi}&{\color{Measured}\sin\phi\cos\theta}\\
+ {\color{Change}0}&{\color{Base}-\sin\phi}&{\color{Measured}\cos\phi\cos\theta}
+ \end{bmatrix}}_{\text{横滚轴、俯仰轴、偏航轴在FRD系中的分量}}
+ \begin{bmatrix}\color{Change}\dot\phi\\\color{Base}\dot\theta\\\color{Measured}\dot\psi\end{bmatrix}.
+ \label{eq:bodyrates}
+\end{equation}
+用转盘检验第三列。机头抬高 $30^\circ$，左右等高，故 $\theta=30^\circ$、$\phi=0^\circ$。只有偏航角以 $20^\circ/\mathrm s$ 的速率变化，前两列都乘以零。于是
+\[
+ \boldsymbol\omega_b
+ =20\begin{bmatrix}-\sin30^\circ\\0\\\cos30^\circ\end{bmatrix}
+ {}^\circ/\mathrm s
+ =\begin{bmatrix}-10\\0\\10\sqrt3\end{bmatrix}{}^\circ/\mathrm s.
+\]
+前轴读数为负，下轴读数约为 $17.32^\circ/\mathrm s$，与侧视图中的分解一致。
+
+\minor{由陀螺仪读数求角度变化率}
+飞控拿到的是 $\omega_x,\omega_y,\omega_z$。已知当前的 $\phi$ 和 $\theta$，怎样求出 $\dot\phi,\dot\theta,\dot\psi$？先看式~\eqref{eq:bodyrates} 的后两行。两行中都没有 $\dot\phi$，可以先用它们求另外两个变化率。
+
+把 $\dot\psi\cos\theta$ 暂记为 $\eta$，再把 $\cos\phi$ 和 $\sin\phi$ 分别简记为 $c$ 和 $s$。后两行变为
+\[
+ \omega_y=c\,\dot\theta+s\,\eta,\qquad
+ \omega_z=-s\,\dot\theta+c\,\eta.
+\]
+这两个式子也能画出来。在以 $\omega_y$ 向右、$\omega_z$ 向下的平面内，点 $P$ 的坐标为 $(\omega_y,\omega_z)$。蓝色方向的单位向量为 $(c,-s)$，绿色方向的单位向量为 $(s,c)$。两者的内积为 $cs-sc=0$，所以它们互相垂直。
+
+\motfig{从右轴和下轴的角速度分量分离出俯仰与偏航的贡献\label{fig:rate-separate}}{\input{parts/engineering/elim}}
+
+先求蓝色方向的分量。把第一式乘以 $c$，把第二式乘以 $s$，再相减。两个含 $\eta$ 的项相互抵消，剩下的系数恰好是 $c^2+s^2=1$。
+\[
+ \begin{aligned}
+ c\,\omega_y-s\,\omega_z
+ &=c(c\,\dot\theta+s\,\eta)-s(-s\,\dot\theta+c\,\eta)\\
+ &=(c^2+s^2)\dot\theta+(cs-sc)\eta=\dot\theta .
+ \end{aligned}
+\]
+再求绿色方向的分量。这次将两式分别乘以 $s$ 和 $c$ 后相加，消去的是 $\dot\theta$。
+\[
+ \begin{aligned}
+ s\,\omega_y+c\,\omega_z
+ &=s(c\,\dot\theta+s\,\eta)+c(-s\,\dot\theta+c\,\eta)\\
+ &=(sc-cs)\dot\theta+(s^2+c^2)\eta=\eta .
+ \end{aligned}
+\]
+由 $\eta=\dot\psi\cos\theta$，当 $\cos\theta\ne0$ 时，
+\[
+ \dot\psi=\frac{s\,\omega_y+c\,\omega_z}{\cos\theta}.
+\]
+最后回到式~\eqref{eq:bodyrates} 第一行。把 $-\dot\psi\sin\theta$ 移到左边，再代入刚求出的 $\dot\psi$，得
+\[
+ \begin{aligned}
+ \dot\phi&=\omega_x+\dot\psi\sin\theta\\
+ &=\omega_x+(s\,\omega_y+c\,\omega_z)\frac{\sin\theta}{\cos\theta}\\
+ &=\omega_x+s\tan\theta\,\omega_y+c\tan\theta\,\omega_z .
+ \end{aligned}
+\]
+现在按 $\omega_x,\omega_y,\omega_z$ 的顺序读系数。第一行从 $\dot\phi$ 的式子读出，第二行从 $\dot\theta$ 的式子读出，第三行从 $\dot\psi$ 的式子读出。后两式都没有 $\omega_x$，所以第一列为 $(1,0,0)^{\mathsf T}$。把 $c$、$s$ 换回原来的三角函数，得到
+
+\begin{equation}
+ \begin{bmatrix}\dot\phi\\\dot\theta\\\dot\psi\end{bmatrix}
+ =
+ \begin{bmatrix}
+ 1&\sin\phi\tan\theta&\cos\phi\tan\theta\\
+ 0&\cos\phi&-\sin\phi\\
+ 0&\dfrac{\sin\phi}{\cos\theta}&\dfrac{\cos\phi}{\cos\theta}
+ \end{bmatrix}
+ \begin{bmatrix}\omega_x\\\omega_y\\\omega_z\end{bmatrix}.
+ \label{eq:eulerrates}
+\end{equation}
+再把转盘例子中的 $(\omega_x,\omega_y,\omega_z)=(-10,0,10\sqrt3)\,{}^\circ/\mathrm s$ 代回去。由 $\phi=0^\circ$ 得 $\dot\theta=0$，再由 $\theta=30^\circ$ 得
+\[
+ \dot\psi=\frac{10\sqrt3}{\cos30^\circ}=20,\qquad
+ \dot\phi=-10+20\sin30^\circ=0
+ \quad\text{（单位为度每秒）}.
+\]
+三个读数还原出一次纯偏航。若 $\phi$ 和 $\theta$ 都接近零，式~\eqref{eq:eulerrates} 的矩阵接近单位矩阵。当机头接近竖直时，$\cos\theta$ 接近零，微小的读数误差也可能被放大。第~\ref{sec:attitude-quaternion} 节已从转轴的几何关系解释了这一现象。

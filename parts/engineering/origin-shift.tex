@@ -1,0 +1,26 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng]
+\foreach \pos in {0,8.2}{
+\begin{scope}[shift={(\pos,0)}]
+\draw[step=.5,Grid!54,very thin](-.5,-.5)grid(5.5,3);
+\coordinate (n) at(0,0);\coordinate (o) at (2.5,.5);
+\coordinate (p) at (5,2.5);\coordinate (q) at(2.5,2);
+\draw[Iron!75,->] (n)--++(1.5,0)node[below]{$x'$};
+\draw[Iron!75,->] (n)--++(0,1.5)node[left]{$y'$};
+\draw[Iron!75,->] (o)--++(1.42,-.47)node[below]{$x$};
+\draw[Iron!75,->] (o)--++(.47,1.42)node[right]{$y$};
+\ifdim\pos pt=0pt
+ \draw[dashed,Iron!55](n)--(o) (q)--(p);
+ \draw[Change,curve,->](o)--(p)node[midway,below right]{$\boldsymbol v$};
+ \draw[Change,curve,->](n)--(q)node[midway,above left]{$\boldsymbol v'$};
+ \node at(2.5,-.97){（a）向量平移后大小和方向不变};
+\else
+ \draw[Base,curve,->](n)--(o)node[pos=.72,above,inner sep=1.7pt]{$\boldsymbol t$};
+ \draw[Change,curve,->](o)--(p)node[midway,below right]{$\mathbf R\boldsymbol p$};
+ \draw[Measured,curve,->](n)--(p)node[midway,above left]{$\boldsymbol p'$};
+ \node[above]at(p){$P$};
+ \node at(2.5,-.97){（b）点的位置要从新原点量起};
+\fi
+\fill[Iron] (n)circle(1.5pt)node[below left]{$O'$} (o)circle(1.5pt)node[below]{$O$};
+\end{scope}}
+\end{tikzpicture}

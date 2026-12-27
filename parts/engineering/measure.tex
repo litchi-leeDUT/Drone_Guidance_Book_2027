@@ -1,0 +1,295 @@
+% !TeX root = ../../main.tex
+\label{ch:measure}
+地面站显示的高度和姿态角通常要经过计算才能得到。测距仪沿光束量距离，加速度计沿敏感轴测比力，摄像头记录地面纹理在图像中的移动。怎样从这些读数求出飞机离地多高、向哪一侧倾斜、在往哪里飞？
+
+在水平桌面上方固定一只竖直向下的测距传感器，读数为 $500\,\mathrm{mm}$。若保持测量起点不动，只改变传感器的朝向，读数会不会改变？回答这个问题，需要先说清楚传感器沿什么方向测量，以及我们希望从读数中得到哪个物理量。
+
+\subsection{距离与高度}
+以脉冲式激光测距为例。若光从发射到接收回波经历 $10\,\mathrm{ns}$，用第~\ref{sec:camera} 节的往返时间公式，得 $r\approx 3.0\times10^8\times10^{-8}/2\,\mathrm m=1.5\,\mathrm m$。这个距离沿光束量取。
+
+设测距传感器的测量起点为 $S$，测量轴与桌面的交点为 $P$，从 $S$ 向桌面作垂线，垂足为 $H$。在把测量光束近似为一条射线的条件下，传感器给出的是斜距 $r=|SP|$，而测量起点到桌面的高度为 $h=|SH|$。设测量轴与竖直向下方向的夹角为 $\gamma$，它既取决于机身姿态也取决于安装方向。由直角三角形的邻边与斜边之比可得
+\begin{equation}
+ h=r\cos\gamma .
+ \label{eq:projection}
+\end{equation}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,x=1cm,y=1cm,scale=.9]
+\foreach \a/\shift/\tag in {0/0/甲,30/7.3/乙}{
+\begin{scope}[xshift=\shift cm]
+  \coordinate (S) at (0,3.5);
+  \coordinate (P) at ({3.5*tan(\a)},0);
+  \fill[Grid!50] (-1.7,-.18) rectangle (3.18,0);
+  \draw (-1.7,0)--(3.18,0);
+  \draw[Base,dashed] (S)--(0,0);
+  \draw[dim,Measured] (-.98,0)--node[left]{$h$}(-.98,3.5);
+  \draw[Measured,thin] (-1.15,3.5)--(0,3.5);
+  \draw[->,Change,line width=1.15pt] (S)--node[right]{$r$}(P);
+  \fill (S) circle (1.7pt) node[above]{$S$};
+  \ifnum\a=0
+    \node[below=4pt] at (0,0) {$H=P$};
+  \else
+    \draw[Base] (0,2.35) arc[start angle=-90,end angle=-60,radius=1.15];
+    \node[Base] at (.42,2.02) {$\gamma$};
+    \draw (0,.2)--(.2,.2)--(.2,0);
+    \node[below=4pt] at (0,0) {$H$};
+    \node[below=4pt] at (P) {$P$};
+  \fi
+  \node at (.64,-1) {（\tag）$\gamma=\a^\circ$};
+\end{scope}}
+\end{tikzpicture}
+\caption{同一高度下测量方向对斜距的影响}\label{fig:projection}
+\end{figure}
+
+图~\ref{fig:projection} 的两幅图采用相同的比例尺。图甲中测量轴竖直，$r=h$。图乙中测量起点仍在原处，测量轴倾斜了 $30^\circ$，因而 $r=500/\cos 30^\circ\approx577\,\mathrm{mm}$。增加的 $77\,\mathrm{mm}$ 来自几何关系的改变，不能据此判断传感器发生了漂移。
+
+\minor{参考点的选取}
+若相机光心位于 $S$ 点正上方 $25\,\mathrm{mm}$，则图乙中光心到桌面的高度为 $525\,\mathrm{mm}$。给照片标注高度时，先按采集时间配对，再将斜距投影到竖直方向，最后计入光心与 $S$ 点的高度差。
+
+\FloatBarrier
+\Needspace{6\baselineskip}
+\minor{为什么两只高度计会给出不同的曲线}
+设飞机水平飞过一个高 $0.5\,\mathrm m$ 的平台，飞行中相对起飞平面的高度始终为 $2\,\mathrm m$。为突出参考面的作用，先把传感器测量起点与质心看成同一点。竖直下视的测距仪接收到的反射面由地面变成台面，读数立即变为 $1.5\,\mathrm m$。
+
+\motfig{飞越平台时相对起飞平面的高度与下视测距值\label{fig:stepalt}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x=.97cm,y=1.22cm]
+\filldraw[fill=Alloy,draw=Iron](0,0)--(2,0)--(2,.5)--(4,.5)--(4,0)--(6,0)--(6,-.15)--(0,-.15)--cycle;
+\draw[Base,dashed,->](0,2)--(6.32,2);
+\foreach \x/\h/\v in {1/0/2,3/.5/1.5,5/0/2}{
+\draw[Measured,dim](\x,\h)--(\x,1.93)node[midway,right]{\footnotesize $\v$};
+\begin{scope}[shift={(\x,2)}]
+\draw[Iron,very thick](-.48,0)--(.48,0);
+\foreach \k in {-.43,.43}{\UavSideDisk{\k}{.065}{.32}{.055}{2*\k}}
+\fill[Iron,rounded corners=1pt](-.19,-.08)rectangle(.19,.11);
+\end{scope}}
+\node at (3,.23){\footnotesize 平台};
+\node[Base] at (3,2.45){水平航迹};
+\end{scope}
+\begin{scope}[shift={(7.62,0)},y=1.22cm]
+\draw[axis] (0,0)--(6.46,0)node[below]{路程};
+\draw[axis] (0,0)--(0,2.62)node[left]{$\mathrm m$};
+\foreach \x in {2,4}{\draw[Grid,dashed](\x,0)--(\x,2.3);}
+\draw[Grid](0,1.5)node[left,Iron]{$1.5$}--(2,1.5);
+\draw[Base,line width=2.1pt](0,2)node[left]{$2$}--(6,2);
+\draw[Measured,densely dashed,line width=1.15pt](0,2)--(2,2)--(2,1.5)--(4,1.5)--(4,2)--(6,2);
+\node[Base] at(3,2.4){相对起飞平面的高度};
+\node[Measured] at(3,1.12){下视测距值};
+\end{scope}
+\end{tikzpicture}}
+
+\textbf{气压计}（barometer）测得的是空气压强。在近地面很小的高度范围内，近似认为空气密度 $\rho$ 和重力加速度 $g$ 不变。取截面积为 $A$、高为 $\Delta h$ 的静止空气柱，底面和顶面的压力差恰好支撑空气柱的重量。以 $p_0$ 为底面压强、$p$ 为顶面压强，有
+\[
+ (p_0-p)A=\rho A\Delta h\,g,\qquad
+ \Delta h=\frac{p_0-p}{\rho g}.
+\]
+取 $\rho=1.2\,\mathrm{kg/m^3}$、$g=9.81\,\mathrm{m/s^2}$，升高 $1\,\mathrm m$ 对应的压强变化只有约 $12\,\mathrm{Pa}$。理想情况下，图~\ref{fig:stepalt} 中的台阶不会使气压高度突变。实际气压还会受天气和局部气流影响。要保持相对起飞点的高度，和要保持距下方表面的间隙，控制目标并不相同。\cmotor{25}
+
+\subsection{加速度计与重力方向}
+将三轴\textbf{加速度计}（accelerometer）与三轴陀螺仪（gyroscope）组合起来，就得到常见的\textbf{惯性测量单元}（inertial measurement unit，IMU）。先看加速度计的读数。
+\minor{静止时的加速度计读数}
+加速度计测量的是\textbf{比力}（specific force），即单位质量所受的非引力合力。为理解这个量，设物体相对于惯性参考系的加速度为 $\boldsymbol a$，重力加速度为 $\boldsymbol g$，两者用同一组坐标轴表示。忽略地球自转等影响，理想加速度计的读数可写为
+\begin{equation}
+ \boldsymbol f=\boldsymbol a-\boldsymbol g .
+\end{equation}
+将传感器静置在水平桌面上时，桌面的支持力使它保持静止，此时 $\boldsymbol a=\boldsymbol 0$，故 $\boldsymbol f=-\boldsymbol g$。将测量轴对准FRD系，机身水平时 $z_b$ 轴竖直向下，理想读数为 $(0,0,-g)^{\mathsf T}$，其中 $g$ 表示重力加速度的大小。理解静态读数时，要先看轴向标记和数据接口给出的符号约定。
+
+\minor{重力方向能确定哪些角度}
+将水平的机身画在纸上，令前轴 $x_b$ 朝北，右轴 $y_b$ 朝东，下轴 $z_b$ 垂直指入纸面。让机身绕 $z_b$ 轴顺时针转过 $90^\circ$，再静止下来。纸上的两个箭头改变了方向，而竖直向上的向量在这两根轴上的投影始终为零。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng]
+\foreach \a/\shift in {0/0,-90/6.8}{
+\begin{scope}[xshift=\shift cm]
+  \draw[Grid,step=.55] (-1.65,-1.65) grid (1.65,1.65);
+  \draw[Base,densely dashed,->] (-2.15,-1.4)--(-2.15,1.4) node[above,font=\footnotesize]{北};
+  \begin{scope}[rotate=\a]
+    \foreach \mx in {-1,1}\foreach \my in {-1,1}{
+     \draw[Iron,line width=2pt] (0,0)--(.91*\mx,.91*\my);
+     \UavDisk{.91*\mx}{.91*\my}{.38}{-4+33*\mx*\my}{1.4}}
+    \draw[fill=Base!6,draw=Base,rounded corners=1pt] (-.45,-.48) rectangle (.45,.48);
+    \fill[Change](-.17,.42)--(0,.67)--(.17,.42)--cycle;
+    \draw[->,Change,thick] (0,0)--(0,1.5) node[anchor=270+\a]{$x_b$};
+    \draw[->,Base,thick] (0,0)--(1.38,0) node[anchor=180+\a]{$y_b$};
+  \end{scope}
+  \draw[fill=white,Measured,thick] (0,0) circle (.13);
+  \draw[Measured](-.092,-.092)--(.092,.092) (-.092,.092)--(.092,-.092);
+  \node[Measured,below left] at (-.08,-.06) {$z_b$};
+  \node at (0,-2.1) {$\boldsymbol f_b=(0,0,-g)^{\mathsf T}$};
+\end{scope}}
+\draw[->,thick] (2.21,0)--node[above]{$90^\circ$}(3.88,0);
+\node[Measured,font=\footnotesize] at (3.05,-1.02){$\otimes$ 指入纸面};
+\end{tikzpicture}
+\caption{绕竖直轴转动前后加速度计的静止读数}\label{fig:yaw}
+\end{figure}
+
+图~\ref{fig:yaw} 给出了两个不同朝向产生同一组读数的例子。只要这样的例子存在，就无法由这组读数唯一确定朝向。静止时可以利用重力方向估计倾斜程度，单靠它无法确定偏航角。若还有明显的平动加速度，连倾斜程度的估计也会受到影响。
+
+\minor{从读数恢复平动加速度}
+设飞机只抬头 $\theta$，随后保持静止。此时比力竖直向上，前轴也朝斜上方，沿前轴便能读出一部分比力。图~\ref{fig:imutri} 从机身右侧观察，机头朝纸面右方，机身右轴垂直指向读者。
+\motfig{静止时比力在FRD系前轴与下轴上的投影\label{fig:imutri}}{
+\begin{tikzpicture}[eng]
+\draw[Grid,dashed](-1.94,0)--(3.31,0);
+\draw[axis](-1.78,-1.03)--(2.98,1.72)node[right]{$x_b$ 前};
+\draw[axis](-1.69,2.927)--(1,-1.732)node[below]{$z_b$ 下};
+\draw[Iron,fill=Alloy,rotate=30,rounded corners=2pt](-.73,-.14)rectangle(.73,.14);
+\draw[Iron](1.47,0)arc(0:30:1.47);\node at(1.76,.45){$\theta$};
+\draw[Base,dashed](1.299,.75)--(0,3);
+\draw[Measured,dashed](-1.299,2.25)--(0,3);
+\draw[Base,curve,->](0,0)--(1.299,.75)node[above right=-1pt]{$f_x$};
+\draw[Measured,curve,->](0,0)--(-1.299,2.25)node[left]{$-z_b$ 方向};
+\draw[Change,curve,->](0,0)--(0,3)node[above]{$\boldsymbol f$};
+\draw[Iron](0,1.15)arc(90:120:1.15);\node at(-.40,1.43){$\theta$};
+\fill[Iron](0,0)circle(1.9pt);
+\begin{scope}[shift={(6.03,.62)}]
+\draw[Change,curve,->](0,0)--(0,3)node[midway,left]{$g$};
+\draw[Base,curve,->](0,0)--(1.299,.75)node[midway,below right]{$g\sin\theta$};
+\draw[Measured,curve,->](1.299,.75)--(0,3)node[midway,above right]{$g\cos\theta$};
+\draw[Iron](1.12,.65)--(1.02,.82)--(1.20,.92);
+\node[right,align=left] at(3.08,1.23){$ {\color{Base}f_x}=g\sin\theta$\\[6pt]$ {\color{Measured}f_z}=-g\cos\theta$};
+\end{scope}
+\node at(.31,-2.38){（a）抬头时的轴向};
+\node at(8.34,-2.38){（b）两分量之和竖直向上};
+\end{tikzpicture}}
+
+图中标出的两个角相等，因为水平线与竖直线互相垂直，前轴和下轴也互相垂直。比力沿前轴的投影为正，沿下轴的投影为负。若已知姿态，用第~\ref{outline:2.1} 节的 $\mathbf R$ 把经校正的比力换到NED系，再把重力加速度加回来。忽略传感器与质心的距离，得到
+\[
+ \boldsymbol a_{\mathrm{NED}}=\mathbf R\boldsymbol f_b+
+ \begin{bmatrix}0\\0\\g\end{bmatrix}.
+\]
+用一个极端情形检验符号。水平静止时，竖直分量为 $-g+g=0$。若飞机仍保持水平，但比力的第三项变成 $-11.81\,\mathrm{m/s^2}$，则 $a_D=-11.81+9.81=-2.00\,\mathrm{m/s^2}$，即向上加速。若姿态的倾角估错 $1^\circ$，静止时也可能把约 $g\sin1^\circ\approx0.17\,\mathrm{m/s^2}$ 的重力分量当作水平加速度。\cmotor{12}
+
+\Needspace{8\baselineskip}
+\input{parts/engineering/gyro-rates}
+
+\minor{把短时转角和长期参考合在一起}
+设飞机只绕通过传感器的右轴俯仰，忽略平动加速度，令 $|\theta|<90^\circ$。静止时将竖直向上的比力投到前轴和下轴上，得到 $f_x=g\sin\theta$、$f_z=-g\cos\theta$。因此可由 $\theta_{\mathrm a}=\operatorname{atan2}(f_x,-f_z)$ 估计俯仰角。若飞机水平向前加速，$f_x$ 也会增大，直接套用这个公式就会误以为机头抬起了。
+
+陀螺仪能及时反映转动，但若角速度仍有 $0.2^\circ/\mathrm s$ 的恒定零偏，积分一分钟就会多出 $12^\circ$。一种利用两者特点的办法叫\textbf{互补滤波}（complementary filtering）。用上次估计值加上这段时间的转角，得到预测值 $\theta_k^-$。再用加速度计估计值与预测值之差作小幅修正，\cmotor{37}
+\begin{equation}
+ \theta_k^-=\hat\theta_{k-1}+\omega_{y,k}\Delta t,\qquad
+ \hat\theta_k=\theta_k^-+\lambda(\theta_{\mathrm a,k}-\theta_k^-),\quad 0<\lambda<1 .
+ \label{eq:compimu}
+\end{equation}
+
+\motfig{一次俯仰角估计中的预测和修正\label{fig:compimu}}{
+\begin{tikzpicture}[eng,x=2.12cm]
+\draw[axis](-.08,0)--(5.54,0)node[right]{$\theta$};
+\foreach \x/\a in {0/4,1/4.2,2/4.4,3/4.6,4/4.8,5/5}{\draw[Iron](\x,.08)--(\x,-.08)node[below]{$\a^\circ$};}
+\foreach \x/\c/\h in {0/Iron/1.0,5/Base/1.85,2/Measured/.69,4.4/Change/.27}{\draw[\c,dashed](\x,0)--(\x,\h);\fill[\c](\x,0)circle(2pt);}
+\draw[Base,curve,->](0,1.15)--(5,1.15)node[midway,above]{陀螺仪积分 $+1^\circ$};
+\draw[Change,curve,->](5,.43)--(4.4,.43)node[midway,above]{$-0.12^\circ$};
+\node[Iron,above]at(0,1.48){上次估计};
+\node[Base,above]at(5,1.82){预测};
+\node[Measured,above]at(2,.44){加速度计估计};
+\draw[Change,thin](4.4,-.08)--(4.4,-.82)--(3.65,-.82)node[left]{修正后 $4.88^\circ$};
+\end{tikzpicture}}
+
+图~\ref{fig:compimu} 中，预测值为 $5^\circ$，加速度计给出 $4.4^\circ$。取 $\lambda=0.2$，只采纳两者之差的五分之一，即修正 $-0.12^\circ$。若每次预测都无新增误差，参考也准确，则每次更新后原来的误差仅剩 $1-\lambda$ 倍。持续加速时参考本身会偏离，需降低它的权重或引入其他观测。这一单轴算例没有提供绝对航向信息。
+
+\subsection{从光流求水平速度}
+飞机向右平移时，静止地面上的图案在下视画面中向左移动。把各处图案在图像平面上的表观运动称为\textbf{光流}（optical flow）。许多光流传感器同时使用测距数据。为什么仅有图像还不够？\cmotor{38}
+
+\motfig{同一水平位移在不同高度引起的像移\label{fig:flowtriangles}}{
+\begin{tikzpicture}[eng]
+\foreach \off/\h/\z/\dx/\px in {0/1.65/2/1.2/6,7.35/3.30/4/.6/3}{
+\begin{scope}[shift={(\off,0)}]
+\fill[Alloy!80](-2,-.08)rectangle(3.45,.04);
+\draw[Iron](-2,0)--(3.45,0);
+\fill[Iron](0,0)circle(2.3pt)node[below]{固定点};
+\draw[Base,curve](0,0)--(0,\h)node[above left]{$O_1$};
+\draw[Change,curve](0,0)--(2,\h)node[above right]{$O_2$};
+\draw[Change,dashed](2,\h)--(2,0);
+\draw[Iron,->,thick](0,\h+.17)--(2,\h+.17)node[midway,above]{右移};
+\draw[dim](-1.26,.02)--(-1.26,\h)node[midway,left]{$\z\,\mathrm m$};
+\draw[Iron](.45,\h-.99)--(3.14,\h-.99);
+\draw[Change,curve,->](2,\h-.99)--(2-\dx,\h-.99);
+\fill[Change](2-\dx,\h-.99)circle(1.8pt);
+\node[Iron,right] at(2.11,\h-.76){\footnotesize 像面};
+\node at(.65,-.88){像点向左移动 $\px$ 像素};
+\end{scope}}
+\end{tikzpicture}}
+
+取图像向右为 $u$ 正方向、向下为 $v$ 正方向。相机竖直下视，图像上方对应机头。设两次曝光之间机身水平、朝向不变，光心距静止水平地面均为 $h$。光心向右移动 $\Delta y_b$，同一地面点相对于光心的横坐标便由 $X$ 变为 $X-\Delta y_b$。将两帧的列坐标相减，主点坐标和 $X$ 同时消去，得到
+\[
+ \Delta u=\left(c_x+f_x\frac{X-\Delta y_b}{h}\right)
+          -\left(c_x+f_x\frac{X}{h}\right)=-\frac{f_x}{h}\Delta y_b .
+\]
+同理，光心沿机头方向前进 $\Delta x_b$，像点向画面下方移动，故 $\Delta v=f_y\Delta x_b/h$。除以两次曝光的时间差 $\Delta t$，得这段时间内的平均速度
+\begin{equation}
+ \bar v_{\mathrm{前}}=\frac{h\,\Delta v}{f_y\Delta t},\qquad
+ \bar v_{\mathrm{右}}=-\frac{h\,\Delta u}{f_x\Delta t}.
+ \label{eq:flowrate}
+\end{equation}
+图~\ref{fig:flowtriangles} 中横向位移已放大。若 $f_x=600$ 像素，$h=2\,\mathrm m$，在 $0.02\,\mathrm s$ 内图案向左移动 $6$ 像素，则光心右移 $0.02\,\mathrm m$，平均速度为 $1\,\mathrm{m/s}$。升到 $4\,\mathrm m$ 后以相同速度平移，相同时间内只移动 $3$ 像素。由此可见，图像给出了位移与高度之比，测距才补上长度尺度。
+
+\minor{怎样量出这六个像素}
+在第一帧截取一小块含有角点的图案，把这块图案在第二帧附近试着向各个方向移动。假定两帧间亮度近似不变，且小块内各点的位移近似相同。若灰度分别记为 $I_1,I_2$，可把窗口 $\mathcal W$ 内各像素的亮度差平方后相加，
+\[
+ S(a,b)=\sum_{(u,v)\in\mathcal W}
+ \big[I_2(u+a,v+b)-I_1(u,v)\big]^2 .
+\]
+使 $S$ 最小的一组 $(a,b)$ 就是估计的像移。若图中只有一条很长的直边，沿着边移动窗口，亮度几乎不变，沿边的位移便很难确定。角点有两个方向的变化，更容易定位。经典的 Lucas–Kanade 方法利用局部灰度梯度逐步求出小位移。\cmotor{39}
+
+机身转动也会产生光流。即使光心不动，镜头绕光心转过一个小角度，画面中央附近的地面点也会偏移。实际估计速度时需要用同一时间段的角速度补偿转动，检查纹理质量、距离有效性和安装方向。接口给出的量可能是像移、累计视角变化或已经换算的速度。若已经是速度，再乘一次高度，连单位都会出错。\cmotor{38}
+
+\subsection{重复测量与时间配对}
+把测距传感器固定在支架上，使其测量轴垂直于桌面。设从规定的测量起点到桌面的参考距离为 $500\,\mathrm{mm}$，在同一条件下连续取得五个读数。另一个小组采用相同的参考距离，得到第二组读数。图~\ref{fig:repeat} 将两组模拟数据画在同一条刻度上，圆点与三角形分别表示两组测量值。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,x=.73cm,y=1cm]
+\draw[Grid,step=1] (-6,0) grid (10,2);
+\draw[Base,dashed,thick] (0,0)--(0,2.38) node[above]{参考值};
+\draw[->] (-6.4,0)--(10.6,0);
+\foreach \i in {-6,-4,...,10}{\pgfmathtruncatemacro{\val}{500+\i}\draw(\i,0)--++(0,-.08) node[below,font=\footnotesize]{\val};}
+\node[below] at (2,-.44) {距离 / mm};
+\node[left] at (-6.3,1.55){甲组};
+\node[left] at (-6.3,.53){乙组};
+\foreach \x in {3,4,5,6,7}{\fill[Change] (\x,1.55) circle (2.4pt);}
+\foreach \x in {-5,-2,0,2,5}{\fill[Measured] (\x,.64)--++(-.14,-.2)--++(.28,0)--cycle;}
+\end{tikzpicture}
+\caption{同一参考距离下两组测量值的分布}\label{fig:repeat}
+\end{figure}
+
+以 $r_i$ 表示第 $i$ 次读数，$n$ 为测量次数。常用样本均值 $\bar r$ 表示读数的平均水平，用样本标准差 $s$ 描述读数围绕均值的离散程度，
+\begin{equation}
+ \bar r=\frac{1}{n}\sum_{i=1}^{n}r_i,\qquad
+ s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(r_i-\bar r)^2}.
+\end{equation}
+甲组读数为 503、504、505、506、507，乙组为 495、498、500、502、505，单位均为毫米。甲组的均值为 $505\,\mathrm{mm}$，样本标准差约为 $1.58\,\mathrm{mm}$。乙组的均值为 $500\,\mathrm{mm}$，样本标准差约为 $3.81\,\mathrm{mm}$。甲组的读数更集中，乙组的均值更接近参考值。只比较其中一个指标，容易忽略另一项差异。
+
+\minor{实验记录的复核}
+若要判断甲组是否存在稳定的偏差，可以在多个已知距离处重复测量。每次先标出参考尺的零点与传感器的测量起点，再记录测量方向、目标表面、时间和原始读数。若各处均值都比参考值大约 $5\,\mathrm{mm}$，可进一步核查两个起点是否相差这一距离。仅凭一组数据，尚不能把差异归因于某个部件。
+
+
+\minor{照片与测距记录的时间配对}
+相机拍摄水平标尺，测距传感器与相机光心等高。两台设备使用同一时钟。表~\ref{tab:offline} 给出了三次静止拍摄的模拟数据。每次拍摄前均重新固定支架，传感器测量起点与光心保持相同高度。倾角从竖直向下的方向量起，测量轴与标尺所在平面相交。各次读数均以毫米为单位，表中时间以毫秒为单位。
+
+\begin{table}[htbp]\centering
+\caption{三次拍摄的曝光记录及相邻测距记录}\label{tab:offline}
+\begin{tabularx}{.96\linewidth}{*{5}{Y}}
+\toprule
+照片编号 & 曝光时刻 & 测量时刻 & 斜距 & 倾角\\
+\midrule
+A & 708 & 700 & 501 & $0^\circ$\\
+A & 708 & 750 & 499 & $0^\circ$\\
+\addlinespace[3pt]
+B & 1529 & 1500 & 579 & $30^\circ$\\
+B & 1529 & 1550 & 577 & $30^\circ$\\
+\addlinespace[3pt]
+C & 2310 & 2250 & 520 & $15^\circ$\\
+C & 2310 & 2400 & 518 & $15^\circ$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\minor{配对与计算}
+在这组数据中，规定时间差的绝对值最小且不超过 $25\,\mathrm{ms}$ 的记录方可用于标注。若两条记录均超出上限，应在结果中标注缺测，并保留最小时间差。
+
+以照片 A 为例，两条记录的时间差绝对值分别为 8 和 42。选取前者，由式~\eqref{eq:projection} 得 $h=501\cos 0^\circ=501\,\mathrm{mm}$。若标尺给出的独立参考值为 $500\,\mathrm{mm}$，则此次测量相对于参考值的有符号误差为 $+1\,\mathrm{mm}$。
+
+照片 B 的两次测距与曝光相差 $29\,\mathrm{ms}$ 和 $21\,\mathrm{ms}$。取后一条，得到 $h=577\cos30^\circ\approx499.7\,\mathrm{mm}$，误差约为 $-0.3\,\mathrm{mm}$。直接用斜距作为高度会高估 $77\,\mathrm{mm}$。
+
+照片 C 最近的一条记录也相差 $60\,\mathrm{ms}$，超过规定上限，因此标记为缺测。
+
+时间差的上限要结合运动速度和精度要求来定。例如，竖直速度近似为 $2\,\mathrm{m/s}$，错开 $25\,\mathrm{ms}$ 就可能引入 $5\,\mathrm{cm}$ 的高度差。比较两套传感器的读数之前，应当区分采样时刻和消息到达时刻。下面的激光雷达在一次扫描中就会遇到这一问题。

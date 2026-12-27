@@ -1,0 +1,37 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng,line join=round]
+% N,E,D projected in the same orthographic view. The forward axis sweeps out a quarter circle.
+\begin{scope}[x={(-2.58cm,.91cm)},y={(2.58cm,.91cm)},z={(0cm,-3.414cm)}]
+\coordinate (o) at (0,0,0);
+\coordinate (f) at (.8660254,0,-.5);
+\coordinate (r) at (0,1,0);
+\coordinate (p) at (.4330127,.8660254,-.25);
+\coordinate (h) at (.4330127,.8660254,0);
+\fill[Alloy!40] (o)--plot[domain=0:90,samples=48,variable=\a]({.8660254*cos(\a)},{sin(\a)},0)--cycle;
+\draw[Iron!55,dashed](o)--(.8660254,0,0)--(f) (o)--(h);
+\fill[Base,opacity=.085](o)--plot[domain=0:90,samples=48,variable=\a]({.8660254*cos(\a)},{sin(\a)},{-.5*cos(\a)})--cycle;
+\draw[Base,thick,->]plot[domain=0:90,samples=48,variable=\a]({.8660254*cos(\a)},{sin(\a)},{-.5*cos(\a)});
+\draw[Base,curve,->](o)--(f)node[above]{$\boldsymbol f$};
+\draw[Iron,curve,->](o)--(r)node[right]{$\boldsymbol r$};
+\draw[Base,->]plot[domain=0:60,samples=30,variable=\a]({.26*cos(\a)},{.3*sin(\a)},{-.15*cos(\a)});
+\node[Base]at(.248,.18,-.22){$\beta$};
+\draw[Measured,thick,dashed](p)--(h)node[pos=.72,right,inner sep=1pt]{$1/4$};
+\draw[Change,curve,->](o)--(p)node[above right]{$\boldsymbol f'$};
+\fill[Measured](h)circle(1.6pt);
+\fill[Iron](o)circle(1.5pt);
+\end{scope}
+\begin{scope}[shift={(5.2,0)}]
+\draw[Grid,thin](0,1.2)--(6,1.2) (0,2.4)--(6,2.4);
+\draw[axis](0,0)--(6.56,0)node[right]{$\beta$};
+\draw[axis](0,0)--(0,2.9)node[above]{$\theta$};
+\foreach \v in {0,30,60,90}\node[below,Iron]at({\v/15},0){$\v^\circ$};
+\foreach \v in {15,30}\node[left,Iron]at(0,{\v*.08}){$\v^\circ$};
+\draw[Base,thick,dashed](0,2.4)--(6,2.4)node[midway,above]{先偏航再抬头};
+\draw[Change,curve]plot[domain=0:90,samples=61,variable=\a]({\a/15},{.08*asin(.5*cos(\a))});
+\draw[Measured,dashed](4,0)--(4,1.1582);
+\fill[Measured](4,1.1582)circle(2pt)node[above right,yshift=2pt]{$14.48^\circ$};
+\node[Change]at(1.85,.64){先抬头再偏航};
+\end{scope}
+\node at(.18,-.93){（a）绕倾斜的下轴转过 $60^\circ$};
+\node at(8.2,-.93){（b）两种次序下的最终俯仰角};
+\end{tikzpicture}

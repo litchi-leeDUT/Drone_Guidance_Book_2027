@@ -1,0 +1,132 @@
+% !TeX root = ../../main.tex
+% 桨号顺序为左前、右前、右后、左后。两图共用同一组机体坐标。
+\motfig{四旋翼飞行器的拉力分布与合成\label{fig:fourthrusts}}{
+\begin{tikzpicture}[eng]
+\def\rotorList{1/1/-1,2/1/1,3/-1/1,4/-1/-1}
+\begin{scope}[shift={(-4.12,0)}]
+\foreach \i/\f/\r in \rotorList {
+  \coordinate (top\i) at (1.27*\r,.98*\f);
+  \draw[Iron,line width=4pt] (0,0)--(top\i);
+  \UavDisk{1.27*\r}{.98*\f}{.76}{-12+27*\r*\f}{2.1}
+  \draw[Measured,thick,fill=white] (top\i) circle(.145);
+  \begin{scope}[shift={(top\i)}]
+  \ifodd\i
+    \draw[Base,->,thick] (35:.54) arc(35:292:.54);
+  \else
+    \draw[Base,->,thick] (145:.54) arc(145:-112:.54);
+  \fi
+  \end{scope}
+  \fill[Measured] (top\i) circle(.058);
+  \node[Measured] at (2.42*\r,.98*\f){$T_{\i}$};}
+\draw[Iron,fill=Alloy,rounded corners=2pt](-.42,-.63)rectangle(.42,.63);
+\draw[Change,curve,->](0,.19)--(0,1.48)node[above]{机头};
+\node at (0,-2.18){（a）俯视};
+\node[Measured,font=\footnotesize] at (0,-2.72){$\odot$ 拉力指向纸面外};
+\end{scope}
+% 右前上方斜视。机体前轴投影 (1.70,-.28)，右轴投影 (-.81,-.59)。
+\begin{scope}[shift={(3.22,-.62)}]
+\foreach \i/\f/\r in \rotorList {
+  \coordinate (arm\i) at ({1.70*\f-.81*\r},{-.28*\f-.59*\r});}
+\foreach \i in {4,1,3,2}{
+  \draw[Iron,line width=4.8pt,line cap=round] (0,-.035)--([yshift=-.35mm]arm\i);
+  \draw[Iron!44,line width=2.4pt] (0,.02)--([yshift=.2mm]arm\i);}
+% 机身的上盖、侧壁和朝前的橙色端面
+\path[draw=Iron,fill=Iron!32,line join=round]
+  (-.83,.14)--(.30,-.06)--(.60,.02)--(.60,-.27)--(.30,-.38)--(-.83,-.18)--cycle;
+\path[draw=Iron,fill=Change!65] (.30,-.06)--(.83,.27)--(.83,-.04)--(.30,-.38)--cycle;
+\path[draw=Iron,fill=Alloy,line join=round]
+  (-.83,.14)--(-.30,.47)--(.83,.27)--(.30,-.06)--cycle;
+\path[fill=Change] (-.23,.28)--(.48,.17)--(-.09,.07)--cycle;
+\draw[Change,->,thick] (1.18,-.23)--(2.02,-.37) node[right,font=\footnotesize]{机头};
+% 桨盘投影和电机。先画远侧，再画近侧，拉力始终沿桨轴竖直向上。
+\foreach \i in {4,1,3,2}{
+  \begin{scope}[shift={(arm\i)}]
+    \path[draw=Iron,fill=Iron!28] (-.155,.15)--(-.155,-.09)
+      arc (180:360:.155 and .055)--(.155,.15)--cycle;
+    \draw[Iron,fill=Alloy] (0,.15) ellipse (.155 and .055);
+    \draw[Iron,thick] (0,.15)--(0,.31);
+    \begin{scope}[shift={(0,.31)},yscale=.35]
+      \draw[Base!68,fill=Base!7,fill opacity=.8] (0,0) ellipse (.81 and .81);
+      \foreach \ang in {0,180}{
+        \path[rotate={\ang+23+44*\i},fill=Base!48,draw=Base!80,line width=.4pt]
+          (0,.035)..controls(.32,.07)and(.56,.23)..(.78,.02)
+          ..controls(.59,-.095)and(.33,-.15)..(0,-.035)--cycle;}
+      \draw[Iron,fill=white](0,0) ellipse(.104 and .104);
+    \end{scope}
+    \draw[Measured,curve,->,preaction={draw=white,line width=2.4pt,-}]
+      (0,.31)--(0,1.55)node[above,inner sep=1.4pt]{$T_{\i}$};
+  \end{scope}}
+\node at (0,-1.56){（b）右前方斜视};
+\node at (0,-2.10){$T=T_1+T_2+T_3+T_4$};
+\end{scope}
+\end{tikzpicture}}
+
+桨叶不断把空气推向下方，空气也就持续给桨叶向上的反作用力。四根桨轴平行，四个拉力可以直接相加。空气还会阻碍桨叶转动。转速稳定时，若两组桨的阻力矩大小相等、方向相反，它们对机身的偏航作用便相互抵消。
+
+
+\minor{起飞与悬停}
+先看机身水平、只沿竖直方向运动的情形。设整机质量为 $M$，重力加速度为 $g$。取高度 $h$ 向上为正，与第~\ref{outline:2.1} 节北东地坐标系的下轴方向相反。总拉力超过重力时，飞机便能离地。离地后，忽略机身阻力，由牛顿第二定律得到
+\begin{equation}
+M a_h=T-Mg,\qquad T=T_1+T_2+T_3+T_4 .
+\label{eq:vertical}
+\end{equation}
+其中 $a_h$ 是竖直加速度。若飞机质量为 $0.80\,\mathrm{kg}$，取 $g=9.81\,\mathrm{m/s^2}$，则重力约为 $7.85\,\mathrm N$。水平\textbf{悬停}（hover）时，若四副桨均分载荷，每副桨需提供约 $1.96\,\mathrm N$ 的拉力。
+
+\exampletitle{拉力等于重力，飞机为什么还在上升}
+设飞机离地时速度为零，总拉力比重力大 $0.80\,\mathrm N$，则 $a_h=1.0\,\mathrm{m/s^2}$。经过 $1.0\,\mathrm s$，上升速度约为 $1.0\,\mathrm{m/s}$。此时把总拉力减到与重力相等，式~\eqref{eq:vertical} 给出的是加速度为零，已有的上升速度仍保持不变。
+
+若在接下来的 $1.0\,\mathrm s$ 内让总拉力比重力小 $0.80\,\mathrm N$，则 $a_h=-1.0\,\mathrm{m/s^2}$，上升速度恰好减到零。匀减速期间，飞机还会升高
+\[
+ \Delta h=\frac{v_{\text{初}}+v_{\text{末}}}{2}\,\Delta t
+ \approx\frac{1.0+0}{2}\times 1.0\,\mathrm m=0.50\,\mathrm m .
+\]
+因此，要停在预定高度，就应提前减速，等上升速度降到零时再使拉力与重力平衡。
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[eng]
+\foreach \x/\a/\h/\cap in {-5/0/2.30/（a）起飞,0/0/1.68/（b）悬停,5/30/1.68/（c）向前加速}{
+\begin{scope}[shift={(\x,0)}]
+\begin{scope}[rotate=-\a]
+\draw[Iron,line width=2.4pt] (-1.14,0)--(1.14,0);
+\foreach \s in {-1,1}{
+\begin{scope}[shift={(\s*1.14,0)}]
+\draw[Iron,fill=Alloy,rounded corners=.6pt] (-.155,-.08) rectangle (.155,.19);
+\draw[Iron,thick] (0,.19)--(0,.32);
+\UavSideDisk{0}{.32}{.73}{.086}{\s}
+\end{scope}}
+\path[draw=Iron,fill=Alloy,rounded corners=2pt] (-.56,.16)--(.4,.16)--(.62,.03)--(.39,-.19)--(-.48,-.19)--cycle;
+\fill[Change] (.42,.025) circle(.062);
+\draw[Change,->,thick] (.62,-.22)--(1.69,-.22) node[below,midway,font=\footnotesize]{前方};
+\end{scope}
+\ifnum\a>0
+\draw[Measured,dashed] (0,0)--(0,\h)--({\h*tan(\a)},\h);
+\draw[Base,densely dashed] ({\h*tan(\a)},\h)--({\h*tan(\a)},0);
+\draw[->,Measured,thick] (0,0)--(0,\h) node[left]{$T_{\mathrm u}$};
+\draw[->,Base,thick] (0,0)--({\h*tan(\a)},0) node[above right]{$T_{\mathrm f}$};
+\draw[Iron,thin] (0,1.1) arc(90:60:1.1);
+\node[Iron] at (75:1.37){$\gamma$};
+\fi
+\draw[->,Measured,line width=1.25pt] (0,0)--({\h*tan(\a)},\h) node[above]{$T$};
+\draw[->,Change,line width=1.25pt] (0,0)--(0,-1.68) node[right]{$Mg$};
+\fill[Iron] (0,0) circle(.052);
+\node at (0,-2.21){\cap};
+\end{scope}}
+\end{tikzpicture}
+\caption{四旋翼飞行器的受力}
+\label{fig:takeoff}
+\end{figure}
+
+\minor{向前飞行}
+在重心居中、前后力臂相等的情况下，后排旋翼的拉力大于前排，便会产生使机头下俯的力矩。总拉力随桨轴向前倾斜。图~\ref{fig:takeoff}（c）中，机头向下，俯仰角 $\theta$ 为负。令 $\gamma$ 表示总拉力与铅垂线的夹角，在只有前倾、没有横滚时，$\gamma=-\theta$。将总拉力沿水平前方和竖直上方分解，得到
+\begin{equation}
+T_{\mathrm f}=T\sin\gamma,\qquad T_{\mathrm u}=T\cos\gamma .
+\label{eq:tilt}
+\end{equation}
+若仍用悬停时的总拉力，竖直分量将小于重力。要保持高度，须使 $T_{\mathrm u}=Mg$。忽略机身阻力时，水平方向的加速度为 $T_{\mathrm f}/M$。
+\exampletitle{前倾时的拉力}
+仍取 $M=0.8\,\mathrm{kg}$。机身前倾 $30^\circ$，若高度保持不变，则总拉力为
+\[
+T=\frac{Mg}{\cos30^\circ}\approx9.06\,\mathrm N,\qquad
+T_{\mathrm f}=T\sin30^\circ\approx4.53\,\mathrm N .
+\]
+与水平悬停相比，总拉力约增加了 $15.5\%$。同一副定距桨在相近的来流条件下，要增大拉力，通常需要提高转速。电机又是怎样带动桨叶连续转动的呢？

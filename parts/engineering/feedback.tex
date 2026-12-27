@@ -1,0 +1,181 @@
+% !TeX root = ../../main.tex
+\label{sec:fcact}
+飞机在目标高度下方 $0.4\,\mathrm m$，此时该增大拉力吗？如果它几乎静止，就需要向上加速。如果它正快速上升，再加速反而容易冲过目标。地面站上的一个高度读数，还不足以回答这个问题。
+
+\subsection{从高度偏差到总拉力}
+\textbf{飞行控制器}（flight controller，简称飞控）接收传感器数据，估计当前状态，将它与目标状态比较，算出需要的力和力矩。旋翼改变运动状态，传感器又测到新的数据。这条从输出返回输入的通路形成了\textbf{闭环}（closed loop）。\cmotor{8}\cmotor{31}
+
+\motfig{高度控制的闭环与机载状态估计\label{fig:fcclosed}}{
+\begin{tikzpicture}[eng]
+\node[Iron] at(0,0){$h_{\mathrm r}$};
+\foreach \x/\w/\txt/\c in {2.22/2.3/高度控制/Change,6.39/3.53/拉力分配与动力系统/Base,10.74/2.13/飞机运动/Measured}{
+ \node[draw=\c,rounded corners=2pt,fill=\c!6,minimum width=\w cm,minimum height=.94cm]at(\x,0){\txt};}
+\draw[axis](.32,0)--(1.06,0);
+\draw[axis](3.38,0)--(4.62,0)node[midway,above]{$T_{\mathrm c}$};
+\draw[axis](8.16,0)--(9.67,0)node[midway,above]{$T$};
+\draw[axis](11.81,0)--(13.28,0)node[right]{$h$};
+\fill[Iron](12.49,0)circle(1.7pt);
+\node[draw=Measured,fill=Measured!6,rounded corners=2pt,minimum height=.83cm,minimum width=3cm]at(7.44,-1.66){测量与状态估计};
+\draw[axis](12.49,0)|-(8.95,-1.66);
+\draw[axis](5.93,-1.66)-|(2.22,-.48)node[pos=.25,above]{估计高度和升降速度};
+\end{tikzpicture}}
+
+图~\ref{fig:fcclosed} 中，飞控先根据目标高度 $h_{\mathrm r}$、当前高度 $h$ 和升降速度 $v$ 求出期望的竖直加速度 $a_{\mathrm c}$。这种利用运动结果不断修正指令的做法称为\textbf{反馈控制}（feedback control）。保持机身水平，取向上为正。由式~\eqref{eq:vertical}，总拉力指令为
+\begin{equation}
+ T_{\mathrm c}=Mg+Ma_{\mathrm c}.
+ \label{eq:fcforce}
+\end{equation}
+第一项支撑重量，第二项用来改变速度。飞机还在上升时，若要减速，$a_{\mathrm c}<0$，此时拉力指令小于重力。第~\ref{sec:heightpid} 节将说明怎样由飞行状态算出 $a_{\mathrm c}$。这里先沿着图中的传递方向，看四个旋翼怎样共同实现这一指令。
+
+\subsection{从总拉力和力矩到四个旋翼}
+飞机还要保持姿态。常见的\textbf{串级控制}（cascade control）将任务分成内外几层。位置环由位置偏差给出期望速度，速度环进一步求出期望加速度。要向前加速，需要让总拉力向前倾斜，于是得到期望姿态。姿态环给出期望角速度，角速度环比较期望值和陀螺仪读数，再给出力矩指令。\cmotor{8}
+
+以向前倾斜 $\xi$ 而保持高度为例，竖直方向要求 $T\cos\xi=Mg$，水平方向有 $T\sin\xi=Ma$。两式相除，得 $a=g\tan\xi$。倾斜后若仍只给 $Mg$ 的拉力，竖直分量就会不足。高度控制与姿态控制由同一支拉力向量联系起来。
+
+\minor{一个旋翼能产生哪些力矩}
+将总拉力和三个力矩换算成各旋翼的指令，叫作\textbf{控制分配}（control allocation）。沿用图~\ref{fig:fourthrusts} 的编号，俯视时 1、2、3、4 号旋翼依次位于左前、右前、右后、左后。设四根桨轴互相平行，前后和左右方向的力臂均为 $l$。旋翼 $i$ 相对质心的位置为 $(x_i,y_i,0)$，拉力大小为 $T_i$，沿FRD系的负 $z_b$ 方向。
+
+\motfig{机臂的水平投影与增大正横滚力矩时的拉力变化\label{fig:armmix}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[x={(.97cm,.48cm)},y={(1.05cm,-.37cm)},z={(0cm,-1cm)}]
+\filldraw[fill=Alloy!40,draw=Grid](1.54,-1.54,0)--(1.54,1.54,0)--(-1.54,1.54,0)--(-1.54,-1.54,0)--cycle;
+\foreach \x/\y in {1.2/-1.2,1.2/1.2,-1.2/1.2,-1.2/-1.2}{
+\draw[Iron,very thick](0,0,0)--(\x,\y,0);
+\UavDiskXYZ{\x}{\y}{0}{.39}{-4+14*\x*\y}{1.42}}
+\draw[axis](0,0,0)--(2.1,0,0)node[right]{$x_b$};
+\draw[axis](0,0,0)--(0,2.18,0)node[right]{$y_b$};
+\draw[axis](0,0,0)--(0,0,1.66)node[below]{$z_b$};
+\draw[Change,dashed](1.2,0,0)--(1.2,-1.2,0)--(0,-1.2,0);
+\draw[Measured,curve,->](1.2,-1.2,0)--(1.2,-1.2,-1.42)node[above]{$T_1$};
+\fill[Iron](0,0,0)circle(2pt)node[below left]{$B$};
+\end{scope}
+\begin{scope}[shift={(8.24,.4)}]
+\draw[Iron,dashed](-1.56,0)--(1.56,0);
+\draw[axis](0,-1.57)--(0,1.84)node[right]{前};
+\draw[axis](0,0)--(2.1,0)node[right]{右};
+\foreach \n/\x/\y/\c/\d in {1/-1.22/1.22/Change/+,2/1.22/1.22/Base/-,3/1.22/-1.22/Base/-,4/-1.22/-1.22/Change/+}{
+\draw[Iron,very thick](0,0)--(\x,\y);
+\UavDisk{\x}{\y}{.49}{20-23*\x*\y}{1.6}
+\node[Iron]at(1.64*\x,\y){\n};
+\node[\c]at(\x,1.79*\y){$\d\Delta$};}
+\draw[Grid,dashed](-1.22,-.15)--(-1.22,.26) (0,-.15)--(0,.26) (-2.33,1.22)--(-2.65,1.22) (-1.56,0)--(-2.65,0);
+\draw[dim](-1.22,.18)--(0,.18)node[midway,above]{$l$};
+\draw[dim](-2.48,0)--(-2.48,1.22)node[midway,left]{$l$};
+\end{scope}
+\node at(0,-2.66){（a）左前桨的拉力};
+\node at(8.24,-2.66){（b）左侧增大，右侧减小};
+\end{tikzpicture}}
+
+绕前轴转动，力臂取决于旋翼在左还是在右。左侧桨向上拉，左侧抬起，右侧下沉，产生正横滚力矩。绕右轴转动，前方桨向上拉，机头抬起，产生正俯仰力矩。用位置向量与力的叉积可把两条判断合写为
+\[
+ \begin{bmatrix}x_i\\y_i\\0\end{bmatrix}\times
+ \begin{bmatrix}0\\0\\-T_i\end{bmatrix}
+ =\begin{bmatrix}-y_i T_i\\x_i T_i\\0\end{bmatrix}.
+\]
+第三个分量为零。偏航力矩来自桨旋转时作用到机身上的反扭矩。从上向下看，1、3 号桨逆时针转，对机身的反作用为顺时针，绕向下的 $z_b$ 轴为正。2、4 号桨恰好相反。稳态近似下，同一副桨的拉力和阻力矩大小都近似正比于转速的平方，因此可用比值 $\kappa>0$ 估计反扭矩大小 $\kappa T_i$。$\kappa$ 的单位为米。\cmotor{16}
+
+把 1 号桨的 $(x_1,y_1)=(l,-l)$ 代入，它每产生一个单位的拉力，就依次贡献 $1,l,l,\kappa$。这四个数排成第一列。其余三列按相同办法写出，四个桨的作用逐行相加，得到
+\begin{equation}
+ \begin{bmatrix}T\\\tau_x\\\tau_y\\\tau_z\end{bmatrix}
+ =
+ \underbrace{\begin{bmatrix}
+ {\color{Change}1}&1&1&1\\
+ {\color{Change}l}&-l&-l&l\\
+ {\color{Change}l}&l&-l&-l\\
+ {\color{Change}\kappa}&-\kappa&\kappa&-\kappa
+ \end{bmatrix}}_{\text{分配关系矩阵 }\mathbf A}
+ \begin{bmatrix}T_1\\T_2\\T_3\\T_4\end{bmatrix}.
+ \label{eq:mixfour}
+\end{equation}
+怎样从给定的总拉力和力矩反过来求出每个旋翼的拉力？先看图~\ref{fig:mixsigns}。将后三个力矩分别除以相应的力臂或比值，四行就都以牛顿为单位。每列中颜色相同的格子对该列的拉力取相同符号。
+
+\motfig{按旋翼位置读取分配矩阵的符号并消去其余三列\label{fig:mixsigns}}{
+\begin{tikzpicture}[eng]
+\foreach \i/\labeltext in {0/左前,1/右前,2/右后,3/左后}{
+\node at(1.18*\i,.72){\labeltext};
+\node at(1.18*\i,-3.46){$T_{\the\numexpr\i+1\relax}$};}
+\foreach \j/\txt in {0/T,1/{\tau_x/l},2/{\tau_y/l},3/{\tau_z/\kappa}}{
+\node[left] at(-.63,-.84*\j){$\txt$};}
+\foreach \r/\sA/\sB/\sC/\sD in {0/1/1/1/1,1/1/-1/-1/1,2/1/1/-1/-1,3/1/-1/1/-1}{
+\foreach \i/\sgn in {0/\sA,1/\sB,2/\sC,3/\sD}{
+\ifnum\sgn=1\def\col{Change}\def\symbolmix{+1}\else\def\col{Base}\def\symbolmix{-1}\fi
+\fill[\col!11] (1.18*\i-.54,-.84*\r-.37) rectangle ++(1.08,.74);
+\node[\col] at (1.18*\i,-.84*\r){$\symbolmix$};}}
+\draw[Iron,thick] (-.56,-3.02)--(4.1,-3.02);
+\draw[axis](4.56,-1.3)--(6.25,-1.3)node[midway,above]{四行相加};
+\foreach \x/\txt in {7.08/4,8.27/0,9.46/0,10.65/0}{
+\fill[Measured!11](\x-.54,-1.67)rectangle++(1.08,.74);
+\node[Measured] at(\x,-1.3){$\txt$};}
+\node at(8.87,-.45){各桨拉力的系数};
+\node at(8.87,-2.31){$4T_1+0T_2+0T_3+0T_4$};
+\end{tikzpicture}}
+
+四行的正负号有一个特点。把图~\ref{fig:mixsigns} 中的四行相加，2、3、4 号桨各有两个正号和两个负号，正好消去。只剩四倍的 $T_1$。以同样方法，照着各列的符号加减，便能反求四个指令。例如
+\[
+ T_1=\frac14\left(T+\frac{\tau_x}l+\frac{\tau_y}l+\frac{\tau_z}{\kappa}\right),\qquad
+ T_2=\frac14\left(T-\frac{\tau_x}l+\frac{\tau_y}l-\frac{\tau_z}{\kappa}\right).
+\]
+
+\exampletitle{改变横滚力矩，保持总拉力}
+取 $l=0.10\,\mathrm m$，原来每个旋翼提供 $2\,\mathrm N$。按图~\ref{fig:armmix}（b），左侧两桨各增加 $\Delta=0.2\,\mathrm N$，右侧各减小同样的量。按桨号排列，拉力为 $(2.2,1.8,1.8,2.2)^{\mathsf T}\,\mathrm N$。代入式~\eqref{eq:mixfour}，总拉力仍为 $8\,\mathrm N$，横滚力矩增加 $4l\Delta=0.08\,\mathrm{N\,m}$，俯仰和偏航力矩均为零。
+
+若每个桨最多只能提供 $2.1\,\mathrm N$，刚才的分配就无法实现。把左侧两项直接截到上限，总拉力将降至 $7.8\,\mathrm N$，横滚力矩也只剩 $0.06\,\mathrm{N\,m}$。这种执行机构到达上限或下限的现象叫\textbf{饱和}（saturation）。需要在可实现的范围内重新分配，并将实际可用的拉力范围反馈给控制器。\cmotor{44}
+
+\subsection{从拉力指令到电调输出}
+设 $k_T$ 为给定桨叶和空气密度下拉力与角速度平方的比例系数，$\omega_i$ 为第 $i$ 个旋翼的角速度大小。若某一工作区间内 $T_i\approx k_T\omega_i^2$，给定拉力就可反求转速大小 $\omega_i\approx\sqrt{T_i/k_T}$。再依据动力系统的标定关系，才可求得\textbf{电子调速器}（electronic speed controller，ESC，简称电调）接收的指令。电池端电压、桨的负载和电调的控制方式都会影响这一关系。
+
+\minor{飞控怎样把指令送给电调}
+飞控可用\textbf{脉宽调制}（pulse width modulation，PWM）向电调传递指令。看图~\ref{fig:pulse}，相邻两个上升沿之间的时间称为\textbf{周期}（period）$T_{\mathrm s}$，每秒重复的次数称为\textbf{频率}（frequency）$f$。高电平持续的时间称为\textbf{脉宽}（pulse width）$t_{\mathrm H}$，它占整个周期的比例称为\textbf{占空比}（duty cycle）$D_{\mathrm s}$。
+\begin{equation}
+ T_{\mathrm s}=\frac{1}{f},\qquad D_{\mathrm s}=\frac{t_{\mathrm H}}{T_{\mathrm s}} .
+ \label{eq:pwmduty}
+\end{equation}
+
+\motfig{控制信号的脉宽与周期\label{fig:pulse}}{
+\begin{tikzpicture}[eng,x=1.88cm,y=1cm]
+\foreach \x in {0,2.5,5}\draw[Iron!55,dashed] (\x,-.28)--(\x,3.6);
+\foreach \y/\w/\z in {2.5/1.0/40,1.25/1.5/60,0/2.0/80}{
+\node[left] at (-.13,\y+.31){$\w\,\mathrm{ms}$};
+\foreach \x in {0,2.5}{\fill[Measured!10] (\x,\y) rectangle ++(\w,.66);}
+\draw[Measured,curve] (0,\y)--++(0,.66)--++(\w,0)--++(0,-.66)--(2.5,\y)--++(0,.66)--++(\w,0)--++(0,-.66)--(5,\y);
+\node[right] at (5.12,\y+.31){$\z\%$};}
+\draw[dim] (0,3.57)--(2.5,3.57) node[midway,above]{$T_{\mathrm s}$};
+\draw[dim] (0,2.8)--(1,2.8) node[midway,fill=Measured!10,inner sep=1pt]{$t_{\mathrm H}$};
+\draw[axis] (0,-.32)--(5.39,-.32) node[right]{$t/\mathrm{ms}$};
+\foreach \v in {0,1,2,2.5,3,4,5}\draw[Iron] (\v,-.32)--++(0,-.1) node[below]{$\v$};
+\end{tikzpicture}}
+
+以固定频率的脉宽接口为例，设 $f=400\,\mathrm{Hz}$，每个周期为 $2500\,\mathrm{\mu s}$。约定 $1000$ 至 $2000\,\mathrm{\mu s}$ 线性对应 $0$ 至 $100\%$ 的油门指令（throttle command）。若指令用 $0$ 到 $1$ 之间的数 $u$ 表示，则脉宽为 $(1000+1000u)\,\mathrm{\mu s}$。
+
+\begin{table}[!ht]\centering
+\caption{PWM 控制信号的四种读数}\label{tab:pwmread}
+\begin{tabularx}{.96\linewidth}{@{}YYYY@{}}
+\toprule
+油门指令 & 脉宽$/\mathrm{\mu s}$ & 占空比 & 高电平计数\newline{\footnotesize（每周期 10000 计数）}\\
+\midrule
+$0\%$ & 1000 & $40\%$ & 4000\\
+$20\%$ & 1200 & $48\%$ & 4800\\
+$50\%$ & 1500 & $60\%$ & 6000\\
+$100\%$ & 2000 & $80\%$ & 8000\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{10\baselineskip}
+在 \texttt{takeoff.py} 中，\texttt{pwm\_example(0.2)} 返回脉宽 $1200\,\mathrm{\mu s}$、占空比 $0.48$ 和高电平计数 4800。
+\lstinputlisting[style=simulation,firstline=3,lastline=9]{takeoff.py}
+图~\ref{fig:pulse} 中第二行的占空比是 $60\%$，指令量却是 $50\%$。这两个比例都不能直接当作转速或拉力的百分比。上述端点只适用于本例的接口约定，单凭脉宽无法判断飞机何时离地。
+
+若接口约定只按高电平宽度解码，在允许的频率范围内，把周期由 $2.5\,\mathrm{ms}$ 改为 $5\,\mathrm{ms}$，保持脉宽 $1.5\,\mathrm{ms}$，信号占空比从 $60\%$ 降至 $30\%$，解出的指令仍为 $50\%$。这也说明了为什么毫秒只能用来表示时间。另一些接口以数字报文传递指令，需要按协议解码。\cmotor{7}\cmotor{44}
+
+\minor{电调的平均模型}
+信号线传递指令，电机所需的能量则来自电池。电调一方面按转子位置换相，另一方面控制功率开关的导通时间。为了估算供电电流，把快速变化的三相电压和电流折算为等效直流量。以理想降压环节为例，一个开关周期内，输出有 $\sigma$ 比例的时间接到电源电压 $U_{\mathrm e}$，其余时间电压为零。于是平均电压为 $\sigma U_{\mathrm e}$。再用串联等效电阻 $R_{\mathrm e}$ 表示导通损耗，得到
+\begin{equation}
+ U_{\mathrm{eo}}=\sigma U_{\mathrm e},\qquad
+ U_{\mathrm m}=U_{\mathrm{eo}}-R_{\mathrm e}I_{\mathrm m},\qquad
+ I_{\mathrm e}\approx\sigma I_{\mathrm m}.
+ \label{eq:escmodel}
+\end{equation}
+这里 $U_{\mathrm m},I_{\mathrm m}$ 是电机端的等效电压和电流。最后一式假设电流纹波较小，且理想变换环节满足 $U_{\mathrm e}I_{\mathrm e}\approx U_{\mathrm{eo}}I_{\mathrm m}$。因此，输入功率与电机端功率之差约为 $I_{\mathrm m}^2R_{\mathrm e}$。该模型忽略了开关损耗等因素。\cmotor{16}
+
+回看式~\eqref{eq:pwmduty} 和式~\eqref{eq:escmodel}，$D_{\mathrm s}$ 描述信号线的波形，$u$ 是解出的油门指令，$\sigma$ 描述功率变换环节。即使三个数都在 0 和 1 之间，含义也各不相同。至此，从高度误差算出的总拉力，经过控制分配和动力系统转换，才成为作用在飞机上的力。下一次测量又会告诉飞控，这次修正产生了怎样的运动。

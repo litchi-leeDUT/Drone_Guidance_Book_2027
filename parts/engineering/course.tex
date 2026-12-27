@@ -1,0 +1,59 @@
+% 左图为北东地坐标系的斜投影，右图为水平速度平面
+\begin{tikzpicture}[eng,>=Stealth,scale=0.91]
+\begin{scope}[shift={(-3.96,-1.85)},x={(-.69cm,.39cm)},y={(.75cm,.24cm)},z={(0cm,-.89cm)}]
+\fill[Base!4](0,0,0)--(4,0,0)--(4,5,0)--(0,5,0)--cycle;
+\foreach \n in {1,...,4}\draw[Grid,thin](\n,0,0)--(\n,5,0);
+\foreach \e in {1,...,5}\draw[Grid,thin](0,\e,0)--(4,\e,0);
+\coordinate (o) at(0,0,0);
+\coordinate (s) at(2,3,0);
+\coordinate (b) at(2,3,-2.52);
+\draw[axis] (o)--(4.32,0,0)node[above,inner sep=2pt]{北 $N$};
+\draw[axis] (o)--(0,5.26,0)node[above,inner sep=2pt]{东 $E$};
+\draw[axis] (o)--(0,0,.78)node[below,inner sep=1pt]{下 $D$};
+\fill[Iron](o)circle(1.5pt)node[below left,inner sep=3pt]{NED系 $O$};
+\draw[Base,dashed](2,0,0)node[below left,inner sep=1pt]{$p_N$}--(s)--(0,3,0)node[below,inner sep=3pt]{$p_E$};
+\draw[Base,dashed](s)--(b);
+\fill[Base](s)circle(1.65pt)node[above left,inner sep=2pt]{地面投影};
+\draw[Iron!60,densely dotted](s)--(2,6.16,0) (b)--(2,6.16,-2.52);
+\draw[Base,dim](2,5.98,0)--(2,5.98,-2.52)node[midway,right,inner sep=2pt]{$h=-p_D$};
+\begin{scope}[shift={(b)}]
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+  \draw[Iron,line width=3pt,line cap=round](0,0,0)--(.64*\i,.64*\j,0);
+  \draw[Alloy,line width=1pt](0,0,0)--(.64*\i,.64*\j,0);}
+\foreach \i in {1,-1}\foreach \j in {1,-1}{
+ \draw[Iron,line width=3.5pt](.64*\i,.64*\j,0)--(.64*\i,.64*\j,-.13);
+ \UavDiskXYZ{.64*\i}{.64*\j}{-.13}{.36}{-16+24*\i*\j}{1.25}}
+\path[draw=Iron,fill=white,line join=round](-.25,-.36,0)--(.25,-.36,0)--(.25,.27,0)--(0,.54,0)--(-.25,.27,0)--cycle;
+\draw[Change,curve,->](0,0,0)--(0,2.21,0)node[above left,inner sep=1pt,yshift=5pt]{前 $x_b$（东）};
+\draw[Measured,curve,->](0,0,0)--(2.78,0,0)node[above,inner sep=2pt]{向北 $2\,\mathrm{m/s}$};
+\draw[Base,->,thick](0,0,0)--(-1.63,0,0)node[right,inner sep=1pt]{右 $y_b$};
+\draw[Iron,->,thick](0,0,0)--(0,0,1.14)node[above right,inner sep=2pt]{下 $z_b$};
+\fill[Iron](0,0,0)circle(1.6pt);
+\draw[Iron,thin](0,0,0)--(-.28,-1.65,0)node[left,inner sep=1pt]{FRD系 $B$};
+\end{scope}
+\end{scope}
+\begin{scope}[shift={(3.91,.24)}]
+\fill[Base!2](0,0) circle(2.36);
+\foreach \r in {1.10,2.2}\draw[Grid,thin](0,0)circle(\r);
+\foreach \a in {0,10,...,350}\draw[Iron!55,thin](\a:2.21)--(\a:2.31);
+\foreach \a in {0,30,...,330}\draw[Iron!80,semithick](\a:2.21)--(\a:2.36);
+\draw[Iron!65,thin](-2.36,0)--(2.36,0)(0,-2.36)--(0,2.36);
+\foreach \a/\txt in {90/{北 $0^\circ$},0/{东 $90^\circ$},-90/{南 $180^\circ$},180/{西 $270^\circ$}}{
+ \node[font=\footnotesize,Iron]at(\a:2.87){\txt};}
+\fill[Measured!9](0,0)--(90:1.10)arc(90:53.1301:1.10)--cycle;
+\draw[Measured,densely dashed](0,1.76)--(1.32,1.76)--(1.32,0);
+\node[Base,left,inner sep=2pt]at(0,1.76){$v_N=4$};
+\node[Base,below,inner sep=2pt]at(1.30,-.065){$v_E=3$};
+\draw[Iron,semithick](1.16,0)--(1.16,.16)--(1.32,.16);
+\draw[Change,line width=1.15pt,->](0,0)--(2.31,0);
+\node[Change,above,font=\footnotesize]at(1.84,.02){机头};
+\draw[Measured,curve,->](0,0)--(1.32,1.76) node[above right,inner sep=2pt]{$\boldsymbol v_h$};
+\draw[Measured,thick,-{Stealth[length=1.65mm]}](90:1.1)arc(90:53.1301:1.1);
+\node[Measured]at(71.565:1.42){$\chi$};
+\fill[Iron](0,0)circle(1.55pt);
+\node[Measured]at(0,-.64){$\chi\approx36.87^\circ$};
+\node[Iron,font=\footnotesize]at(0,-1.50){速度单位为 $\mathrm{m/s}$};
+\end{scope}
+\node at(-3.91,-3.61){（a）向北侧飞，$\chi=0^\circ$};
+\node at(3.91,-3.61){（b）机头仍朝东，速度指向东北方};
+\end{tikzpicture}

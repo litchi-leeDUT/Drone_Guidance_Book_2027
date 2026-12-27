@@ -1,0 +1,182 @@
+% !TeX root = ../../main.tex
+\label{ch:energy}
+电池铭牌上的容量常以毫安时表示，计算模块的功耗常以瓦表示。要估算一项任务消耗了多少电能，首先要弄清两个读数分别描述什么量，再确定电压和电流的测量位置。
+
+\subsection{从单体到电池组}
+两组电池能放出同样多的电荷，能让同一台电机做同样多的功吗？还要看每单位电荷能带来多少能量。电源两端的电压为 $1\,\mathrm V$，表示每通过 $1\,\mathrm C$ 的电荷，电源对外做功 $1\,\mathrm J$。
+
+航模常用锂聚合物电池（lithium polymer battery，LiPo）。能独立提供电压的基本单元叫\textbf{单体}（cell）。将若干单体组合成\textbf{电池组}（battery pack），可以改变端电压或可供给的电荷量。下面假定各单体一致，起始充电状态相同，每个单体的标称电压为 $U_0$，额定容量为 $Q_0$。\cmotor{35}
+
+\motfig{相同单体串联和并联时的电流路径\label{fig:packways}}{
+\begin{tikzpicture}[eng]
+\newcommand{\onecell}[2]{\begin{scope}[shift={(#1,#2)}]
+\filldraw[fill=Alloy,draw=Iron,rounded corners=2pt](-.62,-.34)rectangle(.62,.34);
+\fill[Base](-.62,-.32)rectangle(-.43,.32);
+\fill[Change](.43,-.32)rectangle(.62,.32);
+\node at (0,0){$U_0$};
+\node[Base,above]at(-.52,.34){$-$};\node[Change,above]at(.52,.34){$+$};
+\end{scope}}
+\foreach \off in {0,7.65}{
+\begin{scope}[shift={(\off,0)}]
+\draw[Iron,thick](0,0)--(0,2.35)--(5.7,2.35)--(5.7,0)--cycle;
+\draw[Change,curve,->](5.17,2.35)--(4.05,2.35)node[midway,above]{$I$};
+\draw[Iron,fill=Alloy,rounded corners=2pt](2.1,2.02)rectangle(3.6,2.68);
+\node at(2.85,2.35){负载};
+\ifdim\off pt=0pt
+\foreach \x in {1,2.85,4.7}{\onecell{\x}{0}}
+\node at (2.85,-1.56){（a）三串，$3U_0$，$Q_0$};
+\else
+\draw[Iron,thick](0,0)--(0,-.87)--(5.7,-.87)--(5.7,0) (0,.9)--(5.7,.9);
+\foreach \y in {-.87,0,.9}{
+\fill[Iron](0,\y)circle(1.4pt) (5.7,\y)circle(1.4pt);
+\draw[Measured,curve,->](3.91,\y)--(5.12,\y)node[midway,above=-1pt]{\footnotesize $I/3$};
+\begin{scope}[shift={(2.85,\y)}]
+\filldraw[Iron,fill=Alloy,rounded corners=2pt](-.94,-.31) rectangle (.94,.31);
+\node at(0,0){$U_0$};\node[Base] at(-.69,0){$-$};\node[Change] at(.69,0){$+$};
+\end{scope}}
+\node at (2.85,-1.56){（b）三并，$U_0$，$3Q_0$};
+\fi
+\end{scope}}
+\end{tikzpicture}}
+
+\textbf{串联}（series）时，电流只有一条通路。外电路每通过 $1\,\mathrm C$ 电荷，各单体也各通过 $1\,\mathrm C$。三个单体依次提供能量，电压相加，可通过的电荷量仍受单个单体限制。\textbf{并联}（parallel）时，三个正极连在一起，三个负极也连在一起。各支路电压相同，流向负载的电流是支路电流之和。在图~\ref{fig:packways}（b）的理想条件下，每条支路只承担总电流的三分之一。
+
+以 $n_{\mathrm s}$ 组串联、每组 $n_{\mathrm p}$ 个单体并联为例，标称电压、额定容量与标称能量分别为
+\[
+ U_{\mathrm{nom}}=n_{\mathrm s}U_0,\qquad
+ Q_{\mathrm{nom}}=n_{\mathrm p}Q_0,\qquad
+ E_{\mathrm{nom}}=n_{\mathrm s}n_{\mathrm p}U_0Q_0 .
+\]
+例如，六个 $3.7\,\mathrm V$、$1.5\,\mathrm{A\,h}$ 的单体按三串两并组合，记作 3S2P。电池组的标称电压为 $11.1\,\mathrm V$，额定容量为 $3.0\,\mathrm{A\,h}$。若将相同六个单体全串联，电压加倍，容量减半，标称能量依旧是 $33.3\,\mathrm{W\,h}$。改变接法只能改变这些能量以多大的电压和电流送出。
+
+\minor{怎样读放电倍率}
+\textbf{放电倍率}（discharge C-rate）把放电电流与容量联系起来。若将额定容量除以一小时所得的电流记为 $I_{1\mathrm C}$，则
+\[
+ I_{1\mathrm C}=\frac{Q_{\mathrm{nom}}}{1\,\mathrm h},\qquad
+ \frac{I}{I_{1\mathrm C}}=\frac{12\,\mathrm A}{3\,\mathrm A}=4 .
+\]
+上例中 $12\,\mathrm A$ 对应 $4\mathrm C$。若能以这个电流放出全部额定电荷，持续时间便是 $3/12\,\mathrm h=15\,\mathrm{min}$。这里的 C 表示倍率。铭牌上标注的连续放电倍率描述允许持续供电的能力，实际电流取决于负载。短时峰值还受持续时间和温度等条件限制。
+
+\subsection{功率与能量}
+\minor{功率的测量位置}
+电动机的轴在转动，即使飞行器相对于地面的位置不变，旋翼仍在对空气做功。因此，悬停时飞行器的重力势能没有变化，电池储存的能量却在减少。要说明这部分能量去了哪里，可以沿图~\ref{fig:paths} 的实线逐段比较功率。
+
+在直流供电端，若电压为 $U$、电流为 $I$，输入电功率（power）为 $P_{\mathrm{in}}=UI$。在电动机轴端，设轴上转矩为 $\tau$、角速度为 $\omega$，输出机械功率为 $P_{\mathrm{out}}=\tau\omega$。同一时间段内，若系统稳定工作，输出功率与输入功率之比称为这一段能量转换的效率，
+\begin{equation}
+ \eta=\frac{P_{\mathrm{out}}}{P_{\mathrm{in}}}.
+\end{equation}
+若在电池端测电功率，在四根电动机轴上测机械功率，两个测量位置之间还包括供电线路、电调和机载电子设备。直接把这个比值当成某一台电动机的效率，会把其他支路的用电也算到该电动机上。
+
+\minor{电池容量的含义}
+电流是单位时间内通过某一截面的电荷量。电流为 $1\,\mathrm{A}$，持续 $1\,\mathrm{h}$，通过的电荷量为 $1\,\mathrm{A\,h}=3600\,\mathrm{C}$。因此，电池铭牌上标注的 $3000\,\mathrm{mA\,h}$ 相当于 $3\,\mathrm{A\,h}$。要从电荷量估计电能，还需要知道电压。
+
+在同一时间区间内，电池输出的电荷量和电能（electrical energy）分别为
+\begin{equation}
+ Q=\int_{t_1}^{t_2} I(t)\,\mathrm{d}t,\qquad
+ E=\int_{t_1}^{t_2} U(t)I(t)\,\mathrm{d}t .
+ \label{eq:energy}
+\end{equation}
+若电流用安培、电压用伏特表示，时间用秒表示，则 $Q$ 的单位为库仑，$E$ 的单位为焦耳。若时间改用小时，两个积分的单位分别为安时和瓦时。由此可得 $1\,\mathrm{W\,h}=3600\,\mathrm{J}$。
+
+\exampletitle{容量相同的两组电池}
+设甲、乙两组电池的标称容量均为 $3\,\mathrm{A\,h}$，标称电压分别为 $11.1\,\mathrm{V}$ 和 $14.8\,\mathrm{V}$。用标称电压与标称容量的乘积估计，两组电池的标称能量分别为 $33.3\,\mathrm{W\,h}$ 和 $44.4\,\mathrm{W\,h}$。后者比前者多三分之一。
+
+上述比较只涉及铭牌数据。设备能否使用某组电池，还要查明允许的输入电压范围等条件。即使电池的标称能量已知，一次具体实验消耗的电能仍需根据相应时间段的电压和电流确定。
+
+
+\subsection{负载变化与电压下降}
+飞机加速上升时，电池电压突然降低。减小拉力之后，电压又回升了一些。飞机始终在耗电，回升的电压从哪里来？
+
+把短时间内的电池等效为一个理想电压源和一个串联的\textbf{内阻}（internal resistance）$R_{\mathrm b}$。近似认为这段时间内充分静置后的\textbf{开路电压}（open-circuit voltage）$U_{\mathrm{oc}}$ 不变。取向外放电的电流为正。沿回路走一圈，内阻和外部负载上的电压降之和等于电源电压，故负载两端的电压为
+\begin{equation}
+ U=U_{\mathrm{oc}}-IR_{\mathrm b},\qquad
+ UI=U_{\mathrm{oc}}I-I^2R_{\mathrm b}.
+ \label{eq:packdrop}
+\end{equation}
+第二式由第一式两边同乘 $I$ 得到。电流增加一倍，内阻造成的电压降增至两倍，内部发热功率则增至四倍。\cmotor{16}\cmotor{36}
+
+\motfig{电池的串联内阻模型与负载突变时的端电压\label{fig:packstep}}{
+\begin{tikzpicture}[eng]
+\draw[Iron,thick] (0,1.46)--(0,3)--(4.28,3)--(4.28,0)--(0,0)--(0,1.25);
+\filldraw[fill=Alloy!40,draw=Base,dashed,rounded corners=3pt,fill opacity=.45](-1.74,-.36)rectangle(2.86,3.44);
+\draw[Iron,very thick](-.42,1.46)--(.42,1.46) (-.20,1.25)--(.20,1.25);
+\node at(-.96,1.38){$U_{\rm oc}$};
+\draw[Change,fill=Change!12,thick](.8,2.78)rectangle(2.22,3.22);
+\node at(1.52,2.39){$R_{\mathrm b}$};
+\draw[Measured,->,curve](3.04,3)--(4,3)node[midway,above]{$I$};
+\draw[Iron,fill=Alloy](4, .74)rectangle(4.56,2.26);
+\node at(5.06,1.5){负载};
+\draw[dim] (3.4,.13)--(3.4,2.87)node[midway,left]{$U$};
+\node[Base]at(.94,.41){电池};
+\begin{scope}[shift={(7.05,0)}]
+\fill[Change!7](1.56,0)rectangle(3.97,3.41);
+\draw[axis](0,0)--(5.8,0)node[right]{$t$};
+\draw[axis](0,0)--(0,3.55)node[left]{$U/\mathrm V$};
+\foreach \y/\v in {2.82/11.4,2.1/11.1,.66/10.5}{\draw[Grid](0,\y)node[left,Iron]{\v}--(5.54,\y);}
+\draw[Iron,dashed](0,2.82)--(5.54,2.82);
+\draw[Base,curve](0,2.1)--(1.56,2.1)--(1.56,.66)--(3.97,.66)--(3.97,2.1)--(5.54,2.1);
+\foreach \x/\i in {.78/5,2.765/15,4.78/5}{\node[Measured]at(\x,3.19){$\i\,\mathrm A$};}
+\draw[dim,Change](2.77,.7)--(2.77,2.06);
+\node[Change]at(2.08,1.39){\footnotesize $0.6\,\mathrm V$};
+\end{scope}
+\end{tikzpicture}}
+
+取 $U_{\mathrm{oc}}=11.4\,\mathrm V$，$R_{\mathrm b}=0.060\,\Omega$。图~\ref{fig:packstep} 中电流从 $5\,\mathrm A$ 增至 $15\,\mathrm A$，端电压由 $11.1\,\mathrm V$ 降为 $10.5\,\mathrm V$。电流恢复后，内阻上的压降随之减小，端电压便回升了。反过来，两次读数相减可以消去未知的开路电压，得到
+\[
+ R_{\mathrm b}\approx-\frac{U_2-U_1}{I_2-I_1}
+ =-\frac{10.5-11.1}{15-5}\,\Omega=0.060\,\Omega .
+\]
+真实电池还有较慢的电化学过程，卸载后的电压可能逐渐恢复。若测量点选在配电板，结果还包含导线和接插件的影响。因此，比较等效内阻时要说明温度、剩余电量、测量位置和取样间隔。
+
+\minor{总电压相同，各单体的状态也相同吗}
+三串电池的端电压为 $11.1\,\mathrm V$，可能是三个 $3.7\,\mathrm V$，也可能是 $3.8$、$3.8$ 和 $3.5\,\mathrm V$。串联通路中流过的电荷量相同，容量较小或起始电量较少的单体可能先达到放电下限。逐节引出的采样线让监测电路能分别测量单体电压。\textbf{均衡}（balancing）通过调节各单体的电荷量减小差异。充放电限值取决于电芯体系和制造商规定，不能由标称电压推出。\cmotor{35}
+
+\subsection{从记录估算电能}
+以图像记录模块为例。供电端电压保持在 $5\,\mathrm{V}$，依次记录等待、连续采集和保存文件三个阶段的平均电流。表~\ref{tab:power} 为说明计算方法而给出的模拟数据，测量边界只包含图像记录模块。
+
+\begin{table}[htbp]\centering
+\caption{图像记录模块的分段用电数据}\label{tab:power}
+\begin{tabularx}{.98\linewidth}{*{5}{Y}}
+\toprule
+工作阶段 & 时长 / s & 平均电流 / A & 平均功率 / W & 电能 / J\\
+\midrule
+等待 & 20 & 0.4 & 2 & 40\\
+连续采集 & 60 & 1.2 & 6 & 360\\
+保存文件 & 20 & 0.8 & 4 & 80\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,x=.105cm,y=.465cm]
+  \foreach \a/\b/\h/\c/\v in {0/20/2/Base/40,20/80/6/Measured/360,80/100/4/Change/80}{
+    \fill[\c!13] (\a,0) rectangle (\b,\h);
+    \draw[\c,line width=1.1pt] (\a,\h)--(\b,\h);
+    \node[text=\c] at ({(\a+\b)/2},{\h/2}) {$\v\,\mathrm{J}$};
+  }
+  \draw[dashed] (20,0)--(20,6) (80,0)--(80,6) (100,0)--(100,4);
+  \draw[->] (0,0)--(109,0) node[right]{$t$/s};
+  \draw[->] (0,0)--(0,7.4) node[above]{$P$/W};
+  \foreach \x in {0,20,40,60,80,100}{\draw (\x,0)--++(0,-.15) node[below]{\x};}
+  \foreach \y in {2,4,6}{\draw (0,\y)--++(-.8,0) node[left]{\y};}
+\end{tikzpicture}
+\caption{各阶段的平均功率与耗电量}\label{fig:power}
+\end{figure}
+
+在图~\ref{fig:power} 中，每个矩形的宽度表示持续时间，高度表示平均功率。三个矩形的面积之和为 $480\,\mathrm{J}$。总时长为 $100\,\mathrm{s}$，故这段记录的平均功率为 $4.8\,\mathrm{W}$。如果把三个功率值直接相加再除以 3，得到的却是 $4\,\mathrm{W}$。两者相差的原因是连续采集阶段占用了更多时间。
+
+\minor{由支路推算电源端的消耗}
+假设在上述实验中，记录模块由一个效率恒为 $90\%$ 的转换器供电。转换器从电源取得的能量为 $480/0.90\approx533\,\mathrm{J}$，其中约 $53\,\mathrm{J}$ 消耗在转换器中。如果电能表已经接在转换器的输入侧，读数就包含了这部分损耗。
+
+\minor{还能够工作多久}
+假定当前条件下充满时的可用电荷量为 $Q_{\mathrm{full}}$，以其为基准的剩余电荷比例叫\textbf{荷电状态}（state of charge，SOC）。记初始比例为 $s_0$，只考虑放电。用每段的平均电流乘以时长，再逐段扣除已放出的电荷，就得到\textbf{安时积分法}（coulomb counting）的估计值
+\[
+ s_k=s_0-\frac{\sum_{j=1}^{k}\bar I_j\,\Delta t_j}{Q_{\mathrm{full}}}.
+\]
+这里容量用安时，时长用小时。若电流传感器始终多读 $0.3\,\mathrm A$，经过 $10\,\mathrm{min}$ 就会多扣 $0.05\,\mathrm{A\,h}$。初始值的误差也会一直保留。电压与电流记录可相互校验，但要先考虑式~\eqref{eq:packdrop} 中的负载压降。\cmotor{36}
+
+若已根据相近负载下的放电记录估得剩余可输出电能为 $20\,\mathrm{W\,h}$，其中预留 $5\,\mathrm{W\,h}$，余下阶段的电池端平均功率预计为 $120\,\mathrm W$，则这段任务的时间预算为
+\[
+ \Delta t=\frac{20-5}{120}\,\mathrm h=7.5\,\mathrm{min}.
+\]
+这里的预留量只是算例条件。若平均功率升至 $150\,\mathrm W$，同一预算只够 $6\,\mathrm{min}$。估算续航时，分子和分母必须取自同一供电端，且电压、电流和温度始终要在允许范围内。

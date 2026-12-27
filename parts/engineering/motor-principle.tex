@@ -1,0 +1,172 @@
+% !TeX root = ../../main.tex
+\subsection{电机为什么能连续转动}
+多旋翼无人机常用\textbf{无刷直流电机}（brushless DC motor，BLDC）带动桨叶旋转。先看力怎样使物体转动。
+
+推开一扇门时，我们通常把手放在离门轴较远的把手上。若把手移到门轴附近，要达到同样的效果就得用更大的力。力使物体绕轴转动的作用用\textbf{转矩}（torque）来描述。它的大小等于力的大小 $F$ 乘以力臂 $d$。力臂是从转轴到力的作用线的垂直距离。
+
+电机中的力从哪里来？放在磁场中的一段导线，通入电流后可以受到磁场的作用，这个力称为\textbf{安培力}（magnetic force on a current-carrying wire）。保持磁场不变，把电流方向反过来，力的方向也随之反转。对磁场中一段直导线，安培力的大小为
+\begin{equation}
+ F=B I\ell\sin\alpha .
+ \label{eq:forcewire}
+\end{equation}
+这里 $B$ 是磁感应强度大小，$I$ 是电流大小，$\ell$ 是导线处在匀强磁场中的长度，$\alpha$ 是电流与磁场方向的夹角。导线与磁场垂直时，$\sin\alpha=1$，这时力最大。
+
+\motfig{用右手判断安培力方向\label{fig:wirehand}}{
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-3.44,-.14)},scale=.93]
+% 拇指朝上，四指由纸面向外再向右弯曲。
+\definecolor{Skin}{HTML}{FFE3C6}
+\definecolor{Edge}{HTML}{945637}
+\path[draw=Edge,fill=Skin,thick,line join=round]
+(-2.71,-.17)--(-1.93,-.12)
+..controls(-1.52,.02)and(-1.09,.69)..(-.97,1.03)
+..controls(-.88,1.32)and(-.96,1.88)..(-.79,2.01)
+..controls(-.59,2.18)and(-.24,2.02)..(-.22,1.58)
+..controls(-.18,1.25)and(-.23,.91)..(-.22,.65)
+..controls(-.07,.53)and(.19,.62)..(.54,.65)
+--(1.68,.54)--(1.14,-1.51)
+..controls(.35,-1.92)and(-.84,-1.73)..(-1.6,-1.5)
+--(-2.71,-1.47);
+\path[fill=Edge!15] (-2.68,-1.44)--(-1.6,-1.47)
+..controls(-.87,-1.7)and(.05,-1.78)..(.96,-1.48)
+..controls(-.33,-1.59)and(-1.23,-1.25)..(-1.58,-1.27)--(-2.68,-1.28)--cycle;
+\draw[Edge!60] (-.91,1.33) ..controls(-.8,1.28)and(-.62,1.28)..(-.51,1.34)
+(-1.73,-.31)..controls(-1.54,-.66)and(-1.52,-.93)..(-1.63,-1.25)
+(-1.25,.01)..controls(-.87,-.03)and(-.68,-.34)..(-.6,-.72);
+\path[fill=white!43!Skin,draw=Edge!55,thin](-.86,1.56)--(-.85,1.9)..controls(-.74,2.04)and(-.58,1.99)..(-.54,1.87)--(-.54,1.56)..controls(-.6,1.49)and(-.79,1.48)..cycle;
+\foreach \x/\yy/\w/\s in {.09/-1.34/1.30/.84,-.07/-.86/1.77/.98,-.14/-.32/2.03/1.04,-.21/.27/1.98/1.07}{
+\begin{scope}[shift={(\x,\yy)},yscale=\s]
+\path[fill=Skin,draw=Edge,thick] (0,-.23)..controls(-.26,-.13)and(-.24,.19)..(.04,.29)
+..controls(.36,.38)and(.91,.35)..(\w,.27)
+..controls(\w+.39,.2)and(\w+.39,-.16)..(\w,-.22)
+..controls(1.1,-.25)and(.32,-.29)..(0,-.23);
+\draw[Edge!55,thin](.58,.29)..controls(.66,.19)and(.67,.1)..(.61,.015)
+(\w-.28,.24)..controls(\w-.22,.17)and(\w-.22,.08)..(\w-.27,.04);
+\end{scope}}
+\draw[Measured,curve,->] (-1.41,.92)--(-1.41,2.38)node[left]{$\boldsymbol F$};
+\draw[Base,curve,->] (.5,1.15)--(2.65,1.15)node[right]{$\boldsymbol B$};
+\draw[Copper,fill=white,thick] (-.05,.22)circle(.15);
+\fill[Copper](-.05,.22)circle(.055);
+\draw[Copper,curve,->] (.17,.28)..controls(.54,.11)and(1.1,.11)..(1.69,.31);
+\draw[Copper,thin] (-.24,.22)--(-1.28,.22)--(-1.59,.55)node[left]{$I$};
+\node at (0,-2.19){（a）四指从电流方向弯向磁场};
+\end{scope}
+\begin{scope}[shift={(3.56,0)}]
+\foreach \yy in {-1.12,-.55,.02,.59,1.16}\draw[Base!54,->](-2.48,\yy)--(2.35,\yy);
+\draw[Base,curve,->](.28,.02)--(2.36,.02)node[right]{$\boldsymbol B$};
+\draw[Measured,curve,->](0,.29)--(0,1.87)node[right]{$\boldsymbol F$};
+\draw[Copper,fill=white,thick](0,.02)circle(.24);
+\fill[Copper](0,.02)circle(.083);
+\node[Copper,fill=white,inner sep=1.2pt] at (-.65,.02){$I$};
+\node at (0,-2.18){（b）拇指指向受力方向};
+\end{scope}
+\end{tikzpicture}}
+图~\ref{fig:wirehand} 中的圆点像迎面而来的箭尖，表示电流从纸面向外流出。叉号 $\otimes$ 像远去的箭尾，表示电流流入纸面。伸出右手，四指先指向自己，再向右弯向磁场，拇指便指向上方。若电流改为流入纸面，磁场方向不变，受力方向就改为向下。\cmotor{21}
+
+\minor{从一段导线到一个线圈}
+把导线弯成一个长方形的线圈，沿转轴看去，两个小圆圈就是两条长边的端面。图~\ref{fig:couple}（a）中，右边的电流流出纸面，左边的电流流入纸面。蓝色箭头表示磁场，绿色箭头表示导线受的力。两力大小相等，合力为零，却都使线圈逆时针转动。
+
+\motfig{均匀磁场中矩形线圈的端视图\label{fig:couple}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\ang/\lab in {-5.12/0/（a）水平，力臂最大,0/58/（b）倾斜，力臂减小,5.12/90/（c）竖直，力臂为零}{
+\begin{scope}[shift={(\x,0)},scale=.87]
+\foreach \y in {-1.35,-.9,...,1.36}\draw[->,Base!45] (-2.53,\y)--(2.53,\y);
+\node[Base] at (-2.27,1.72){$\boldsymbol{B}$};
+\coordinate (R) at (\ang:1.6);\coordinate (L) at (\ang+180:1.6);
+\draw[Iron,line width=2.2pt] (L)--(R);
+\draw[fill=white] (0,0) circle(.065) node[below right=2pt]{$O$};
+\draw[fill=white,draw=Copper,thick] (R) circle(.16) (L) circle(.16);
+\fill[Copper] (R) circle(.055);
+\draw[Copper,thick] (L)++(-.082,-.082)--++(.164,.164) (L)++(-.082,.082)--++(.164,-.164);
+\draw[->,Measured,curve] (R)++(0,.2)--++(0,.92) node[right]{$\boldsymbol F_1$};
+\draw[->,Measured,curve] (L)++(0,-.2)--++(0,-.92) node[left]{$\boldsymbol F_2$};
+\ifnum\ang<90
+\draw[Iron,thin,densely dashed] (0,.18)--(0,2.48);
+\ifnum\ang>0
+\draw[Change,curve](.08,0)--(R |- 0,0);
+\draw[Change,thin,dashed] (R |- 0,0)--(1.78,0);
+\draw[Change,thin] (.68,0)arc(0:\ang:.68);
+\node[Change,fill=white,inner sep=.55pt] at (26:1.22){$\delta$};
+\else
+\draw[Change,curve](.09,0)--(1.41,0);
+\fi
+\draw[Iron,dashed] (R)++(0,-.18)--(R |- 0,-1.75) (0,0)--(0,-1.75);
+\draw[dim] (0,-1.66)--(R |- 0,-1.66) node[midway,below]{$d$};
+\draw[->,Change,thick] (100:.78) arc(100:171:.78);
+\else
+\draw[Iron,dashed] (0,-1.38)--(0,-.13) (0,.13)--(0,1.38);
+\draw[lead](.20,1.6)--(.91,1.95)node[right,font=\footnotesize]{最高点 P};
+\draw[->,Base,curve] (-.19,1.6)--(-1.73,1.6) node[midway,above=1pt]{$\boldsymbol v_{\mathrm P}$};
+\node[Iron,fill=white,inner sep=1pt] at (1.32,-.77){$d=0$};
+\fi
+\node at (0,-3.19){\lab};
+\end{scope}}
+\end{tikzpicture}}
+
+两边各贡献一个大小为 $Fd$ 的转矩，合起来就是
+\begin{equation}
+\tau=2Fd .
+\label{eq:couple}
+\end{equation}
+例如，每边受力 $1\,\mathrm N$，力臂为 $2\,\mathrm{cm}$，合转矩就是 $2\times1\times0.02=0.04\ \mathrm{N\,m}$。图~\ref{fig:couple}（b）中两条导线离轴心的距离没有变，力臂却变短了。设线圈端视图中的连线从水平位置转过 $\delta$ 角，每条导线到轴心的距离为 $r$。转到竖直位置之前，力臂就是 $r$ 在水平方向上的投影，
+\[
+d=r\cos\delta,\qquad \tau=2Fr\cos\delta\qquad(0^\circ\leq\delta\leq90^\circ).
+\]
+图~\ref{fig:couple}（c）中，右边的导线转到最高点，$\delta=90^\circ$。两条力的作用线都通过轴心。此时导线仍然受力，转矩却变成了零。
+
+\minor{转矩为零，线圈为什么还能转过最高点}
+设线圈从图~\ref{fig:couple}（a）的水平位置由静止开始转动，转轴固定，电流保持不变，忽略摩擦和其他阻力。右边的导线 P 受力向上，升高了 $r$。左边的导线受力向下，下降了 $r$。两边的力都做正功，各做功 $Fr$。设线圈绕轴的\textbf{转动惯量}（moment of inertia）为 $J$。由动能定理，两力所做的总功等于线圈获得的转动动能。\cmotor{23}
+\begin{equation}
+\frac{1}{2}J\omega_*^2=2Fr,\qquad
+\omega_*=\sqrt{\frac{4Fr}{J}}>0 .
+\label{eq:coil-top-speed}
+\end{equation}
+取逆时针为正。最高点处转矩为零，角加速度也为零，但角速度 $\omega_*$ 已达到这一段的最大值。图~\ref{fig:couple}（c）中，P 的速度沿圆周切线水平向左，大小为 $r\omega_*$。这一刻为零的只是速度的竖直分量。
+
+以轴心为原点，向上为正，P 的高度为 $y=r\sin\delta$。由于角速度连续且 $\omega_*>0$，线圈会再转过一个小角度 $\varepsilon>0$。这时
+\[
+y=r\sin(90^\circ+\varepsilon)=r\cos\varepsilon<r .
+\]
+可见 P 已越过最高点，开始向左下方运动。如果电流方向不变，接下来的电磁转矩会使线圈减速。
+
+\motfig{同一条导线越过轴心上方前后的受力\label{fig:reverse}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\a/\s/\cap in {-4.75/57/1/（a）越过前,0/123/1/（b）越过后，电流不变,4.75/123/-1/（c）越过后，电流反向}{
+\begin{scope}[shift={(\x,0)}]
+\foreach \y in {-1.25,-.625,0,.625,1.25}\draw[Base!45,->] (-1.93,\y)--(1.93,\y);
+\draw[Iron!70,dashed] (0,-2.07)--(0,2.07);
+\coordinate (P) at (\a:1.32);\coordinate (Q) at (\a+180:1.32);
+\draw[Iron,line width=2pt] (P)--(Q);
+\draw[draw=Iron,fill=white] (0,0) circle(.073);
+\foreach \pt/\k in {P/1,Q/-1}{
+\draw[draw=Copper,fill=white,thick] (\pt) circle(.155);
+\ifnum\numexpr\k*\s\relax=1
+\fill[Copper] (\pt) circle(.055);
+\draw[->,Measured,curve] (\pt)++(0,.19)--++(0,.76);
+\else
+\draw[Copper,thick] (\pt)++(-.08,-.08)--++(.16,.16) (\pt)++(-.08,.08)--++(.16,-.16);
+\draw[->,Measured,curve] (\pt)++(0,-.19)--++(0,-.76);
+\fi}
+\ifnum\a=57
+\node[right=5pt] at (P){P};
+\draw[Change,curve,->] (101:.72) arc(101:184:.72);
+\else
+\node[left=5pt] at (P){P};
+\ifnum\s=1
+\draw[Change,curve,->] (73:.72) arc(73:-10:.72);
+\else
+\draw[Change,curve,->] (-10:.72) arc(-10:73:.72);
+\fi\fi
+\node[font=\footnotesize] at (0,-2.55){\cap};
+\end{scope}}
+\end{tikzpicture}}
+
+比较图~\ref{fig:reverse}（a）和图~\ref{fig:reverse}（b）。P 从右边转到了左边。如果电流方向不变，P 受到的力依旧向上。这个力原先推动线圈逆时针转动，现在却阻碍它继续向前转。另一条导线也有同样的变化。图中橙色箭头表示转矩的方向，线圈本身并不会在这一瞬间掉头。
+
+再比较图~\ref{fig:reverse}（b）和图~\ref{fig:reverse}（c）。只要把电流方向调转，左边的力就改为向下，右边的力改为向上，线圈又得到了逆时针方向的转矩。以后每转过半圈，重复一次这样的切换，线圈就能在转动中不断获得能量。这种按转子位置改变绕组电流方向的过程称为\textbf{换向}（commutation）。
+
+在简单的有刷直流电机中，线圈的两个端头分别接在随轴转动的两个半圆形导电片上。两个导电片彼此绝缘，合称\textbf{换向器}（commutator）。固定在机壳上的两块电刷与导电片滑动接触。线圈每转半圈，两块电刷接触的导电片就互换一次。这样，外部电源的正负极始终没变，线圈中的电流却能定时反向。
+
+滑动接触会产生磨损。能不能让导线固定不动，让磁体转起来？线圈和磁体之间的作用是相互的。只要将线圈固定在机座上，磁体装在能转动的轴上，电磁力便能带动磁体旋转。此时线圈的引线可以直接接到电子开关上，由开关切换电流通路。这就是无刷直流电机采用的基本思路。\cmotor{1}
+
+当单线圈恰好静止在力臂为零的位置时，反转电流也不能产生起动转矩。把几组绕组沿圆周错开布置，就能避开这样的起动死点。

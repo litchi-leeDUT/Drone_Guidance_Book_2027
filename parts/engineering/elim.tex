@@ -1,0 +1,26 @@
+% 正交的两个方向，分别把三轴读数的后两个分量投影回来
+\begin{tikzpicture}[eng]
+\begin{scope}[shift={(-5.45,.57)}]
+ \node[above left] at(0,0){$O$};
+ \draw[axis](-.55,0)--(4.3,0)node[right]{$\omega_y$};
+ \draw[axis](0,1.95)--(0,-2.06)node[below]{$\omega_z$};
+ \draw[Base,curve,->](0,0)--(30:2.36)node[above]{$\dot\theta$};
+ \draw[Measured,curve,->](0,0)--(-60:2.9)node[right]{$\dot\psi\cos\theta$};
+ \draw[Base!70,dashed](-60:2.9)--(3.494,-1.331);
+ \draw[Measured!70,dashed](30:2.36)--(3.494,-1.331);
+ \draw[Iron,curve,->](0,0)--(3.494,-1.331)node[right]{$P$};
+ \draw[Change,thick](.93,0)arc(0:30:.93);
+ \node[Change]at(15:1.3){$\phi$};
+ \draw[Iron,thin](30:.26)--++(-60:.26)--++(210:.26);
+\end{scope}
+\begin{scope}[shift={(3.77,.2)}]
+ \node at(-.20,1.88){将向量 $\overrightarrow{OP}$ 分别投影到两条彩色轴上};
+ \foreach \y/\col/\a/\b/\v in {.76/Base/{\cos\phi}/{-\sin\phi}/{\dot\theta},-.76/Measured/{\sin\phi}/{\cos\phi}/{\dot\psi\cos\theta}}{
+  \node[fill=\col!9,text=\col,minimum width=16mm,minimum height=9mm]at(-2.91,\y){$\a$};
+  \node[fill=\col!9,text=\col,minimum width=16mm,minimum height=9mm]at(-1.2,\y){$\b$};
+  \draw[Iron,thin](-3.62,\y+.50)--(-3.81,\y+.50)--(-3.81,\y-.50)--(-3.62,\y-.50) (-.46,\y+.50)--(-.29,\y+.50)--(-.29,\y-.50)--(-.46,\y-.50);
+  \node at(.77,\y){$\times\begin{bmatrix}\omega_y\\\omega_z\end{bmatrix}=$};
+  \node[\col]at(2.78,\y){$\v$};}
+ \node[Iron,font=\footnotesize]at(-.17,-1.98){每行的两个数是对应单位轴的分量};
+\end{scope}
+\end{tikzpicture}

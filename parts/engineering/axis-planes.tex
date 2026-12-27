@@ -1,0 +1,18 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng,tip/.style={line width=1.1pt,->}]
+\foreach \pos/\a/\b/\ang/\sym/\nm/\first/\second in
+ {0/x/y/30/\psi/偏航/Change/Base,5.15/x/z/-30/\theta/俯仰/Change/Measured,10.3/y/z/30/\phi/横滚/Base/Measured}{
+\begin{scope}[shift={(\pos,0)}]
+\draw[Grid,thin] (0,0)circle(1.48);
+\draw[axis](-1.69,0)--(1.74,0)node[right,inner sep=1.5pt]{$\a$};
+\draw[axis](0,-1.55)--(0,1.8)node[above,inner sep=1pt]{$\b$};
+\foreach \t/\col/\q in {\ang/\first/\a,90+\ang/\second/\b}{
+ \coordinate (tip) at({\t}:1.48);
+ \draw[dashed,\col!70,thin] (tip|-0,0)--(tip)--(tip-|0,0);
+ \draw[tip,\col](0,0)--(tip)node[pos=1.19]{$\q'$};}
+\draw[->,Iron,thin](.7,0)arc[start angle=0,end angle=\ang,radius=.7];
+\node at({.5*\ang}:1.04){$\sym$};
+\fill[Iron](0,0)circle(1.2pt);
+\node at(0,-1.98){\nm\quad$\sym=30^\circ$};
+\end{scope}}
+\end{tikzpicture}

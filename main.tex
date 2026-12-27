@@ -1,0 +1,20 @@
+% !TeX program = lualatex
+% 全书只设正文、完整算例、演示程序与参考资料，不设读者作答环节。
+% 用 LuaLaTeX 连续编译两次。XeTeX 在此环境无法嵌入 FandolKai，页眉会缺字。
+\documentclass[UTF8,zihao=5,oneside,openany,fontset=fandol]{ctexbook}
+\input{layout}
+\newcommand{\contentsfiles}{%
+  \input{parts/01}
+  \input{parts/02}
+  \input{parts/03}
+  \input{parts/04}
+  \input{parts/05}
+  \input{parts/06}
+  \input{parts/appendix}
+}
+\begin{document}
+\frontmatter
+\bookcontents
+\mainmatter
+\contentsfiles
+\end{document}

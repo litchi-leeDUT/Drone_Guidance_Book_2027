@@ -1,0 +1,33 @@
+% !TeX root = ../../main.tex
+\subsection{电流、转矩与转速}
+电流流过线圈，能使磁体转动。反过来，磁体在线圈旁转动，即使线圈两端没有接上电源，也能产生电压。发电机正是利用了这一现象。电动机一边转，一边也在“发电”。这会怎样影响流过它的电流？
+
+转子磁极依次经过定子绕组，穿过线圈的磁通随之改变，绕组中便出现感应电压。在电动状态下，它抵消一部分外加电压，因而称为\textbf{反电动势}（back electromotive force，back EMF）。在常用转速范围内，近似有
+\begin{equation}
+e=k_{\mathrm e}\omega ,
+\label{eq:emf}
+\end{equation}
+其中 $e$ 是一个导通区间的线间等效反电动势，$k_{\mathrm e}$ 称为反电动势常数。转速越高，反电动势越大，留给绕组电阻的电压就越小。
+
+电调每次让两相绕组导通。把这两相看作串联，若其等效电阻为 $R$，忽略开关纹波，稳态时有
+\begin{equation}
+u=Ri+e,\qquad i=\frac{u-e}{R}.
+\label{eq:loop}
+\end{equation}
+其中 $u$ 是线端等效电压。负载变化时，转速和反电动势随之变化，电流也改变；这一关系将在讨论螺旋桨负载时用到。
+
+电流与磁场相互作用，产生电磁转矩。在铁芯未饱和、磁场近似线性的范围内，
+\begin{equation}
+\tau_{\mathrm{em}}=k_{\mathrm t}i,\qquad k_{\mathrm t}=k_{\mathrm e},
+\label{eq:torqueconst}
+\end{equation}
+采用国际单位制时，上式中两个常数的数值相等。$k_{\mathrm t}$ 称为转矩常数（torque constant），表示每安培电流能产生多大转矩。电流增大时，转矩增大，铜耗 $Ri^2$ 也会增大。这些关系的推导，以及绕组电感和换相过程带来的非理想因素，见第~\ref{sec:motor-adv}节的选读。
+
+\minor{转子为什么会加速}
+把转速相同的两副桨停下来，所需的时间未必相同。转动惯量（moment of inertia）描述物体改变转速的难易程度。设电机转子与桨绕共同轴线的总转动惯量为 $J$，负载阻转矩为 $\tau_{\mathrm L}$，将轴承摩擦、风阻和铁耗等折算成损耗转矩 $\tau_{\mathrm f}$。取正转为研究方向，转动定律给出
+\begin{equation}
+J\frac{\de\omega}{\de t}
+=\tau_{\mathrm{em}}-\tau_{\mathrm f}-\tau_{\mathrm L}.
+\label{eq:spin}
+\end{equation}
+右端是净转矩。转速稳定后，净转矩为零，电机仍须持续克服负载和损耗。

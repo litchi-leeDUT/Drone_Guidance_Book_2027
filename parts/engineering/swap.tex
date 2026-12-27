@@ -1,0 +1,32 @@
+% 每一行的输出、系数和展开式用同一纵坐标。
+\begin{tikzpicture}[eng,>=Stealth,
+ sq/.style={minimum width=8.6mm,minimum height=8.7mm,inner sep=1pt},
+ br/.style={Iron,line width=.7pt},
+ calc/.style={anchor=west,inner sep=0pt}]
+\node at(-3.91,2.07){输入（北、东、下）};
+\node at(0,2.07){每行选取一个分量};
+\node at(4.02,2.07){输出（东、北、上）};
+\node at(7.34,2.07){逐行展开};
+\foreach \x/\lab/\col in {-1/N/Measured,0/E/Base,1/D/Change}
+ \node[\col]at(\x,1.49){$\lab$};
+\foreach \y/\lab/\val/\col/\pos/\coef/\res/\oc in {
+ .92/N/4/Measured/0/1/3/Base,
+ -.1/E/3/Base/-1/1/4/Measured,
+ -1.12/D/{-2}/Change/1/{-1}/2/Change}{
+ \node[\col,anchor=east,inner sep=1pt]at(-4.53,\y){$\lab$};
+ \node[sq,fill=\col!10,text=\col]at(-3.85,\y){$\val$};
+ \foreach \x in {-1,0,1}{
+  \node[sq,fill=Iron!4,text=Iron!65]at(\x,\y){$0$};}
+ \node[sq,fill=\oc!14,text=\oc]at(\pos,\y){$\coef$};
+ \node[sq,fill=\oc!10,text=\oc]at(4.02,\y){$\res$};}
+\foreach \x/\sgn in {-4.43/1,-3.27/-1,-1.58/1,1.58/-1,3.44/1,4.60/-1}
+ \draw[br](\x+.12*\sgn,1.40)--(\x,1.40)--(\x,-1.60)--(\x+.12*\sgn,-1.60);
+\draw[Base,thick,->](-3.16,-.1)..controls(-2.53,-.1)and(-2.33,.92)..(-1.69,.92);
+\draw[Measured,thick,->](-3.16,.92)..controls(-2.53,.92)and(-2.33,-.1)..(-1.69,-.1);
+\draw[Change,thick,->](-3.16,-1.12)--(-1.69,-1.12);
+\foreach \y/\op/\clr in {.92/{1\times3}/Base,-.1/{1\times4}/Measured,-1.12/{(-1)\times(-2)}/Change}
+ \draw[\clr,thick,->](1.69,\y)--(3.33,\y)node[midway,above,font=\footnotesize]{$\op$};
+\node[calc]at(4.84,.92){\makebox[1em][c]{\color{Base}$E$}$\displaystyle{}=0\times 4+{\color{Base}1\times 3}+0\times (-2)={\color{Base}3\,\mathrm m}$};
+\node[calc]at(4.84,-.1){\makebox[1em][c]{\color{Measured}$N$}$\displaystyle{}={\color{Measured}1\times 4}+0\times 3+0\times (-2)={\color{Measured}4\,\mathrm m}$};
+\node[calc]at(4.84,-1.12){\makebox[1em][c]{\color{Change}$U$}$\displaystyle{}=0\times 4+0\times 3{\color{Change}{}-1\times (-2)}={\color{Change}2\,\mathrm m}$};
+\end{tikzpicture}

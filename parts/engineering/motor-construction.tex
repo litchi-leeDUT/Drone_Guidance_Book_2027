@@ -1,0 +1,90 @@
+% !TeX root = ../../main.tex
+先看一台常见的外转子无刷电机。把它沿转轴所在的平面剖开，就得到图~\ref{fig:cutaway}。从底座向上看，铁芯和缠在铁芯上的铜线都固定不动，合在一起构成\textbf{定子}（stator）。再从转轴向外看，顶盖、外筒和贴在筒内壁的永磁体连成一体，像一只倒扣在定子外面的钟。这个能绕轴转动的部分叫作\textbf{转子}（rotor）。
+
+\motfig{外转子无刷电机的轴向剖面\label{fig:cutaway}}{
+\begin{tikzpicture}[eng,x=1.05cm,y=1.05cm]
+\draw[Alloy!70!Iron,dash dot] (0,-.5)--(0,4.38);
+\draw[fill=Alloy!55,draw=Iron] (-2.48,.03) rectangle (2.48,.26);
+\draw[fill=Alloy,draw=Iron] (-.69,.26) rectangle (.69,2.95);
+\draw[fill=Iron!67,draw=Iron] (-.185,.39) rectangle (.185,4.02);
+\foreach \s in {-1,1}{
+\begin{scope}[xscale=\s]
+\draw[fill=Alloy,draw=Iron] (.69,1) rectangle (1.96,2.65);
+\foreach \y in {1.06,1.16,...,2.64}\draw[Iron!42,thin] (.71,\y)--(1.94,\y);
+\foreach \x in {.94,1.10,...,1.76}{
+\foreach \y in {.72,.88,2.76,2.92}\draw[Copper,fill=Copper!40] (\x,\y) circle(.075);}
+\foreach \y in {.7,2.53}{
+\draw[Iron,fill=white] (.185,\y-.25) rectangle (.61,\y+.25);
+\draw[Iron,fill=Alloy] (.4,\y) circle (.16);}
+\draw[Base!80!black,fill=Base!62] (2.45,.62) rectangle (2.72,3.44);
+\end{scope}}
+\draw[fill=Magnet!80,draw=Magnet] (-2.45,.83) rectangle (-2.13,2.8);
+\draw[fill=Base!85,draw=Base] (2.13,.83) rectangle (2.45,2.8);
+\draw[fill=Base!62,draw=Base!80!black] (-2.72,3.28)--(-1,3.28)--(-.72,3.2)--(.72,3.2)--(1,3.28)--(2.72,3.28)--(2.72,3.57)--(.71,3.57)--(.71,3.88)--(-.71,3.88)--(-.71,3.57)--(-2.72,3.57)--cycle;
+\draw[->,Base,thick] (.94,4.12) arc[start angle=0,end angle=311,x radius=.94,y radius=.195];
+\foreach \x/\y/\z/\t in {-1.6/3.42/3.66/转子外壳,-2.27/2.03/2.42/永磁体,-2.04/1.36/1.46/气隙,-1.87/.15/.23/底座}{
+\draw[lead] (\x,\y) node[markend]{}--(-3.23,\z)--(-3.78,\z) node[left]{\t};}
+\foreach \x/\y/\z/\t in {0/3.73/3.93/转轴,1.42/2.86/2.94/铜绕组,1.5/1.83/1.85/定子铁芯,.4/.7/.73/轴承}{
+\draw[lead] (\x,\y) node[markend]{}--(3.23,\z)--(3.78,\z) node[right]{\t};}
+\end{tikzpicture}}
+
+图中有两处看似不起眼的细节。第一处是转轴周围的轴承，它支承转轴，使转子能相对底座转动。第二处是永磁体与定子铁芯之间的窄缝，称为\textbf{气隙}（air gap）。磁场穿过气隙，磁体与定子便能在互不接触的情况下传递转矩。
+
+图中铜色的小圆圈是铜线的横截面。把一根带绝缘层的铜线绕在铁芯上，绕一圈叫一匝，许多匝组成一个线圈。按一定方式把若干线圈连接起来，就得到一组\textbf{绕组}（winding）。定子铁芯为磁通提供通路。如果铁芯是一整块金属，变化的磁场会在其中激起一圈圈电流，称为涡流。涡流会使铁芯发热。把铁芯做成一层层彼此绝缘的薄片，就可以减小这种损耗。
+
+常见的三相电机把定子线圈分成三组，分别称为 A 相、B 相和 C 相。它们在圆周上错开布置。当一组绕组通电产生的磁场恰好和转子磁场对齐时，换一组绕组通电，就能改变定子磁场的方向，重新产生使转子转动的作用。
+
+负责切换电流通路的装置称为\textbf{电子调速器}（electronic speed controller，ESC），简称电调。电池通过正、负两根主电源线向电调供电，电调又通过三根相线与电机相连。名称中的“直流”说的是电源一侧。电机一侧的相线中，电流方向可以来回改变。
+
+垂直于转轴切开电机，便能看清定子和转子谁在内、谁在外。图~\ref{fig:rotors} 中两台电机的磁极数相同。左图的磁体随中心转子运动，右图的磁体随外筒运动。两图中铜色部分都保持静止。判断转子位置时，可以从磁体与转轴的机械连接入手。
+
+\motfig{两种径向磁通电机的横截面\label{fig:rotors}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\d/\lab in {-3.4/0/（a）内转子,3.4/1/（b）外转子}{
+\begin{scope}[shift={(\x,0)}]
+\ifnum\d=0
+\draw[fill=Alloy,draw=Iron,even odd rule] (0,0) circle(2.25) (0,0) circle(1.94);
+\draw[fill=Base!58,draw=Iron] (0,0) circle(.88);
+\def\ra{.88}\def\rb{1.31}\def\rc{1.085}
+\else
+\draw[fill=Base!58,draw=Iron,even odd rule] (0,0) circle(2.25) (0,0) circle(2.03);
+\draw[fill=Alloy,draw=Iron] (0,0) circle(.83);
+\def\ra{1.60}\def\rb{2.03}\def\rc{1.82}
+\fi
+\foreach \i in {0,...,7}{
+\pgfmathtruncatemacro{\evenpole}{mod(\i,2)}
+\ifnum\evenpole=0\def\pol{N}\def\pcol{Magnet}\else\def\pol{S}\def\pcol{Base}\fi
+\begin{scope}[rotate=45*\i]
+\path[fill=\pcol,draw=white] (-21:\ra)--(-21:\rb) arc(-21:21:\rb)--(21:\ra) arc(21:-21:\ra);
+\node[white,font=\small\bfseries] at (\rc,0){\pol};
+\end{scope}}
+\foreach \i in {0,...,11}{
+\begin{scope}[rotate=30*\i]
+\ifnum\d=0
+\draw[fill=Alloy,draw=Iron] (1.41,-.30)--(1.51,-.30)--(1.51,-.12)--(1.98,-.12)--(1.98,.12)--(1.51,.12)--(1.51,.30)--(1.41,.30)--cycle;
+\foreach \k in {1.59,1.71,1.83}\draw[Copper,fill=Copper!42,rounded corners=.5pt] (\k,-.26) rectangle ++(.1,.52);
+\else
+\draw[fill=Alloy,draw=Iron] (.74,-.10)--(1.37,-.10)--(1.37,-.3)--(1.49,-.30)--(1.49,.30)--(1.37,.30)--(1.37,.10)--(.74,.10)--cycle;
+\foreach \k in {.90,1.02,1.14,1.26}\draw[Copper,fill=Copper!42,rounded corners=.5pt] (\k,-.21) rectangle ++(.09,.42);
+\fi
+\end{scope}}
+\draw[fill=white,draw=Iron] (0,0) circle(.37);
+\draw[Iron] (-.16,0)--(.16,0) (0,-.16)--(0,.16);
+\node at (0,-2.66){\lab};
+\end{scope}}
+\end{tikzpicture}}
+再数一数右图中的齿和磁极。定子铁芯伸出 12 个齿，相邻齿之间是放置绕组的槽，共 12 槽。转子内壁沿圆周交替排布 4 个 N 极与 4 个 S 极，合计 8 极。相邻的一个 N 极和一个 S 极组成一对磁极，故极对数$p=4$。相数、槽数和磁极数分别描述电路、铁芯和磁场，三者各有含义。
+
+\minor{机械角与电角}
+现在选定一个齿，只看经过它的磁极。从一个 N 极正对该齿开始，到下一个 N 极正对该齿为止，磁场经历了一个完整周期。右图中转子只转过了四分之一圈。把磁场变化一个周期记作 $2\pi$ 电弧度，选取相同的角度零点，则机械角$\theta_{\mathrm m}$ 与电角$\theta_{\mathrm e}$ 满足
+\begin{equation}
+\theta_{\mathrm e}=p\theta_{\mathrm m},\qquad f_{\mathrm e}=p\,\frac{n}{60}.
+\label{eq:electrical}
+\end{equation}
+这里 $n$ 表示以 $\rpm$ 计的转速数值，$f_{\mathrm e}$ 表示以 $\mathrm{Hz}$ 计的电频率。转子每秒转过的圈数为 $n/60$，每圈又包含 $p$ 个电周期。
+
+\exampletitle{从周期读转速}
+图中转子以 $3000\,\rpm$ 匀速转动，每秒转 50 圈。固定线圈每秒经历 200 个电周期，一个电周期为 $5\,\mathrm{ms}$。若把一个电周期当作转子旋转一整圈所需的时间，会把转速高估为实际值的 4 倍。
+
+\minor{从剖面估计力臂}
+在外径相同的两张图上，从轴心画一条线到气隙中点。右图中这条线较长。同样大小的切向力作用在较大的半径上，产生的转矩也较大。实际电机能提供多大的切向力还取决于磁场、绕组和散热条件。仅凭转子在外这一点，无法判定两台电机谁的额定转矩更大。

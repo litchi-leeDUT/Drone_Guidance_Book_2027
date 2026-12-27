@@ -1,0 +1,61 @@
+% !TeX root = ../../main.tex
+\section*{本章参考资料}
+\begingroup
+\newcommand{\mr}[1]{\item\phantomsection\label{mref:#1}}
+{\linespread{1.15}\small
+\begin{enumerate}[label={[\arabic*]},itemsep=0pt]
+\mr{1} P. Yedamale．\href{https://ww1.microchip.com/downloads/en/appnotes/00885a.pdf}{\textit{Brushless DC (BLDC) Motor Fundamentals}}．Microchip，AN885，2003，第 1 至 6 页。
+\mr{2} MathWorks．\href{https://www.mathworks.com/help/mcb/gs/six-step-commutation.html}{\textit{Six-Step Commutation}}．Motor Control Blockset，六步换相与转子位置。
+\mr{3} MathWorks．\href{https://www.mathworks.com/help/simscape-electrical/ref/bldc.html}{\textit{BLDC}}．Simscape Electrical，三相绕组模型与反电动势波形。
+\mr{4} maxon．\href{https://support.maxongroup.com/hc/en-us/articles/360005873794-Motor-constants}{\textit{Motor Constants}} 与 \href{https://support.maxongroup.com/hc/en-us/articles/360013761160-Motor-data-and-simulation}{\textit{Motor Data and Simulation}}．电机常数、换相方式和参数定义。
+\mr{5} MIT．\href{https://web.mit.edu/16.unified/www/SPRING/propulsion/notes/node86.html}{\textit{Performance of Propellers}}．Unified Engineering，§11.7.4，螺旋桨的量纲分析。
+\mr{6} UIUC．\href{https://m-selig.ae.illinois.edu/props/volume-1/propDB-volume-1.html}{\textit{Propeller Database, Vol. 1}}．静态数据表：
+\href{https://m-selig.ae.illinois.edu/props/volume-1/data/ance_8.5x6_static_2848cm.txt}{Aeronaut Carbon Electric $8.5\times6$}、
+\href{https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_9x4.7_static_kt1032.txt}{APC Slow Flyer $9\times4.7$}。图~\ref{fig:uiuc} 据两表重绘。
+\mr{7} 北京博创尚和科技有限公司．智飞-250 无人机嵌入式飞控编程实验指导书，V1.3，第 14 至 16、24 至 26 页，电调控制信号与匿名上位机。
+\mr{8} PX4．\href{https://docs.px4.io/main/en/flight_stack/controller_diagrams}{\textit{Controller Diagrams}} 与 \href{https://docs.px4.io/main/en/concept/control_allocation}{\textit{Control Allocation}}．飞行控制与控制分配。
+\item 张雪涛，庄严．空中机器人简介．大连理工大学智能机器人实验室，2022，第 29 至 35 页。
+\item 《无人机是如何飞行的》教学视频，悬停、升降与前后运动，约 0 分 25 秒至 2 分 55 秒。
+\item \href{https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/aircraft-center-of-gravity/}{NASA Glenn Research Center，\textit{Aircraft Center of Gravity}。}
+\mr{12} \href{https://www.analog.com/en/resources/app-notes/an-1057.html}{C. J. Fisher，\textit{Using an Accelerometer for Inclination Sensing}，AN-1057。}
+\item \href{https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/propeller-thrust/}{NASA Glenn Research Center，\textit{Propeller Thrust}。}
+\mr{14} Visualize-ML．\href{https://github.com/Visualize-ML/Linear-Algebra-Made-Easy---Learn-with-Python-and-Visualization}{《线性代数不难》}，第 8 章“几何变换”“旋转”及配套三维绕轴旋转示例。
+\mr{15} 全权．多旋翼飞行器设计与控制：第 2 讲 基本组成．北京航空航天大学，2017，合订课件第 97 至 100 页。PX4．\href{https://docs.px4.io/main/en/concept/architecture}{\textit{Architectural Overview}}，机载状态估计与控制。
+\mr{16} 全权．多旋翼飞行器设计与控制：第 4 讲 动力系统建模和估算（课件）．北京航空航天大学，2017．
+
+\mr{17} 张雪涛．坐标与姿态变换．大连理工大学智能机器人实验室，2022，第 3 至 19、23 至 29、34 至 60 页。
+\mr{18} QGroundControl．\href{https://docs.qgroundcontrol.com/master/en/qgc-user-guide/fly_view/fly_view.html}{\textit{Fly View}}，飞行地图、仪表与姿态显示。
+\mr{19} PX4．\href{https://docs.px4.io/main/en/ros2/user_guide}{\textit{ROS 2 User Guide}}，坐标系约定。MAVLink．\href{https://mavlink.io/en/messages/common.html\#ATTITUDE}{\textit{ATTITUDE (30)}}、\href{https://mavlink.io/en/messages/common.html\#GPS_RAW_INT}{\textit{GPS\_RAW\_INT (24)}} 与 \href{https://mavlink.io/en/messages/common.html\#LOCAL_POSITION_NED}{\textit{LOCAL\_POSITION\_NED (32)}}，姿态角、航迹角与速度分量。
+\mr{20} FAA．\href{https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-32-AMT-Powerplant-Vol-2.pdf}{\textit{Aviation Maintenance Technician Handbook---Powerplant}}，第 7 章，桨叶角与几何螺距。
+\mr{21} OpenStax．\href{https://openstax.org/books/university-physics-volume-2/pages/11-4-magnetic-force-on-a-current-carrying-conductor}{\textit{University Physics, Vol. 2}}，§11.4–11.5，载流导线受力和线圈转矩。
+\mr{22} 全权．多旋翼飞行器设计与控制：第 5、6 讲．北京航空航天大学，2017，合订课件第 170 至 208 页及图 6.2。
+\mr{23} OpenStax．\href{https://openstax.org/books/university-physics-volume-1/pages/10-3-relating-angular-and-translational-quantities}{\textit{University Physics, Vol. 1}，§10.3}、\href{https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion}{§10.8}，定轴转动的速度与功。
+\mr{24} ArduPilot．\href{https://ardupilot.org/copter/docs/common-mount-targeting.html}{\textit{Gimbal / Mount Controls}}，云台角度的机体基准与地平基准。
+\mr{25} 全权．多旋翼飞行器设计与控制：第 7、9 讲．北京航空航天大学，2017，合订课件第 248 至 299、342 至 358 页。
+\mr{26} OpenCV．\href{https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html}{\textit{Camera Calibration and 3D Reconstruction}}，针孔模型、畸变与双目校正。
+\mr{27} Luxonis．\href{https://docs.luxonis.com/hardware/platform/depth/configuring-stereo-depth}{\textit{Configuring Stereo Depth}} 与 \href{https://docs.luxonis.com/hardware/platform/depth/ToF-depth}{\textit{ToF Depth Perception}}，视差、深度与飞行时间测距。
+\mr{28} P. Mihelich．\href{https://www.ros.org/reps/rep-0118.html}{\textit{Depth Images}}．ROS REP 118，深度图的坐标、单位与无效值。
+\mr{29} 张雪涛．机器人空间描述．大连理工大学智能机器人实验室，第 13、18、23 至 26 页，坐标系映射。
+\mr{30} \href{https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/}{Natural Earth，\textit{Land}，1:110m}．图~\ref{fig:northpole} 的陆地轮廓据此作正射投影。
+\mr{31} 王瑞，丁晓青．四旋翼飞行器设计与实现．清华大学出版社，2018，第 20 至 26、103 至 104、112 至 113 页。
+\mr{32} 匿名科创．\href{https://www.anotc.com/wiki/匿名产品资料/资料下载链接汇总}{匿名上位机各版本说明}．野火．\href{https://doc.embedfire.com/motor/f407jiaoyang/zh/latest/doc/chapter44/chapter44.html}{MPU6050 传感器——姿态检测}，匿名上位机数据可视化示例。
+\mr{33} 北京博创尚和科技有限公司．智飞-250 无人机视觉应用实验指导书，2020 年 7 月 30 日修订，第 52 至 55 页，云台控制接口。
+\mr{34} Z. Zhang．\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/download.pdf}{\textit{A Flexible New Technique for Camera Calibration}}．IEEE Transactions on Pattern Analysis and Machine Intelligence，2000，22(11)，1330–1334。
+\mr{35} 倪卫国主编．无人机组装与飞行技术．中国石油大学出版社，2023，电子版第 76 至 78 页。全权．多旋翼飞行器设计与控制，合订课件第 80 至 83 页。Horizon Hobby．\href{https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL_LiPo_Battery_Guide.pdf}{\textit{Li-Po Battery Guide}}。
+\mr{36} PX4．\href{https://docs.px4.io/main/en/config/battery}{\textit{Battery Configuration}}，负载压降补偿与电流积分。全权．多旋翼飞行器设计与控制，合订课件第 151 至 155 页。
+\mr{37} 全权．多旋翼飞行器设计与控制，合订课件第 341 至 358、368 至 374 页，姿态估计、互补滤波与光流测速。
+\mr{38} PX4．\href{https://docs.px4.io/main/en/sensor/optical_flow}{\textit{Optical Flow}}。匿名科创．\href{https://anotc.com/wiki/匿名产品资料/匿名光流v4.0}{匿名光流传感器模块 V4.0}。北京博创尚和科技有限公司．文献 [7] 第 37 至 38 页，光流速度反馈。
+\mr{39} B. D. Lucas，T. Kanade．\href{https://publications.ri.cmu.edu/an-iterative-image-registration-technique-with-an-application-to-stereo-vision-ijcai}{\textit{An Iterative Image Registration Technique with an Application to Stereo Vision}}．IJCAI，1981。
+\mr{40} Ouster．\href{https://docs.ouster.com/sensor-docs/firmware/coordinate-system}{\textit{Coordinate Frames and XYZ Calculation}}。ROS 2．\href{https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/LaserScan.msg}{\texttt{LaserScan}} 与 \href{https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/PointCloud2.msg}{\texttt{PointCloud2}}，扫描角、时间戳及点云字段。
+\mr{41} J. Zhang，S. Singh．\href{https://publications.ri.cmu.edu/storage/publications/pub_files/2014/7/Ji_LidarMapping_RSS2014_v8.pdf}{\textit{LOAM: Lidar Odometry and Mapping in Real-time}}．Robotics: Science and Systems，2014。
+\mr{42} C. Bai 等．\href{https://doi.org/10.1109/LRA.2022.3152830}{\textit{Faster-LIO: Lightweight Tightly Coupled Lidar-Inertial Odometry Using Parallel Sparse Incremental Voxels}}．IEEE Robotics and Automation Letters，2022。微分智飞．\href{https://www.diffrobot.com/space.html}{科研教育资料}，激光惯性定位建图应用背景。
+\mr{43} 王六平著，于春梅、王顺利译．PID 控制系统设计——使用 MATLAB 和 Simulink 仿真与分析．清华大学出版社，第 1 章第 1.2 节，比例、微分与积分作用。
+\mr{44} 全权．多旋翼飞行器设计与控制，合订课件第 460 至 466 页，控制分配及饱和。PX4．\href{https://docs.px4.io/main/en/peripherals/dshot}{\textit{DShot ESCs}}，数字电调指令。
+\mr{45} 北京博创尚和科技有限公司．智能无人机视觉版快速上手指南，2020，第 5 至 6 页，机身结构与云台相机。
+\mr{46} Ouster．\href{https://ouster.com/insights/what-is-lidar}{\textit{What Is Lidar?}}，扫描与飞行时间测距。Analog Devices．\href{https://www.analog.com/en/resources/technical-articles/how-to-effectively-design-and-optimize-tia-interfaces-of-lidar-systems.html}{\textit{How to Effectively Design and Optimize the TIA Interfaces of LiDAR Systems}}，回波接收电路。
+\mr{47} K. J. Åström，R. M. Murray．\href{https://www.cds.caltech.edu/~murray/amwiki/PID_Control.html}{\textit{Feedback Systems}，PID Control}，微分滤波与积分饱和。
+\mr{48} MathWorks．\href{https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html}{\textit{Anti-Windup Control Using PID Controller Block}}，执行器限幅与条件积分。
+\end{enumerate}}
+
+{\small\noindent\textbf{延伸阅读}\quad 电机与电调见《无人机组装与飞行技术》第 62 至 65 页，电机与桨的参数见文献 [31] 第 96 至 97 页，动态响应见《PID控制系统设计：使用 MATLAB 和 Simulink 仿真与分析》第 248 至 249 页。\par}
+\endgroup

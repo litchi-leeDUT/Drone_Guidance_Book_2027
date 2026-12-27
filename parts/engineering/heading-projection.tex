@@ -1,0 +1,47 @@
+% FRD系相对NED系仅偏航，前轴=(.8,.6,0)，右轴=(-.6,.8,0)
+\begin{tikzpicture}[eng,>=Stealth]
+\begin{scope}[shift={(-5.18,.12)},x={(-.26cm,.54cm)},y={(.966cm,.145cm)},z={(0cm,-.83cm)}]
+\fill[Base!4](-1.73,-1.65,0)--(1.73,-1.65,0)--(1.73,1.65,0)--(-1.73,1.65,0)--cycle;
+\foreach \i in {-1.6,-.8,0,.8,1.6}{
+\draw[Grid,thin](-1.73,\i,0)--(1.73,\i,0) (\i,-1.65,0)--(\i,1.65,0);}
+\draw[axis](0,0,0)--(2.82,0,0)node[above,inner sep=1pt]{北};
+\draw[axis](0,0,0)--(0,2.08,0)node[above,inner sep=1pt]{东};
+\draw[axis](0,0,0)--(0,0,1.93)node[right,inner sep=1pt]{下};
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+ \pgfmathsetmacro{\nn}{.72*(.8*\i-.6*\j)}
+ \pgfmathsetmacro{\ee}{.72*(.6*\i+.8*\j)}
+ \draw[Iron,line width=2.5pt](0,0,0)--(\nn,\ee,0);
+ \UavDiskXYZ{\nn}{\ee}{-.08}{.41}{9+24*\i*\j}{1.34}}
+\draw[Iron,fill=Alloy](-.44,-.08,0)--(-.08,-.44,0)--(.48,.02,0)--(.52,.39,0)--(.08,.46,0)--cycle;
+\draw[Change,->,curve](0,0,0)--(1.84,1.38,0)node[above,inner sep=1pt]{前};
+\draw[Base,->,curve](0,0,0)--(-1.38,1.84,0)node[below,inner sep=1pt]{右};
+\fill[Iron](0,0,0)circle(1.6pt);
+\end{scope}
+\begin{scope}[shift={(-.65,-.10)}]
+\draw[axis](0,-1.53)--(0,2.06)node[above,inner sep=1pt]{北};
+\draw[axis](-.68,0)--(2.24,0)node[right,inner sep=1pt]{东};
+\draw[Change,dashed](0,1.6)--(1.2,1.6)--(1.2,0);
+\draw[Base,dashed](0,-1.2)--(1.6,-1.2)--(1.6,0);
+\draw[Change,->,curve](0,0)--(1.2,1.6)node[right]{前};
+\draw[Base,->,curve](0,0)--(1.6,-1.2)node[right]{右};
+\draw[Iron,->,thin](90:.82)arc(90:53.13:.82);
+\node at(71:1.14){$\psi$};
+\node[Change,left]at(0,.91){$\cos\psi$};
+\node[Change,above]at(.89,1.61){$\sin\psi$};
+\node[Base,left]at(0,-.98){$-\sin\psi$};
+\node[Base,below]at(.88,-1.2){$\cos\psi$};
+\end{scope}
+\begin{scope}[shift={(5.22,0)}]
+\foreach \x/\name/\one/\two/\col in {-.84/前/{\cos\psi}/{\sin\psi}/Change,.84/右/{-\sin\psi}/{\cos\psi}/Base}{
+ \node[\col]at(\x,1.38){\name};
+ \node[fill=\col!8,text=\col,minimum width=15.6mm,minimum height=8mm]at(\x,.47){$\one$};
+ \node[fill=\col!8,text=\col,minimum width=15.6mm,minimum height=8mm]at(\x,-.47){$\two$};}
+\draw[Iron,thick](-1.52,.99)--(-1.76,.99)--(-1.76,-.99)--(-1.52,-.99)
+ (1.52,.99)--(1.76,.99)--(1.76,-.99)--(1.52,-.99);
+\node[Iron] at(-2.11,.47){北};\node[Iron]at(-2.11,-.47){东};
+\node at(0,-1.49){$\mathbf{A}$};
+\end{scope}
+\node at(-5.18,-2.27){（a）水平机身};
+\node at(0,-2.27){（b）从上往下看};
+\node at(5,-2.27){（c）投影按列排列};
+\end{tikzpicture}

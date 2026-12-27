@@ -1,0 +1,126 @@
+% !TeX root = ../../main.tex
+\label{ch:structure}
+
+两组同学使用相同的机架、电池和相机。称量结果都为 $800\,\mathrm{g}$，两架飞机放在同一条水平支承棱上时，平衡位置却相差几毫米。秤能告诉我们一件物体有多重，却不能给出质量如何分布。本节先看结构尺寸怎样标注，再研究各部件的位置怎样影响整机的平衡。
+
+\subsection{机架的几何尺寸}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,x=1cm,y=1cm]
+  \foreach \x/\y/\a in {-2.05/1.28/23,2.05/1.28/137,-2.05/-1.28/-32,2.05/-1.28/52}{
+    \draw[black!50,densely dashed] (\x,\y) circle (1.08);
+    \draw[line width=7pt,Base!70] (0,0)--(\x,\y);
+    \begin{scope}[shift={(\x,\y)},rotate=\a]
+      \foreach \r in {0,180}{\path[rotate=\r,fill=Base!10,draw] (0,0) .. controls (.32,.18) and (.78,.16) .. (1.06,.04) .. controls (1.07,-.12) and (.6,-.17) .. (0,0);}
+      \draw[fill=white] (0,0) circle (.18);
+      \fill (0,0) circle (.065);
+    \end{scope}
+  }
+  \draw[fill=white,rounded corners=3pt] (-.96,-.76) rectangle (.96,.76);
+  \draw[fill=Change!15] (-.62,-.57) rectangle (.62,.02);
+  \draw[fill=Measured!14] (-.44,.14) rectangle (.44,.57);
+  \node[font=\footnotesize] at (0,-.275) {电池};
+  \node[font=\footnotesize] at (0,.355) {飞控};
+  \draw[flow] (0,1.04)--(0,1.99) node[above]{机头};
+  \draw (-2.05,1.28)--(-3.5,1.72)--(-4.15,1.72) node[left]{电动机};
+  \draw (-1.48,-.92)--(-3.31,-.38)--(-4.15,-.38) node[left]{机臂};
+  \draw (2.79,.59)--(3.57,1.54)--(4,1.54) node[right]{桨尖轨迹};
+  \draw (.96,0)--(3.56,0)--(4,0) node[right]{中心板};
+  \draw (2.53,-.65)--(3.23,-1.55)--(4,-1.55) node[right]{螺旋桨};
+\end{tikzpicture}
+\caption{四旋翼教学机的俯视示意图}\label{fig:airframe}
+\end{figure}
+
+
+图~\ref{fig:airframe} 标出了四台电动机的位置。对一架四台电动机的轴心构成正方形的四旋翼，常用一对对角电动机的轴心距 $L$ 表示机架的大小，称为对角轴距。相邻轴心距记作 $a$，旋翼直径记作 $D$。若旋翼平面平行，且轴线垂直于这个平面，从正上方观察，四个旋翼的扫掠区域可画成四个圆。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,scale=.9]
+\foreach \x in {-1.6,1.6}{\foreach \y in {-1.6,1.6}{
+  \draw[black!32,line width=3pt] (0,0)--(\x,\y);
+  \UavDisk{\x}{\y}{1.14}{-8*\x*\y-7}{2.6}
+}}
+\draw[Base,dashed] (-1.6,-1.6) rectangle (1.6,1.6);
+\draw[dim,Base] (-1.6,-1.6)--node[pos=.67,sloped,above,inner sep=2pt]{$L$}(1.6,1.6);
+\draw[dim,Measured] (-1.6,1.6)--node[above]{$a$}(1.6,1.6);
+\draw[dim,Change] (.46,-1.6)--node[below]{$D$}(2.74,-1.6);
+\foreach \x in {-2.74,2.74}{\draw[thin] (\x,-1.6)--(\x,-3.28);}
+\draw[dim] (-2.74,-3.1)--node[below]{$B$}(2.74,-3.1);
+\draw[thin] (1.6,2.74)--(3.4,2.74);
+\draw[thin] (1.6,-2.74)--(3.4,-2.74);
+\draw[dim] (3.2,2.74)--node[fill=white]{$B$}(3.2,-2.74);
+\node[anchor=west] at (4,1.6) {\color{Base}$L$\quad 对角轴距};
+\node[anchor=west] at (4,.62) {\color{Measured}$a$\quad 相邻轴心距};
+\node[anchor=west] at (4,-.36) {\color{Change}$D$\quad 旋翼直径};
+\node[anchor=west] at (4,-1.34) {$B$\quad 扫掠外廓宽度};
+\end{tikzpicture}
+\caption{正方形布局中轴距与旋翼扫掠外廓的几何关系}\label{fig:size}
+\end{figure}
+
+由正方形对角线与边长的关系得 $a=L/\sqrt{2}$。左右两端各伸出一个旋翼半径，故图~\ref{fig:size} 中的外廓宽度为
+\begin{equation}
+  B=a+2\frac{D}{2}=\frac{L}{\sqrt{2}}+D .
+\end{equation}
+若量取的是保护圈的最外缘，或者机架的轴心排列呈长方形，外廓就要根据实际几何关系重新确定。记录一个尺寸时，最好在图上标出测量的两个端点。
+
+\minor{载荷怎样传到机架}
+相机通过支架固定在中心板上。静置时，相机的重力经支架、连接件、中心板和起落架传到桌面。沿着各部件追踪力的传递，就得到一条\textbf{载荷路径}。把同一只相机改装到伸出中心板的支架末端，增加的是相机重力相对于固定端的力臂。
+
+设相机质量为 $m$，重力作用线到支架固定端的水平距离为 $d$。忽略支架自重，重力对固定端的力矩大小为 $M=mgd$。对于 $80\,\mathrm{g}$ 的相机，当 $d$ 从 $20\,\mathrm{mm}$ 增加到 $60\,\mathrm{mm}$ 时，取 $g=9.81\,\mathrm{m/s^2}$，力矩由约 $0.016\,\mathrm{N\,m}$ 增加到 $0.047\,\mathrm{N\,m}$。同一只相机对支架的作用，随安装位置发生了变化。
+
+\subsection{整机重心}
+\minor{质量和位置的加权平均}
+对一架小型教学机，可以把各部件处的重力加速度视为相同。各部分重力合力的作用点称为重心，在这一近似下它与质心重合。把机架中心记为 $O$，从机尾指向机头的方向为 $x$ 轴正向，从机身左侧指向右侧的方向为 $y$ 轴正向。这里研究重心在机架平面内的投影。
+
+若第 $i$ 个部件的质量为 $m_i$，其自身重心的坐标为 $(x_i,y_i)$，则整机的总质量 $m$ 和重心坐标 $(x_G,y_G)$ 满足
+\begin{equation}
+ m=\sum_{i=1}^{n}m_i,\qquad
+ x_G=\frac{\sum_{i=1}^{n}m_i x_i}{m},\qquad
+ y_G=\frac{\sum_{i=1}^{n}m_i y_i}{m}.
+ \label{eq:cg}
+\end{equation}
+以 $x_G$ 为例，等式两边同乘 $mg$，便得到 $mgx_G=\sum_i m_i g x_i$。这说明把所有部件的重力合并到重心后，重力对同一水平参考轴的力矩之和保持不变。
+
+\begin{table}[htbp]\centering
+\caption{教学机各部件的质量与位置（算例）}\label{tab:mass}
+\begin{tabularx}{.97\linewidth}{lYYYY}
+\toprule
+部件 & $m_i$/g & $x_i$/mm & $y_i$/mm & $m_i x_i$/($\mathrm{g\,mm}$)\\
+\midrule
+机架与动力组件 & 400 & 0 & 0 & 0\\
+电池 & 200 & $-30$ & 0 & $-6000$\\
+飞控与计算模块 & 120 & 0 & 0 & 0\\
+相机与支架 & 80 & 75 & 0 & 6000\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表~\ref{tab:mass} 把位置对称的若干部件合并成一项。用一个点代表整个组件时，该点应取在组件自身的重心。这里各项质量之和为 $800\,\mathrm{g}$，两个方向的质量与坐标乘积之和均为零，故整机重心的投影落在 $O$ 点。
+
+\minor{一个部件移动了多远}
+只移动第 $k$ 个部件，各部件质量不变。分别写出移动前后的式~\eqref{eq:cg}，两式相减，其余部件的贡献逐项抵消，得到
+\begin{equation}
+ (\Delta x_G,\Delta y_G)=\frac{m_k}{m}(\Delta x_k,\Delta y_k).
+ \label{eq:shift}
+\end{equation}
+这个关系给出了一个作图方法。先画出部件的位移向量，再将其长度乘以该部件占整机的质量比例，方向保持不变，就得到整机重心的位移向量。
+
+\exampletitle{电池移动与重心偏移}
+将表~\ref{tab:mass} 中的电池向机头方向移动 $20\,\mathrm{mm}$，同时向机身右侧移动 $12\,\mathrm{mm}$。电池占总质量的四分之一，重心因此向前移动 $5\,\mathrm{mm}$，向右移动 $3\,\mathrm{mm}$。图~\ref{fig:shift} 将两个向量的起点平移到同一原点，便于比较长度。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng,x=.385cm,y=.385cm]
+  \draw[Grid,step=.77cm,very thin] (0,0) grid (22,14);
+  \draw[flow] (-.6,0)--(23.7,0) node[right]{$\Delta x$/mm};
+  \draw[flow] (0,-.6)--(0,15.1) node[above]{$\Delta y$/mm};
+  \foreach \x in {0,5,10,15,20}{\draw (\x,0)--++(0,-.22) node[below,font=\footnotesize]{\x};}
+  \foreach \y in {3,6,9,12}{\draw (0,\y)--++(-.22,0) node[left,font=\footnotesize]{\y};}
+  \draw[dashed,Change] (0,12)-|(20,0);
+  \draw[dashed,Measured] (0,3)-|(5,0);
+  \draw[->,Change,line width=1.25pt] (0,0)--(20,12) node[above left]{电池 $(20,12)$};
+  \draw[->,Measured,line width=1.65pt] (0,0)--(5,3);
+  \draw[Measured] (5,3)--(8.5,2.2) node[right,fill=white,inner sep=1pt]{重心 $(5,3)$};
+\end{tikzpicture}
+\caption{同一比例尺下电池位移与整机重心位移的比较}\label{fig:shift}
+\end{figure}
+
+式~\eqref{eq:shift} 有一个重要的前提，即移动前后的总质量相等。若在机身上新增一个部件，计算时既要在分子中增加该部件的贡献，也要把它的质量计入分母。若误把新增部件看作整机上从原点移来的部件，分母就会少算一项。

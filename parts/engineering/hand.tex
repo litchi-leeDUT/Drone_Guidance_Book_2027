@@ -1,0 +1,85 @@
+% 基于知远道向量母版，画面左侧是机器人的右手
+\begingroup
+\ifdefined\zyBadge\else\input{figures/robot/robot.tex}\fi
+\colorlet{zyLight}{zyLight!93!cyan}
+\begin{tikzpicture}[x=.215pt,y=-.215pt,line cap=round,line join=round,>=Stealth,
+ glove/.style={draw=zyInk,fill=zySoft,line width=1.14pt}]
+\foreach \pose/\off in {0/0,1/1000}{
+ \begin{scope}[shift={(\off,0)}]
+ \begin{scope}
+ \clip (10,98) rectangle (529,521);
+ \zyfront
+ \end{scope}
+ \begin{scope}
+ \clip (168,520.8) rectangle (529,714);
+ \begin{scope}
+ \colorlet{zyLight}{zySoft}
+ \zyfront
+ \end{scope}
+ \end{scope}
+ % 侧甲和自然垂下的左臂。半身构图在腕部以上收边。
+ \path[fill=zySoft,draw=zyEdge,line width=1pt] (171,628)--(157,692)--(184,684)--(188,662)--(203,656);
+ \draw[zyEdge,line width=1pt](157,692)--(155,714);
+ \path[fill=zySoft](373,631)..controls(388,656)and(378,685)..(375,714)
+ --(454,714)..controls(458,678)and(451,655)..(440,631)--cycle;
+ \draw[zyEdge,line width=1pt](359,683)--(384,690);
+ \draw[zyEdge,line width=1pt](361,595)..controls(378,638)and(392,669)..(388,714);
+ \draw[zyEdge,line width=1pt](437,620)..controls(450,649)and(459,677)..(454,714);
+ % 肩部、手臂和发光纹路
+ \path[glove,fill=zyShell] (183,534) .. controls (144,555) and (97,562)..(-19,552)
+ --(-48,646) ..controls(71,646)and(118,632)..(178,626)--(189,583);
+ \fill[zyPanel](-14,627)..controls(87,626)and(131,619)..(184,598)--(178,625)
+ ..controls(127,632)and(73,644)..(-20,644)--cycle;
+ \draw[zyInk,line width=1.05pt](-19,646)..controls(88,645)and(123,632)..(178,626)--(189,583);
+ \draw[zyLight,line width=1.2pt](70,557)--(75,583)--(107,586)--(154,580)--(143,552);
+ \fill[zyLight](107,586)circle(9);
+ \draw[zyLight,line width=1.2pt](406,576)--(383,590)--(409,603)--(415,641)--(439,631);
+ \fill[zyLight](409,603)circle(9);
+ % 正面笑脸
+ \path[fill=zyLight](245,426)--(298,426)..controls(296,468)and(247,468)..cycle;
+ \begin{scope}[shift={(-56,0)}]
+ \ifnum\pose=0
+ \path[glove] (38,646)..controls(96,634)and(80,564)..(52,536)
+ ..controls(38,519)and(35,498)..(32,481)
+ ..controls(29,455)and(0,456)..(-4,479)
+ ..controls(-9,498)and(2,516)..(8,535)
+ ..controls(11,542)and(8,545)..(-7,545)
+ --(-81,545)..controls(-111,545)and(-111,582)..(-81,582)
+ --(-16,582)--(-71,631)
+ ..controls(-93,651)and(-72,676)..(-49,660)
+ --(-9,627)..controls(-2,653)and(25,659)..(38,646)--cycle;
+ \draw[zyEdge,line width=.95pt](-20,582)--(4,582);
+ \path[glove](-9,627)..controls(11,604)and(25,599)..(39,613)
+ ..controls(55,630)and(26,645)..(20,644);
+ \draw[zyEdge,line width=.85pt](39,630)..controls(45,630)and(54,634)..(51,641);
+ \node[Change]at(12,432){$\boldsymbol x$};
+ \node[Base]at(-134,555){$\boldsymbol y$};
+ \node[Measured]at(-108,666){$\boldsymbol z$};
+ \else
+ \path[glove](42,647)..controls(103,633)and(86,565)..(63,536)
+ ..controls(51,519)and(48,499)..(48,475)
+ ..controls(47,449)and(17,451)..(12,474)
+ ..controls(7,497)and(18,518)..(24,538)
+ --(-13,563)--(-10,625)..controls(-2,647)and(24,654)..(42,647)--cycle;
+ \foreach \x/\y/\w in {-38/602/65,-44/569/76,-40/536/73}{
+   \begin{scope}[shift={(\x,\y)}]
+   \begin{scope}[yscale=1.12]
+   \path[glove](0,15)..controls(0,-6)and(26,-5)..(\w-14,0)
+   ..controls(\w+6,3)and(\w+5,33)..(\w-15,34)
+   ..controls(21,36)and(0,35)..(0,15)--cycle;
+   \path[fill=zyShade!60](4,21)..controls(12,29)and(\w-8,33)..(\w-4,21)
+   ..controls(\w-4,36)and(6,39)..(4,21);
+   \end{scope}
+   \end{scope}}
+ \draw[Change,line width=2pt,-{Stealth[length=3.1mm]}](31,442)--(31,362)node[above]{$+x$};
+ % 从轴的正端观察，正转为逆时针，靠近观察者的一侧由左向右
+ \draw[Change,line width=1.75pt,-{Stealth[length=2.9mm]}]
+ (-43,608)..controls(-130,653)and(11,730)..(91,661);
+ \node[Change,font=\footnotesize]at(-38,740){旋转正方向};
+ \fi
+ \end{scope}
+ \end{scope}}
+\node at(161,810){（a）坐标轴的正方向};
+\node at(1161,810){（b）绕轴旋转的正方向};
+\end{tikzpicture}%
+\endgroup

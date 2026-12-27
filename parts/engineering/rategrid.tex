@@ -1,0 +1,22 @@
+% 每列同一根转轴，每行同一只陀螺仪通道
+\begin{tikzpicture}[eng,
+ cell/.style={minimum height=8.6mm,minimum width=25.8mm,inner sep=1pt},
+ boxbr/.style={Iron,line width=.72pt}]
+\foreach \x/\col/\name/\rate in {-4.27/Change/横滚/\dot\phi,-1.52/Base/俯仰/\dot\theta,1.23/Measured/偏航/\dot\psi}{
+ \node[\col] at(\x,2.63){\name 轴\enspace$\times\,\rate$};
+ \draw[\col,->,semithick](\x,2.32)--(\x,1.59);}
+\foreach \y/\lab/\a/\b/\c/\w in {1/前轴/1/0/{-\sin\theta}/x,0/右轴/0/{\cos\phi}/{\sin\phi\cos\theta}/y,-1/下轴/0/{-\sin\phi}/{\cos\phi\cos\theta}/z}{
+ \node[anchor=east]at(-5.86,\y){\lab};
+ \node[cell,fill=Change!9,text=Change]at(-4.27,\y){$\a$};
+ \node[cell,fill=Base!9,text=Base]at(-1.52,\y){$\b$};
+ \node[cell,fill=Measured!9,text=Measured]at(1.23,\y){$\c$};
+ \draw[Iron,thick,->](2.91,\y)--(4.40,\y);
+ \node[fill=Alloy!65,minimum width=15mm,minimum height=8.6mm]at(5.5,\y){$\omega_{\w}$};}
+\foreach \x/\sgn in {-5.70/1,2.66/-1,4.59/1,6.41/-1}{
+ \draw[boxbr](\x+.14*\sgn,1.48)--(\x,1.48)--(\x,-1.48)--(\x+.14*\sgn,-1.48);}
+\node[font=\footnotesize,Iron]at(3.65,1.57){逐行求和};
+\node at(5.50,2.63){三轴读数};
+\node[anchor=west]at(-6.86,-2.20){以右轴为例};
+\node at(.99,-2.20){$\omega_y={\color{Change}0\times\dot\phi}+{\color{Base}\cos\phi\times\dot\theta}
++{\color{Measured}\sin\phi\cos\theta\times\dot\psi}$};
+\end{tikzpicture}

@@ -1,0 +1,30 @@
+% !TeX root = ../../main.tex
+\subsection{旋翼拉力与动量变化}
+将一小团原来静止的空气向下加速，空气便获得向下的动量。旋翼持续使空气向下运动，空气也就持续给旋翼一个向上的反作用力。这个沿旋翼轴线方向的气动力分量，通常称为旋翼拉力。
+
+取竖直向下为气流速度的正方向。设稳定气流在时间 $\Delta t$ 内流过的质量为 $\Delta m$，远上游和远下游的平均轴向速度分别为 $v_1$ 和 $v_2$。若忽略侧向流动和旋转，且两个远端截面的静压相同，由动量定理可得拉力大小
+\begin{equation}
+ T=\dot m(v_2-v_1),\qquad \dot m=\frac{\Delta m}{\Delta t}.
+ \label{eq:momentum}
+\end{equation}
+其中 $\dot m$ 为质量流量，单位为 $\mathrm{kg/s}$。用它乘以速度变化量，所得单位为 $\mathrm{kg\,m/s^2}$，即牛顿。这个简化模型说明，描述拉力时，既要考虑空气速度的变化，也要考虑单位时间内有多少空气通过。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[eng]
+  \path[fill=Base!5] (-2.5,1.45) .. controls (-1.65,.3) and (-1.32,-.5) .. (-1.31,-1.7) -- (1.31,-1.7) .. controls (1.32,-.5) and (1.65,.3) .. (2.5,1.45)--cycle;
+  \foreach \s in {-1,1}{
+    \draw[Base!60] (\s*2.5,1.45) .. controls (\s*1.65,.3) and (\s*1.32,-.5) .. (\s*1.31,-1.7);
+  }
+  \UavSideDisk{0}{0}{1.68}{.13}{1}
+  \foreach \x in {-1.2,0,1.2}{\draw[flow] (\x,1.48)--(\x,.82);}
+  \foreach \x in {-.9,0,.9}{\draw[flow] (\x,-.3)--(\x,-1.68);}
+  \draw[->,Change,line width=1.2pt] (3.3,0)--(3.3,1.44) node[right]{旋翼所受拉力 $T$};
+  \draw[thin] (1.68,0)--(3.76,0) node[right]{旋翼盘面};
+  \node[left] at (-2.6,1.25){上游 $v_1$};
+  \node[left] at (-2.6,-1.22){下游 $v_2$};
+\end{tikzpicture}
+\caption{轴向来流中旋翼与气流的相互作用示意图}
+\end{figure}
+
+\minor{悬停时的力平衡}
+若整机在静止空气中水平悬停，忽略机身所受的其他气动力，四个旋翼拉力之和等于重力。表~\ref{tab:mass} 中教学机的质量为 $0.800\,\mathrm{kg}$，重力约为 $7.85\,\mathrm{N}$。在重心居中、四路负载均分的理想情况下，每个旋翼承担约 $1.96\,\mathrm{N}$。仅凭总拉力等于重力，还不能断定四个拉力彼此相等。

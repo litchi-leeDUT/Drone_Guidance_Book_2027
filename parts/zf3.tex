@@ -1,0 +1,121 @@
+% !TeX root = ../main.tex
+\booksection{智飞-250 飞控工程与信号测量}
+\label{sec:zfbuild}
+在台架上抬起飞机的机头，屏幕上的俯仰角就会变化。这个角度从哪里来？先在飞控板上找到传感器读数，再到机载计算机上查看飞控发出的数据。两端运行不同的程序，调试时要先分清程序在哪里执行。
+
+\motfig{智飞-250 的开发环境与数据通路\label{fig:zfbus}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\title/\sub in {0/开发电脑/Keil MDK,5/飞控板/STM32F407,10/机载计算机/树莓派 4B}{
+\draw[Iron,fill=Alloy!35,rounded corners=3pt](\x-1.42,-.64) rectangle(\x+1.42,.64);
+\node[Base] at(\x,.25){\title};
+\node at(\x,-.25){\sub};}
+\draw[->,Iron](1.42,0)--node[above]{SWD}node[below]{下载调试}(3.58,0);
+\draw[<->,Measured](6.42,0)--node[above]{串口}node[below]{请求与响应}(8.58,0);
+\draw[Iron](5,-.64)--(5,-1.22);
+\foreach \x/\t in {2/惯性传感器,5/气压计,8/磁力计}{
+\draw[Iron](5,-1.22)-|(\x,-1.56)node[below]{\t};}
+\node[right,Iron]at(8.18,-1.22){SPI 总线};
+\end{tikzpicture}}
+
+\subsection{从源文件到板上程序}
+\minor{建立可复现的工程}
+复制随板提供的飞控工程，保留原工程和可恢复的固件。用 Keil $\mu$Vision 5 打开扩展名为 \texttt{.uvprojx} 的项目，核对目标芯片与板上标识，按项目要求安装器件支持包。首次选择 Rebuild，检查编译和链接日志。确认已启用 HEX 输出，再到 \texttt{build} 目录核对 \texttt{PIL\_Flight\_Control.hex} 的生成时间。若编译失败，目录里可能仍有上次的文件。
+
+\minor{沿调用关系读程序}
+从 \texttt{main} 中的初始化和任务入口出发，在 \texttt{applications} 中找采样任务，沿函数调用进入 \texttt{drivers}，最后在 \texttt{mculib\_STM32F407} 中核对外设配置。应用层决定何时读数，驱动层决定如何把芯片返回的字节拼成读数。
+
+\minor{连接与验证}
+台架调试前断电拆桨，隔离动力输出，按板卡接线图核对供电和地线。连接 J-Link，在调试设置中选择 SWD，确认能够识别目标芯片。下载与板卡匹配的实验固件并校验，复位后在初始化结束处暂停，核对程序是否到达预期位置。断点会暂停控制任务，带动力运行时不得用断点观察闭环。
+
+\Needspace{12\baselineskip}
+\subsection{定时器输出与传感器采样}
+\label{sec:zfscope}
+\minor{用波形核对计数值}
+在电调信号线与动力系统断开的条件下，将示波器接到已确认的信号测试点和共地端。找到 TIM1 初始化和通道比较值的写入位置。例程把 \(400\,\mathrm{Hz}\) 的一个周期等分为 \(10\,000\) 份，故
+\[
+ T=1/400\,\mathrm s=2.5\,\mathrm{ms},\qquad
+ \Delta t=T/10\,000=0.25\,\mathrm{\mu s}.
+\]
+以相邻上升沿量周期，以同一脉冲的上升沿和下降沿量高电平宽度。图~\ref{fig:zfscope} 给出例程两组输入的预计波形，实测时还要核对输出极性。
+
+\motfig{相同周期下的两种脉宽\label{fig:zfscope}}{
+\begin{tikzpicture}[eng,x=3.65cm]
+\foreach \x/\t in {0/0,1/1.0,1.2/1.2,2.5/2.5}{
+\draw[Grid,dashed](\x,-.2)--(\x,2.18);\node[below]at(\x,-.2){\t};}
+\foreach \y/\d/\t/\c in {1.24/1/0/Base,0/1.2/20/Measured}{
+\node[left]at(-.07,\y+.32){指令 \t\%};
+\draw[\c,very thick](-.05,\y)--(0,\y)--(0,\y+.68)--(\d,\y+.68)--(\d,\y)--(2.5,\y)--(2.5,\y+.68)--(2.78,\y+.68);
+\draw[<->,\c](0,\y+.31)--node[above=0pt,font=\scriptsize]{\d\,ms}(\d,\y+.31);}
+\draw[Iron,->](-.05,-.2)--(2.92,-.2)node[right]{\(t/\mathrm{ms}\)};
+\end{tikzpicture}}
+
+从 \(1.0\) 到 \(2.0\,\mathrm{ms}\) 的指令区间内，取 \(20\%\) 得 \(1.2\,\mathrm{ms}\)，对应 \(4800\) 份。高电平占整个周期的 \(1.2/2.5=48\%\)。指令百分比、占空比和电机转速是三个不同的量。
+
+\minor{在调试窗口找出变化的量}
+打开采样程序，在 Watch 1 中分别观察以下变量。\par
+\noindent\hspace{2em}加速度原始值\quad\texttt{sensor.Acc\_Original}\par
+\noindent\hspace{2em}气压读数\qquad\quad\texttt{sys\_parameter.baro\_pressure}\par
+切到十进制，开启周期刷新。恢复运行，在水平静置、缓慢抬头后静置、恢复水平三个时段各记录一组数。静置时比力在各轴上的分量随倾角改变，模长应近似不变。气压反映环境压强，不能用它判断机头是否抬起。
+
+若某一轴始终为零，先确认任务在运行、观察变量确实被更新，再检查图~\ref{fig:zfbus} 中相应器件的片选。共用时钟和数据线的器件由各自的片选信号区分。
+\FloatBarrier
+
+\booksection{机载计算机与飞控串口通信}
+\label{sec:zfserial}
+\subsection{准备运行环境}
+在树莓派 4B 上使用配套系统镜像。写入前备份存储卡并核对目标设备，写入校验完成后再装卡启动。先用本地显示器确认系统能启动，再配置远程桌面。打开终端，用同一个 Python 3 解释器依次导入 \texttt{serial}、\texttt{numpy} 和 \texttt{cv2}。它们分别用于串口、数组和图像处理。
+
+用插拔前后的设备列表确定 USB 串口。指导书的机载链路采用 \(115200\) 波特、8 位数据、无校验、1 位停止位，简记为 8N1。第~\ref{sec:zfano} 节的地面数传是另一条链路。先在独立的 USB 串口适配器上做回环测试，断开飞控后按适配器说明连接收发端，发送已知字节并比对回读结果。完成后断开回环，按板卡说明恢复连接。
+
+\subsection{从字节流还原高度}
+以视觉应用指导书中的高度查询为例。请求帧为 \texttt{F5 5F 55 02 00 A8}。长度字节为零，表示没有参数。响应帧多出四个数据字节。图~\ref{fig:zfbytes} 是按协议构造的示例，所有字节均用十六进制表示。
+
+\motfig{高度响应帧的字段与校验范围\label{fig:zfbytes}}{
+\begin{tikzpicture}[eng,x=1.17cm]
+\foreach \x/\w/\t/\c in {0/2/帧头/Iron,2/1/设备/Base,3/1/命令/Base,4/1/长度/Base,5/4/高度（低字节在前）/Measured,9/1/校验/Change}{
+\fill[\c!11](\x,.02)rectangle(\x+\w-.04,.77);
+\node[\c] at(\x+.5*\w,.99){\t};}
+\foreach \t[count=\i from 0] in {F5,5F,55,02,04,78,00,00,00,2C}
+\node[font=\ttfamily]at(\i+.48,.4){\t};
+\draw[Iron](2,-.08)--(2,-.28)--(8.96,-.28)--(8.96,-.08);
+\node[below]at(5.48,-.28){求和取低 8 位，按位取反};
+\end{tikzpicture}}
+
+校验范围从设备字节到数据末尾，和为 \texttt{D3}，取反得 \texttt{2C}。因此含校验字节的和除以 256，余数应为 255。高度采用小端序（little-endian）的有符号 32 位整数，单位为厘米。例中最低字节为 \texttt{78}，其余为零，表示 \(120\,\mathrm{cm}\)。
+
+\lstinputlisting[style=simulation,firstline=4,lastline=9]{parts/zf250.py}
+串口一次可能读到半帧或多帧。配套函数 \texttt{heights} 将收到的字节依次存入缓冲区。凑足十字节才检查，成功取走整帧，失败只移过一个字节，重新寻找帧头。
+
+在教材根目录运行 \texttt{python parts/zf250.py}。两帧有效响应之间插入一帧错误数据，输出仍应为 \texttt{[120, 120]}。实测时保留时间戳，超时标为缺失，不能补零。
+
+\subsection{从云台指令到镜头朝向}
+云台命令字 \texttt{03} 后的长度为 \texttt{02}。若数据为 \texttt{1E 00}，按小端序读得 \(30^\circ\)。这是舵机指令。镜头俯角还取决于安装零位和传动方向。
+
+\motfig{固定机身时云台俯转对取景位置的影响（侧视）\label{fig:zfgimbal}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\a/\t in {0/0/初始位置,6.6/-30/向下俯转后}{
+\begin{scope}[shift={(\x,0)}]
+\filldraw[draw=Iron,fill=Alloy](-1.32,1.17)rectangle(1.32,1.37);
+\filldraw[draw=Iron,fill=Base!18](-.86,1)rectangle(.86,1.17);
+\draw[Iron,line width=4pt](0,1)--(0,0);
+\draw[Grid,dashed](0,0)--(3,0);
+\begin{scope}[rotate=\a]
+\fill[Measured!9](.79,0)--(3.04,.59)--(3.04,-.59)--cycle;
+\filldraw[draw=Iron,fill=Alloy](-.66,-.36)rectangle(.49,.36);
+\fill[Iron](.49,-.25)rectangle(.85,.25);
+\draw[Measured,thick,->](.85,0)--(3.1,0);
+\end{scope}
+\filldraw[draw=Iron,fill=white](0,0)circle(.13);
+\fill[Iron](0,0)circle(.048);
+\node at(.55,-2.25){\t};
+\end{scope}}
+\draw[lead](-.86,1.07)--(-1.67,.63)node[left]{固定座};
+\draw[lead](0,-.13)--(-.77,-.94)node[left]{俯仰轴};
+\node[Measured]at(2.33,.78){光轴};
+\draw[Change,->](8.46,0)arc(0:-30:1.86);
+\node[Change]at(9.06,-.58){\(\beta\)};
+\end{tikzpicture}}
+
+固定机身，选取俯转前位于画面中心的远处路标。镜头下俯后，路标移到主点上方。忽略畸变和光心平移，设竖直焦距为 \(f_y\)，主点和路标纵坐标分别为 \(c_y,v\)，则下俯角变化 \(\beta\approx\arctan[(c_y-v)/f_y]\)。例如 \(f_y=400\) 像素，路标上移 \(100\) 像素，得 \(\beta\approx14.0^\circ\)。将它与两帧间的指令变化量比较。
+
+{\small\noindent\textbf{实验依据}\quad 北京博创尚和《智飞-250 无人机嵌入式飞控编程实验指导书》V1.3，实验 1--3。《智飞-250 无人机视觉应用实验指导书》V1.2，第 1、2、4 部分。\par}

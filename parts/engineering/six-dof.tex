@@ -1,0 +1,48 @@
+% 同一观察方向下，前、右、下为右手系。圆弧只给出单轴正向。
+\begin{tikzpicture}[eng,scale=.84,font=\footnotesize,
+ motion/.style={line width=1.15pt,{Stealth[length=2.45mm,width=1.7mm]}-{Stealth[length=2.45mm,width=1.7mm]}},
+ spin/.style={line width=1.2pt,-{Stealth[length=2.2mm,width=1.6mm]}},
+ guide/.style={line width=.7pt,-{Stealth[length=2.1mm]}},
+ detail/.style={line width=.6pt,draw=Iron,line join=round}]
+\foreach \panel/\offset in {0/0,1/6.37}{
+\begin{scope}[shift={(\offset,0)}]
+\begin{scope}[x={(-.89cm,.29cm)},y={(.48cm,.53cm)},z={(0cm,-.84cm)}]
+% 机臂与四个旋翼
+\foreach \i in {-1,1}\foreach \j in {-1,1}{
+  \draw[Iron,line width=3.1pt,line cap=round](0,0,0)--(.67*\i,.67*\j,0);
+  \draw[Alloy,line width=1.05pt](0,0,0)--(.67*\i,.67*\j,0);}
+\foreach \i in {1,-1}\foreach \j in {1,-1}{
+  \draw[Iron,line width=3.5pt](.67*\i,.67*\j,.085)--(.67*\i,.67*\j,-.09);
+  \draw[Iron!70,fill=Alloy!60,line width=.5pt]
+    plot[variable=\t,domain=0:360,samples=40]({.67*\i+.33*cos(\t)},{.67*\j+.33*sin(\t)},-.10)--cycle;
+  \draw[Iron!68,line width=1.05pt,line cap=round]
+    ({.67*\i-.24},{.67*\j-.12*\i*\j},-.10)--({.67*\i+.24},{.67*\j+.12*\i*\j},-.10);
+  \fill[Iron](.67*\i,.67*\j,-.10)circle(1.15pt);}
+\path[detail,fill=Iron!55](-.33,-.23,-.09)--(-.33,.23,-.09)--(-.33,.23,.09)--(-.33,-.23,.09)--(.25,-.23,.09)--(.25,-.23,-.09)--cycle;
+\path[detail,fill=white](-.33,-.23,-.09)--(-.33,.23,-.09)--(.24,.23,-.09)--(.51,0,-.09)--(.24,-.23,-.09)--cycle;
+\fill[Change](.22,-.22,-.09)--(.50,0,-.09)--(.22,.22,-.09)--cycle;
+\ifnum\panel=0
+ \draw[motion,Change](-2.52,0,0)--(2.52,0,0)node[left,inner sep=2pt]{前后};
+ \draw[motion,Base](0,-2.74,0)--(0,2.74,0)node[right,inner sep=2pt]{左右};
+ \draw[motion,Measured](0,0,-2.02)--(0,0,2.04)node[right,inner sep=2pt]{上下};
+\else
+ % 横滚、俯仰、偏航分别绕前、右、下轴。按右手定则参数化三条圆弧。
+ \draw[guide,Change](0,0,0)--(2.94,0,0)node[left,inner sep=1pt,font=\footnotesize]{前};
+ \draw[guide,Base](0,0,0)--(0,3.13,0)node[right,inner sep=2pt,font=\footnotesize]{右};
+ \draw[guide,Measured](0,0,0)--(0,0,2.37)node[right,inner sep=2pt,font=\footnotesize]{下};
+ \draw[spin,Change]plot[domain=-23:274,samples=45,variable=\t](2.04,{.54*cos(\t)},{.54*sin(\t)});
+ \draw[spin,Base]plot[domain=15:309,samples=45,variable=\t]({.54*sin(\t)},2.23,{.54*cos(\t)});
+ \draw[spin,Measured]plot[domain=42:333,samples=45,variable=\t]({.58*cos(\t)},{.58*sin(\t)},1.54);
+\fi
+\fill[Iron,draw=white,line width=.45pt](0,0,0)circle(1.8pt);
+\end{scope}
+\ifnum\panel=0
+ \node at(0,-2.47){（a）三个平移自由度};
+\else
+ \node[Change]at(-1.88,1.65){横滚 $\phi$};
+ \node[Base,anchor=west]at(1.73,.81){俯仰 $\theta$};
+ \node[Measured,anchor=west]at(.75,-1.26){偏航 $\psi$};
+ \node at(0,-2.47){（b）三个转动自由度};
+\fi
+\end{scope}}
+\end{tikzpicture}

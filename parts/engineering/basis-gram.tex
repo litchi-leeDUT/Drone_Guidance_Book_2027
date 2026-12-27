@@ -1,0 +1,27 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng]
+\foreach \pos/\kind/\name in {0/0/{\mathbf R^{\mathsf T}},5.25/1/{\mathbf R},10.5/2/{\mathbf I}}{
+\begin{scope}[shift={(\pos,0)}]
+\node at(0,1.47){$\name$};
+\foreach \i in {0,1,2}{
+ \foreach \j in {0,1,2}{
+  \pgfmathtruncatemacro{\negindex}{mod(\i-\j+3,3)}
+  \ifnum\kind=0 \pgfmathtruncatemacro{\negindex}{mod(\j-\i+3,3)}\fi
+  \def\bg{Grid!20}\def\fg{Iron}
+  \ifnum\kind=0 \ifnum\i=0 \def\fg{Change}\def\bg{Change!15}\fi\fi
+  \ifnum\kind=1 \ifnum\j=1 \def\fg{Base}\def\bg{Base!14}\fi\fi
+  \ifnum\kind=2 \ifnum\i=\j \def\fg{Measured}\def\bg{Measured!16}\fi\fi
+  \fill[\bg]({(\j-1)*1.17-.55},{(1-\i)*.74-.34})rectangle ++(1.1,.68);
+  \node[\fg] at ({(\j-1)*1.17},{(1-\i)*.74})
+  {$\ifnum\kind=2 \ifnum\i=\j\relax 1\else0\fi\else\ifnum\negindex=2 -1/3\else 2/3\fi\fi$};
+ }}
+\foreach \d in {-1,1}\draw[Iron](\d*1.71,1.12)--(\d*1.82,1.12)--(\d*1.82,-1.12)--(\d*1.71,-1.12);
+\end{scope}}
+\node at(2.625,0){$\times$};\node at(7.875,0){$=$};
+\draw[Measured,thick] (9.95,.4)rectangle ++(1.1,.68);
+\node at(5.25,-1.81){$ {\color{Change}\boldsymbol r_1^{\mathsf T}}{\color{Base}\boldsymbol r_2}=
+{\color{Change}\frac23}\!\times\!{\color{Base}\left(-\frac13\right)}
++{\color{Change}\frac23}\!\times\!{\color{Base}\frac23}
++{\color{Change}\left(-\frac13\right)}\!\times\!{\color{Base}\frac23}
+=\frac{-2+4-2}{9}={\color{Measured}0}$};
+\end{tikzpicture}

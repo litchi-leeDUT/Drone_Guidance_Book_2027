@@ -1,0 +1,32 @@
+% !TeX root = ../../main.tex
+无刷电机的三相绕组通常接成星形（star connection），每相的一端连在一起，另一端接到电调。电调每次让一根相线流入电流，再从另一根相线流出，第三相不通电。改变参与导通的相线，定子磁场的方向就随之改变。
+
+在三根相线中任选一根让电流流入，再从其余两根中选一根让电流流出，一共有 $3\times2=6$ 种选择。将它们按图~\ref{fig:steps} 的顺序排列，每次只改变一根参与导电的相线，合成磁场便沿逆时针方向一步一步地转动。这样的切换称为\textbf{六步换相}（six-step commutation）。\cmotor{2}
+
+\motfig{六步换相中定子磁场方向的变化\label{fig:steps}}{
+\begin{tikzpicture}[eng]
+\foreach \i/\a/\b/\ang/\s/\t in {0/0/300/-30/A/B,1/0/60/30/A/C,2/120/60/90/B/C,3/120/180/150/B/A,4/240/180/210/C/A,5/240/300/270/C/B}{
+\begin{scope}[shift={({4.5*(mod(\i,3)-1)},{-3.98*int(\i/3)})}]
+\draw[Grid,thin] (0,0) circle(1.36);
+\foreach \k in {0,120,240}\draw[Grid] (0,0)--(\k:1.45);
+\foreach \k/\txt in {0/A,120/B,240/C}\node[Iron,font=\footnotesize] at (\k:1.63){\txt};
+\coordinate (P) at (\a:.77);\coordinate (Q) at (\b:.77);\coordinate (H) at (\ang:1.33368);
+\draw[Iron!55,dashed] (P)--(H)--(Q);
+\draw[->,Base,thick] (0,0)--(P);
+\draw[->,Change,thick] (0,0)--(Q);
+\draw[Measured,curve,->] (0,0)--(H);
+\fill[Iron] (0,0) circle(.045);
+\node at (0,-1.89){$\s^{+}\,\t^{-}\quad \ang^\circ$};
+\end{scope}}
+\draw[Base,thick,->](-5.5,2.02)--(-4.69,2.02)node[right,black,font=\footnotesize]{流入相磁场};
+\draw[Change,thick,->](-1.55,2.02)--(-.74,2.02)node[right,black,font=\footnotesize]{流出相磁场};
+\draw[Measured,curve,->](2.42,2.02)--(3.23,2.02)node[right,black,font=\footnotesize]{合成磁场};
+\end{tikzpicture}}
+
+先读上排左图。蓝色箭头朝右，橙色箭头朝右下方，二者相加得到绿色箭头。把视线从左向右移，再接着看下排，绿色箭头每次转过 $60^\circ$ 电角。最后一幅再转一步，就回到第一幅。跟踪其中任意一相，还会发现它依次经历通电、断电、反向通电和再次断电。
+
+磁场方向改变以后，转子为什么会跟着转？可以把只有一对磁极的转子想象成一根小磁针。附近的磁场突然转过一个角度，磁针就会转向新的磁场方向。若磁场停在这里，磁针摆动几次后，最终会在阻尼作用下停下来。若能在磁针追上以前把磁场再向前移一步，它就能继续受到向前转的作用。
+
+电调需要知道转子转到了哪里，才能把握下一次换相的时刻。图中的箭头可以一步跳过 $60^\circ$，有惯性的转子却是连续转动的。对图~\ref{fig:rotors} 中的四对极电机，每个区间对应 $15^\circ$ 机械角，转子每转一圈经历 24 个区间。
+
+这里讨论的是一种常用的理想换相方式。也可以连续改变各相电流，使合成磁场更加平滑。无论采用哪种方式，绕组与磁体之间的相互作用都把电能转化为机械能。接下来的问题是，电机能产生多大的转矩，又能转多快？

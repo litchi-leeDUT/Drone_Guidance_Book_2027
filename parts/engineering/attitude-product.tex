@@ -1,0 +1,30 @@
+% !TeX root = ../../main.tex
+\begin{tikzpicture}[eng]
+\foreach \pos/\name/\w/\kind in {0/{\mathbf R_z(-\psi)}/1.16/0,5.7/{\mathbf M}/1.56/1,11/{\mathbf R_b^e}/.96/2}{
+\begin{scope}[shift={(\pos,0)}]
+\node at(0,1.56){$\name$};
+\foreach \i in {0,1,2}{
+ \foreach \j in {0,1,2}{
+  \def\bg{Grid!20}
+  \ifnum\kind=0 \ifnum\i=0 \def\bg{Change!15}\fi\fi
+  \ifnum\kind=1 \ifnum\j=1 \def\bg{Base!14}\fi\fi
+  \ifnum\kind=2 \ifnum\i=0 \ifnum\j=1 \def\bg{Measured!15}\fi\fi\fi
+  \fill[\bg]({(\j-1.5)*\w+.035},{(1-\i)*.8-.36})rectangle ++({\w-.07},.72);
+  \ifnum\kind=2
+   \node[Iron]at({(\j-1)*\w},{(1-\i)*.8}){$\ifnum\i=0 \ifnum\j=1\color{Measured}\fi\fi r_{\the\numexpr\i+1\relax\the\numexpr\j+1\relax}$};
+  \fi}}
+\foreach \d in {-1,1}\draw[Iron]({\d*(1.5*\w-.03)},1.22)--({\d*(1.5*\w+.09)},1.22)--({\d*(1.5*\w+.09)},-1.22)--({\d*(1.5*\w-.03)},-1.22);
+\end{scope}}
+\foreach \i/\a/\b/\c/\d/\e/\f in {0/c_\psi/-s_\psi/0/c_\theta/s_\theta s_\phi/s_\theta c_\phi,1/s_\psi/c_\psi/0/0/c_\phi/-s_\phi,2/0/0/1/-s_\theta/c_\theta s_\phi/c_\theta c_\phi}{
+ \foreach \x/\v in {-1.16/\a,0/\b,1.16/\c}
+  \node[Iron]at(\x,.8-.8*\i){$\ifnum\i=0 \color{Change}\fi\v$};
+ \foreach \x/\v in {4.14/\d,5.7/\e,7.26/\f}
+  \node[Iron]at(\x,.8-.8*\i){$\ifdim\x pt=5.7pt \color{Base}\fi\v$};}
+\node at(2.53,0){$\times$};\node at(8.83,0){$=$};
+\draw[Measured,thick](10.55,.44)rectangle ++(.9,.72);
+\node at(5.5,-1.85){$ {\color{Measured}r_{12}}=
+ {\color{Change}c_\psi}\,{\color{Base}(s_\theta s_\phi)}
+ +{\color{Change}(-s_\psi)}\,{\color{Base}c_\phi}
+ +{\color{Change}0}\,{\color{Base}(c_\theta s_\phi)}
+ =c_\psi s_\theta s_\phi-s_\psi c_\phi$};
+\end{tikzpicture}

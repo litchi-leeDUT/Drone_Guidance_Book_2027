@@ -1,0 +1,197 @@
+% !TeX root = ../../main.tex
+\begingroup
+\newcommand{\rpm}{\mathrm{r/min}}
+\newcommand{\Nm}{\mathrm{N\,m}}
+\newcommand{\de}{\mathrm{d}}
+\label{sec:motor-adv}
+
+正文为便于选型，只保留了主要关系和结论。下面补充这些关系的来源、绕组电感对电流建立的影响、电功率损耗的分解，以及更细的换相描述和螺旋桨系数的台架检验。它们供需要进一步了解原理的读者选读，不要求在装调和飞行前掌握。
+
+\subsection{磁链与反电动势}
+先把一匝线圈想象成一个小窗。磁场穿过窗口的多少，用\textbf{磁通量}（magnetic flux）$\Phi$ 表示。对于垂直穿过平面的匀强磁场，磁通量的大小等于磁感应强度乘以窗口面积。如果有 $N$ 匝线圈，每匝穿过的磁通相同，把各匝的磁通加起来，就得到\textbf{磁链}（flux linkage）$\lambda=N\Phi$。
+
+转子磁极依次经过定子绕组，穿过线圈的磁通随之改变。根据法拉第电磁感应定律，磁链变化得越快，产生的感应电压就越高。在电动状态下，导通回路中的感应电压会抵消一部分外加电压，因而称为\textbf{反电动势}（back electromotive force，back EMF）。
+
+以 A 相为例。把感应电压按电压降的方向计入电路，记为 $e_{\mathrm A}$。把磁链的变化率分两步看，先看转子每转过一小段角度，磁链改变多少，再看转子每秒转过多少角度。后一个量就是角速度（angular velocity）$\omega$。用导数表示这个关系，得到
+\begin{equation}
+e_{\mathrm A}=\frac{\de\lambda_{\mathrm A}}{\de t}
+=\frac{\de\lambda_{\mathrm A}}{\de\theta_{\mathrm m}}\,
+\frac{\de\theta_{\mathrm m}}{\de t}
+=\frac{\de\lambda_{\mathrm A}}{\de\theta_{\mathrm m}}\,\omega .
+\label{eq:emfA}
+\end{equation}
+式中 $\de\lambda_{\mathrm A}/\de\theta_{\mathrm m}$ 描述磁链随转角变化的快慢。在同一转角处，转速加倍，转过同一小段角度所用的时间就减半，感应电压也随之加倍。
+
+\motfig{理想六步换相中 A 相的反电动势和电流\label{fig:bemf}}{
+\begin{tikzpicture}[eng,x=1.82cm,y=1.12cm]
+\foreach \k in {0,1,3,4}\fill[Measured!7] (\k,-1.22) rectangle ++(1,2.44);
+\foreach \k in {0,...,6}{
+\draw[Grid,dashed] (\k,-1.25)--(\k,1.35);
+\node[below] at (\k,-1.27){$\the\numexpr\k*60\relax^\circ$};}
+\foreach \k/\txt in {0/{A^{+}B^{-}},1/{A^{+}C^{-}},2/{B^{+}C^{-}},3/{B^{+}A^{-}},4/{C^{+}A^{-}},5/{C^{+}B^{-}}}\node at (\k+.5,1.58){$\txt$};
+\draw[axis] (0,0)--(6.48,0) node[right]{电角度 $\theta_{\mathrm e}$};
+\draw[axis] (0,-1.21)--(0,1.35);
+\foreach \v in {-1,0,1}\node[left] at (0,\v){$\v$};
+\draw[Base,curve] (0,1)--(2,1)--(3,-1)--(5,-1)--(6,1);
+\draw[Change,curve,dashed] (0,0)--(0,.99)--(2,.99)--(2,0)--(3,0)--(3,-.99)--(5,-.99)--(5,0)--(6,0);
+\draw[Base,curve] (.12,-2.04)--(.67,-2.04) node[right,black]{反电动势 $e_{\mathrm A}/E_{\mathrm{pk}}$};
+\draw[Change,curve,dashed] (3.38,-2.04)--(3.93,-2.04) node[right,black]{相电流 $i_{\mathrm A}/I_{\mathrm{pk}}$};
+\end{tikzpicture}}
+
+把图~\ref{fig:steps} 中的六个状态展开放在横轴上。前两个区间 A 相流入电流，第四、五个区间 A 相流出电流。图~\ref{fig:bemf} 中实线与虚线在平台段重合，表示理想情况下两者同号，乘积 $e_{\mathrm A}i_{\mathrm A}$ 为正。第三、六个区间的相电流为零，绕组两端仍有感应电压。\cmotor{3}
+
+观察第三个区间，蓝线从正值降到负值，途中穿过零点。电调可以利用这个时刻推断转子的位置。由式~\eqref{eq:emf} 可知，静止时这种信号为零。另一种办法是用检测磁场的霍尔元件，转子静止时它也能工作。这是两种位置检测方法的重要区别。实际波形受绕组分布和换相过程影响，图中的平顶和折角是一种理想化描述。
+
+设一匝线圈交链的磁通随时间按余弦规律变化。在磁通达到最大值的瞬间，曲线的切线水平，线圈的感应电压恰好为零。反过来，当磁通经过零点时，变化率的绝对值最大。判断感应电压，关键在于读出磁链曲线的斜率。
+
+\subsection{六步换相的向量描述}
+下面用箭头表示各相磁场的方向，说明六步换相中合成磁场为什么每次转过 $60^\circ$ 电角。
+
+在图~\ref{fig:star} 中，三相绕组各有一端接在公共点 O，另一端分别引出，接到电调上。这种接法形似字母 Y，称为\textbf{星形接法}（star connection）。电流流进电机后必须有路流出来。沿图（a）中的箭头走一遍就能看出，只需两根相线便能接通一条回路。
+
+\motfig{星形连接的三相绕组\label{fig:star}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\tip/\cap in {-3.6/B/（a）A 流入，B 流出，$i_{\mathrm C}=0$,3.6/C/（b）A 流入，C 流出，$i_{\mathrm B}=0$}{
+\begin{scope}[shift={(\x,0)}]
+\foreach \ch/\a in {A/90,B/210,C/330}{
+\def\sym{A}
+\ifx\ch\sym\def\col{Base}\else\ifx\ch\tip\def\col{Change}\else\def\col{Iron!42}\fi\fi
+\begin{scope}[rotate=\a]
+\draw[\col,line width=.9pt] (0,0)--(.66,0) arc(180:0:.13) arc(180:0:.13) arc(180:0:.13) arc(180:0:.13)--(2.46,0);
+\draw[draw=\col,fill=white,thick] (2.46,0) circle(.065);
+\node[text=Iron] at (2.78,0){$\ch$};
+\ifx\ch\sym\draw[Base,->,curve] (2.32,0)--(1.82,0);\else
+\ifx\ch\tip\draw[Change,->,curve] (1.82,0)--(2.32,0);\fi\fi
+\end{scope}}
+\fill[Iron] (0,0) circle(.08) node[below=4pt]{$O$};
+\node at (0,-2.1){\cap};
+\end{scope}}
+\end{tikzpicture}}
+
+在图~\ref{fig:star}（a）中，电流流经 A、B 两相绕组，C 相没有电流。图~\ref{fig:star}（b）仍然让电流从 A 端进入，却改由 C 端流出。电调切换一次，参与工作的线圈就换了一组。这也解释了第三根相线的用途。
+
+一组线圈通电后形成磁场。要看几组线圈一起通电会怎样，可以先用一支箭头代表每相磁场的主要方向。电流反向，箭头就调转过来。在对称三相模型中，三相正方向依次相隔 $120^\circ$ 电角。设电流大小相同，用长度为 1 的箭头 $\boldsymbol a,\boldsymbol b,\boldsymbol c$ 表示这三个方向，取 A 相沿水平向右，B 相指向左上方，C 相指向左下方。注意，图~\ref{fig:star} 画的是电路连接，导线在纸面上的朝向并不表示磁场方向。
+
+把图~\ref{fig:star}（a）中流入 A、流出 B 的状态简记为 $A^+B^-$。此时需要相加的两支箭头是 $\boldsymbol a$ 和 $-\boldsymbol b$。从水平向右的位置把一支长度为 1 的箭头逆时针转过 $120^\circ$，它在水平方向的投影为 $\cos120^\circ=-1/2$，竖直方向的投影为 $\sin120^\circ=\sqrt{3}/2$。这两个数就是 $\boldsymbol b$ 的两个分量。把同方向的分量相加，得到
+\begin{equation}
+\boldsymbol a-\boldsymbol b=
+\begin{bmatrix}1\\0\end{bmatrix}-
+\begin{bmatrix}-1/2\\\sqrt{3}/2\end{bmatrix}
+=\begin{bmatrix}3/2\\-\sqrt{3}/2\end{bmatrix}.
+\end{equation}
+方括号里上面的数表示水平分量，向右为正。下面的数表示竖直分量，向上为正。算出的水平分量为正，竖直分量为负，所以合成箭头指向右下方，与水平正方向成 $-30^\circ$。改成图（b）后，水平分量不变，竖直分量变为正，箭头指向 $30^\circ$。可见只换一条电流通路，磁场方向便转过了 $60^\circ$ 电角。
+
+\subsection{绕组电感与电流建立过程}
+正文的等效电路忽略了绕组电感。若考虑电感，导通回路的电流不能瞬间建立，换相或调速时会出现过渡过程。
+回看图~\ref{fig:star}（a）。在 $A^+B^-$ 区间，取电流从 A 流入为正。设 A、B 两相对中性点的电压为 $u_{\mathrm A}$、$u_{\mathrm B}$，则电调施加在线端的电压为 $u=u_{\mathrm A}-u_{\mathrm B}$。沿电流通路经过两相绕组，等效电阻为两相电阻之和，反电动势为 $e=e_{\mathrm A}-e_{\mathrm B}$。线圈还有一个特性，它会阻碍电流的变化。用回路电感 $L$ 来描述这一特性，就得到图~\ref{fig:loop} 中的简化电路。
+
+\motfig{一个导通区间内的线间等效电路\label{fig:loop}}{
+\begin{tikzpicture}[eng]
+\draw[Iron,thick] (0,0)--(2,0) (3.55,0)--(4.85,0) (6.85,0)--(8.55,0) (9.55,0)--(11,0);
+\foreach \x/\t in {0/A,11/B}{\draw[fill=white,draw=Iron,thick] (\x,0) circle (.073) node[above=4pt]{\t};}
+\draw[Base,thick,fill=Base!7] (2,-.26) rectangle (3.55,.26) node[midway]{$R$};
+\draw[Measured,curve] (4.85,0) arc(180:0:.25) arc(180:0:.25) arc(180:0:.25) arc(180:0:.25);
+\draw[Change,thick,fill=Change!6] (9.05,0) circle(.50);
+\node at (8.83,0){$+$};\node at (9.27,0){$-$};
+\draw[axis] (.49,.34)--(1.53,.34) node[midway,above]{$i$};
+\node[Base] at (2.78,.82){电阻压降};
+\node[Measured] at (5.85,.82){电感压降};
+\node[Measured] at (5.85,-.43){$L$};
+\node[Change] at (9.05,.82){反电动势 $e$};
+\draw[Iron,thin] (0,-.25)--(0,-1) (11,-.25)--(11,-1);
+\draw[axis] (.05,-.85)--(10.95,-.85) node[midway,fill=white]{$u$};
+\end{tikzpicture}}
+由基尔霍夫电压定律，在导通组合不变、等效参数近似不变时，有
+\begin{equation}
+u=Ri+L\frac{\de i}{\de t}+e,
+\qquad
+\frac{\de i}{\de t}=\frac{u-e-Ri}{L}.
+\label{eq:loopfull}
+\end{equation}
+右式中的 $\de i/\de t$ 表示电流随时间变化的快慢。例如，外加电压为 $10\,\mathrm V$，反电动势占去 $8\,\mathrm V$，绕组电阻为 $0.40\,\Omega$。电流为 $3\,\mathrm A$ 时，电阻压降是 $1.2\,\mathrm V$，还剩 $0.8\,\mathrm V$，电流继续增加。电流增到 $5\,\mathrm A$ 时，剩余电压恰好为零，电流便不再增加。
+
+把观察时间缩短，假定转速变化很小，$u-e$ 近似为正常数，初始电流为零。把电流最终趋近的值写为 $I_\infty=(u-e)/R$。电流越接近这个值，剩余电压越小，上升得也越慢。满足式~\eqref{eq:loopfull} 和初始条件的电流为
+\begin{equation}
+i(t)=I_\infty\bigl(1-\mathrm e^{-t/\tau_{\mathrm e}}\bigr),
+\qquad \tau_{\mathrm e}=\frac{L}{R}.
+\label{eq:rise}
+\end{equation}
+
+\motfig{电感对电流建立过程的影响\label{fig:rise}}{
+\begin{tikzpicture}[eng,x=1.77cm,y=2.66cm]
+\foreach \k in {1,...,6}{\draw[Grid] (\k,0)--(\k,1);\node[below] at (\k,0){$\k$};}
+\foreach \v in {0,0.5,1}{\draw[Grid] (0,\v)--(6,\v);\node[left] at (0,\v){$\v$};}
+\draw[axis] (0,0)--(6.42,0) node[right]{$t/\tau_0$};
+\draw[axis] (0,0)--(0,1.22) node[left]{$i/I_\infty$};
+\draw[Iron,densely dashed] (0,.6321) node[left,font=\footnotesize]{0.632}--(2,.6321);
+\foreach \h/\col in {1/Base,2/Change}{
+\draw[\col,curve] plot[domain=0:6,samples=60] (\x,{1-exp(-\x/\h)});
+\fill[\col] (\h,.6321) circle[radius=2pt];}
+\node[Base,above] at (3.65,.982){$L=L_0$};
+\node[Change,below] at (4,.83){$L=2L_0$};
+\node[Iron,font=\footnotesize] at (3.08,1.21){电阻与初始剩余电压相同};
+\end{tikzpicture}}
+
+式中的 $\tau_{\mathrm e}$ 称为电气时间常数。图~\ref{fig:rise} 中取 $\tau_0=L_0/R$。蓝线在 $\tau_0$ 时就达到终值的 $63.2\%$，橙线要等到 $2\tau_0$。例如，终值是 $5\,\mathrm A$ 时，图中两个圆点都对应 $3.16\,\mathrm A$。电感加倍，电流升到同一数值所需的时间也加倍。这个推论依赖于转速近似不变的假设，不能把整段起转过程都当成同一条指数曲线。
+
+\subsection{电功率的分解与转矩常数}
+把上面的电感回路方程两端同乘电流 $i$。电感为常数时，利用平方函数的求导法则，可以把电感项写成磁场储能随时间的变化率。
+\begin{equation}
+ui=\underbrace{Ri^2}_{\text{铜耗}}
++\underbrace{\frac{\de}{\de t}\left(\frac{1}{2}Li^2\right)}_{\text{磁场储能变化率}}
++\underbrace{ei}_{\text{电磁转换功率}} .
+\label{eq:ledger}
+\end{equation}
+第一项始终非负，反映绕组发热。第二项可以为正，也可以为负。若等效电感不变，电流在一个周期结束时回到原值，电感在这一周期内储存的净能量为零。第三项联系了电路和机械运动。在两相导通时，$e_{\mathrm A}i_{\mathrm A}+e_{\mathrm B}i_{\mathrm B}=(e_{\mathrm A}-e_{\mathrm B})i$，正好等于上式的 $ei$。
+
+\motfig{电机内部的功率传递\label{fig:motorpower}}{
+\begin{tikzpicture}[eng]
+\foreach \x/\c/\t/\v in {0/Base/输入电功率/{ui},4.8/Measured/电磁转换功率/{ei},9.6/Change/负载功率/{\tau_{\mathrm L}\omega}}{
+\node[draw=\c,fill=\c!5,rounded corners=1.8pt,minimum width=30mm,minimum height=13mm,align=center] at (\x,0) {\t\\$\v$};}
+\foreach \x/\t in {2.4/绕组发热,7.2/机械与铁芯损耗}{
+\draw[axis] (\x-.9,0)--(\x+.9,0);
+\draw[axis] (\x,0)--(\x,-1.16) node[below]{\t};}
+\draw[Iron,<->] (2.4,.08)--(2.4,1.12) node[above]{磁场储能与释放};
+\draw[Iron,<->] (7.2,.08)--(7.2,1.12) node[above]{转动动能的储存与释放};
+\end{tikzpicture}}
+
+知道电磁转换功率以后，就可以求电机产生的转矩。轴转过微小角度 $\de\theta_{\mathrm m}$ 时，转矩 $\tau$ 所做的功为 $\de W=\tau\,\de\theta_{\mathrm m}$。除以时间间隔，得到转动机械功率 $P=\tau\omega$。在理想梯形波的平台区间内，令线间反电动势 $e=k_{\mathrm e}\omega$，则
+\begin{equation}
+\tau_{\mathrm{em}}\omega=ei=k_{\mathrm e}\omega i,
+\qquad \tau_{\mathrm{em}}=k_{\mathrm t}i .
+\end{equation}
+这里的 $k_{\mathrm t}$ 称为转矩常数（torque constant），它表示每安培电流能产生多大的转矩。在线性范围内，电流加倍，电磁转矩也随之加倍。按上述电压、电流的定义，采用国际单位制时，反电动势常数 $k_{\mathrm e}$ 与转矩常数 $k_{\mathrm t}$ 数值相同。这里的转矩关系由非零转速推得，在线性磁路模型下也可延伸到静止状态。轴静止时可以有转矩，机械功率仍为零。
+
+\subsection{螺旋桨系数的台架检验}
+式~\eqref{eq:cp} 把桨的功率写成转速的三次方与若干因子的乘积。如果把功率除以 $\rho\nu^3D^5$，剩下的 $C_P$ 应当怎样变化？若三次方关系在整个测量范围内都精确成立，画出的功率系数应当是一条水平线。
+
+伊利诺伊大学厄巴纳－香槟分校（UIUC）的螺旋桨数据库公开了不同桨型的静态试验数据。\cmotor{6} 静态试验指来流速度为零，桨仍在转动。图~\ref{fig:uiuc} 取其中两组，每组 16 个测点。纵坐标放大了 1000 倍，便于观察系数的细微变化。这两副桨用来检验模型，均不代表俱乐部实机的配套桨。
+
+\motfig{两副螺旋桨的静态功率系数\label{fig:uiuc}}{
+\begin{tikzpicture}[eng,x=.0022cm,y=.47cm]
+\foreach \x in {2000,3000,...,7000}{
+\draw[Grid] (\x,46)--(\x,58);\node[below] at (\x,46){$\x$};}
+\foreach \y in {46,48,...,58}{\draw[Grid] (2000,\y) node[left,black]{$\y$}--(7000,\y);}
+\draw[axis] (2000,46)--(7290,46);
+\draw[axis] (2000,46)--(2000,59) node[left]{$10^3 C_P$};
+\node at (4500,44.56){$n/(\rpm)$};
+\draw[Base,thick] plot[mark=*,mark size=1.75pt] coordinates {(2489,56.7) (2813,55.6) (3095,54.9) (3386,55.1) (3648,53.7) (3980,52.2) (4259,51.5) (4558,51.3) (4861,50.5) (5139,50.5) (5436,50.9) (5737,50.4) (6031,50.4) (6324,49.3) (6605,49.9) (6897,50.5)};
+\draw[Change,thick] plot[mark=square*,mark size=1.6pt] coordinates {(2763,48.1) (3062,48.2) (3310,48.1) (3622,48.0) (3874,48.0) (4153,48.0) (4422,48.1) (4687,48.2) (4942,48.1) (5226,48.4) (5473,48.4) (5736,48.4) (6026,48.4) (6285,48.3) (6554,48.3) (6768,48.3)};
+\draw[Base,thick] (4060,56.7)--(4460,56.7) node[right,black]{Aeronaut Carbon Electric $8.5\times6$};
+\fill[Base] (4260,56.7) circle[radius=1.8pt];
+\draw[Change,thick] (4060,55.3)--(4460,55.3) node[right,black]{APC Slow Flyer $9\times4.7$};
+\node[fill=Change,inner sep=1.5pt] at (4260,55.3){};
+\node[Iron,font=\footnotesize,anchor=east] at (7040,58.85){UIUC 静态试验测点，连线仅示趋势};
+\end{tikzpicture}}
+
+以蓝色曲线为例，首末两点的转速分别是 $2489\,\rpm$ 和 $6897\,\rpm$，对应的功率系数分别为 0.0567 和 0.0505。为便于比较，取相同的参考空气密度。根据两个测点的系数得到功率比
+\begin{equation*}
+\frac{P_2}{P_1}
+=\frac{C_{P,2}}{C_{P,1}}\left(\frac{n_2}{n_1}\right)^3
+=\frac{0.0505}{0.0567}\left(\frac{6897}{2489}\right)^3
+\approx18.95 .
+\end{equation*}
+若始终用首点的系数，会得到 $21.28$。相对于前面的 $18.95$，这个近似高估约 $12.3\%$。再看橙色曲线，首末两点的系数分别为 0.0481 和 0.0483，变化不到 $0.5\%$。同一种近似用在两组数据上，误差可以相差很大。
+
+即使桨的外形不变，桨叶剖面的相对气流速度也随转速改变，黏性效应的相对大小会随之变化。图中数据足以说明第一组的系数并非常数。若要解释某一个测点为什么偏高，还需要了解测量误差，或在相同条件下重复试验。
+\endgroup
